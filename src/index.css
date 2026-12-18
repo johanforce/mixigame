@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Be Vietnam Pro", Inter, Arial, sans-serif;
+  --font-sans: "Be Vietnam Pro", Inter, Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-pine-canvas: #0A1C13;
@@ -25,8 +25,8 @@
   body,
   #root {
     min-height: 100%;
-    background-color: #0A1C13;
-    color: #FFFBF2;
+    background-color: #12241c;
+    color: #f7f5ed;
     font-family: var(--font-sans);
     letter-spacing: 0.008em;
     -webkit-tap-highlight-color: transparent;
@@ -1181,3 +1181,345 @@ body {
 .arena-backdrop [class~="hover:bg-white/10"]:hover { background-color: rgba(255,248,230,.08) !important; }
 .arena-backdrop .santa-ribbon-strip { opacity: .92; }
 
+
+
+
+/* -------------------------------------------------------------------------- */
+/* Accessible global color modes + Vietnamese-first typography                */
+/* -------------------------------------------------------------------------- */
+:root {
+  --ed-serif: "Be Vietnam Pro", Inter, Arial, sans-serif;
+  --font-display: "Be Vietnam Pro", Inter, Arial, sans-serif;
+  --font-sans: "Be Vietnam Pro", Inter, Arial, sans-serif;
+}
+
+.app-theme-root {
+  --theme-bg: #12241c;
+  --theme-surface: #1b3126;
+  --theme-card: #244536;
+  --theme-elevated: #315744;
+  --theme-text: #f7f5ed;
+  --theme-muted: #c1cec2;
+  --theme-border: rgba(230, 238, 225, .18);
+  --theme-accent: #e5c384;
+  --theme-accent-strong: #f0d69f;
+  --theme-primary: #a84957;
+  --theme-primary-hover: #903946;
+  --theme-input: #182c22;
+  --theme-success: #9bc9a5;
+  --theme-danger: #f2a2a8;
+  min-height: 100vh;
+  color: var(--theme-text);
+  background: var(--theme-bg);
+  font-family: var(--font-sans);
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.app-theme-root[data-theme="light"] {
+  --theme-bg: #edf1e9;
+  --theme-surface: #ffffff;
+  --theme-card: #f8faf5;
+  --theme-elevated: #e4ebe2;
+  --theme-text: #1c3026;
+  --theme-muted: #52645a;
+  --theme-border: rgba(31, 53, 41, .2);
+  --theme-accent: #80591f;
+  --theme-accent-strong: #684511;
+  --theme-primary: #983b49;
+  --theme-primary-hover: #7e2f3b;
+  --theme-input: #ffffff;
+  --theme-success: #27643a;
+  --theme-danger: #9e2635;
+}
+
+.app-theme-root :where(button, input, textarea, select) {
+  font-family: var(--font-sans);
+}
+
+.theme-mode-button {
+  min-height: 38px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  color: var(--ed-ink);
+  background: transparent;
+  border: 1px solid var(--ed-line);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.theme-mode-button:hover {
+  background: rgba(181, 139, 80, .12);
+  border-color: var(--ed-brass);
+}
+.theme-mode-button svg { color: var(--ed-brass); }
+.arena-backdrop .theme-mode-button {
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+.arena-backdrop .theme-mode-button:hover { background: rgba(255,255,255,.08); }
+
+.app-theme-root[data-theme="dark"] .holiday-editorial {
+  --ed-paper: #14271e;
+  --ed-paper-light: #1d3529;
+  --ed-paper-shadow: #2a4738;
+  --ed-ink: #f5f3eb;
+  --ed-muted: #c1cec2;
+  --ed-pine: #315a43;
+  --ed-pine-deep: #244936;
+  --ed-cranberry: #aa4b59;
+  --ed-cranberry-dark: #913c49;
+  --ed-brass: #e2bd78;
+  --ed-line: rgba(231, 237, 224, .19);
+  background:
+    radial-gradient(ellipse at 94% 5%, rgba(181,139,80,.10), transparent 28rem),
+    radial-gradient(ellipse at 0% 30%, rgba(36,70,56,.16), transparent 32rem),
+    var(--ed-paper);
+}
+.app-theme-root[data-theme="dark"] .ed-header {
+  background: rgba(22, 43, 33, .94);
+  border-color: var(--ed-line);
+}
+.app-theme-root[data-theme="dark"] .ed-brand-mark { color: #fff8e9; }
+.app-theme-root[data-theme="dark"] .ed-user-chip,
+.app-theme-root[data-theme="dark"] .ed-icon-button,
+.app-theme-root[data-theme="dark"] .ed-outline-button {
+  color: var(--ed-ink);
+  border-color: var(--ed-line);
+}
+.app-theme-root[data-theme="dark"] .ed-search-wrap,
+.app-theme-root[data-theme="dark"] .ed-dialog,
+.app-theme-root[data-theme="dark"] .ed-profile-form {
+  color: var(--ed-ink);
+  background: var(--ed-paper-light);
+}
+.app-theme-root[data-theme="dark"] .ed-search-wrap input,
+.app-theme-root[data-theme="dark"] .ed-field input {
+  color: var(--ed-ink);
+  background: #14281f;
+  border-color: var(--ed-line);
+}
+.app-theme-root[data-theme="dark"] .ed-search-wrap input::placeholder,
+.app-theme-root[data-theme="dark"] .ed-field input::placeholder { color: #aebcb1; }
+.app-theme-root[data-theme="dark"] .ed-filter-tabs { background: #172d22; border-color: var(--ed-line); }
+.app-theme-root[data-theme="dark"] .ed-filter-tab { color: #c8d2c8; }
+.app-theme-root[data-theme="dark"] .ed-filter-tab.is-active { color: #fff; }
+.app-theme-root[data-theme="dark"] .ed-room-card,
+.app-theme-root[data-theme="dark"] .ed-empty-state,
+.app-theme-root[data-theme="dark"] .ed-room-skeleton {
+  background: #1d3529;
+  border-color: var(--ed-line);
+}
+.app-theme-root[data-theme="dark"] .ed-room-title-wrap h3,
+.app-theme-root[data-theme="dark"] .ed-empty-copy h3,
+.app-theme-root[data-theme="dark"] .ed-section-heading h2,
+.app-theme-root[data-theme="dark"] .ed-showcase-heading h2,
+.app-theme-root[data-theme="dark"] .ed-profile-title,
+.app-theme-root[data-theme="dark"] .ed-profile-person h2 { color: var(--ed-ink); }
+.app-theme-root[data-theme="dark"] .ed-room-host,
+.app-theme-root[data-theme="dark"] .ed-room-host strong,
+.app-theme-root[data-theme="dark"] .ed-game-list-text,
+.app-theme-root[data-theme="dark"] .ed-section-heading p,
+.app-theme-root[data-theme="dark"] .ed-profile-intro > p,
+.app-theme-root[data-theme="dark"] .ed-profile-person p,
+.app-theme-root[data-theme="dark"] .ed-field-hint,
+.app-theme-root[data-theme="dark"] .ed-profile-legal { color: #c1cec2; }
+.app-theme-root[data-theme="dark"] .ed-join-button { background: #315a43; border-color: #66816d; color: white; }
+.app-theme-root[data-theme="dark"] .ed-join-button:hover:not(:disabled) { background: #3d6a4f; }
+.app-theme-root[data-theme="dark"] .ed-join-button:disabled { background: #39483e; color: #c7d0c7; border-color: #56665a; }
+.app-theme-root[data-theme="dark"] .ed-avatar-option { border-color: transparent; }
+.app-theme-root[data-theme="dark"] .ed-avatar-option.is-selected { border-color: var(--ed-brass); }
+.app-theme-root[data-theme="dark"] .ed-preset,
+.app-theme-root[data-theme="dark"] .ed-number-picker button { color: var(--ed-ink); background: #243e30; border-color: var(--ed-line); }
+.app-theme-root[data-theme="dark"] .ed-preset.is-active,
+.app-theme-root[data-theme="dark"] .ed-number-picker button.is-active { color: white; background: #315a43; border-color: #8aa18c; }
+.app-theme-root[data-theme="dark"] .ed-showcase-game-copy strong { color: #f4f2e9; }
+.app-theme-root[data-theme="dark"] .ed-showcase-game-copy small { color: #c3cec4; }
+.app-theme-root[data-theme="dark"] .ed-showcase-emoji { background: #304a3a; }
+.app-theme-root[data-theme="dark"] .ed-footer { color: #c1cec2; border-color: var(--ed-line); }
+.app-theme-root[data-theme="dark"] .ed-empty-copy p,
+.app-theme-root[data-theme="dark"] .ed-dialog-heading p { color: #c1cec2; }
+.app-theme-root[data-theme="dark"] .ed-dialog-close { color: #e4e9e0; border-color: var(--ed-line); }
+.app-theme-root[data-theme="dark"] .ed-mode-tag { color: #e5c384; }
+.app-theme-root[data-theme="dark"] .ed-mode-tag.is-series { color: #f0a8ae; }
+
+.app-theme-root[data-theme="light"] .arena-backdrop {
+  color: #1d3026;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(152,59,73,.055) 0%, transparent 36%),
+    radial-gradient(circle at 87% 0%, rgba(128,89,31,.07) 0%, transparent 34%),
+    linear-gradient(180deg, #f3f5ef 0%, #e8eee6 100%);
+}
+.app-theme-root[data-theme="light"] .arena-backdrop > header,
+.app-theme-root[data-theme="light"] .arena-backdrop header.sticky {
+  color: #20352a;
+  background: rgba(255,255,252,.96) !important;
+  border-color: rgba(31,53,41,.18) !important;
+}
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="bg-[#0A1C13]"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="bg-[#0F261B]"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="bg-[#0C1B17]"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="bg-[#071310]"] {
+  background-color: #e8eee7 !important;
+}
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="bg-[#132E21]"] {
+  background-color: #ffffff !important;
+  box-shadow: 0 12px 32px rgba(31,53,41,.07);
+}
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="bg-[#1A3D2C]"] { background-color: #e2ebe1 !important; }
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="bg-[#D92B3A]"] { background-color: #983b49 !important; }
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="bg-[#F5C451]"] { background-color: #d8b56f !important; }
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-white"] { color: #1d3026 !important; }
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-amber-50"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-amber-100/80"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-amber-100/75"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-amber-100/70"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-amber-100/65"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-emerald-100/70"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-emerald-100/75"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-slate-300"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-slate-400"] {
+  color: #52645a !important;
+}
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-[#F5C451]"] { color: #80591f !important; }
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-[#34D399]"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-[#22C55E]"] { color: #27643a !important; }
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="border-[#F5C451]/15"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="border-[#F5C451]/18"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="border-[#F5C451]/20"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="border-[#F5C451]/25"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="border-emerald-200/15"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="border-emerald-200/20"] {
+  border-color: rgba(31,53,41,.2) !important;
+}
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="divide-[#F5C451]/12"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(31,53,41,.16) !important;
+}
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="bg-[#D92B3A]/20"] { background-color: rgba(152,59,73,.12) !important; }
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="bg-[#D92B3A]/25"] { background-color: rgba(152,59,73,.14) !important; }
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="bg-[#D92B3A]/35"] { background-color: rgba(152,59,73,.18) !important; }
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-[#FDA4AF]"],
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-[#FCA5A5]"] { color: #983b49 !important; }
+.app-theme-root[data-theme="light"] .arena-backdrop [class~="text-slate-500"] { color: #67776d !important; }
+.app-theme-root[data-theme="light"] .arena-backdrop .santa-ribbon-strip { opacity: .95; }
+.app-theme-root[data-theme="light"] .arena-backdrop button:disabled { color: #748176 !important; }
+
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="text-white"] { color: #f7f5ed !important; }
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="text-amber-50"],
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="text-amber-100/80"],
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="text-amber-100/75"],
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="text-amber-100/70"],
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="text-amber-100/65"],
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="text-emerald-100/70"],
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="text-slate-300"],
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="text-slate-400"] { color: #c1cec2 !important; }
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="text-[#F5C451]"] { color: #e5c384 !important; }
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="text-[#34D399]"],
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="text-[#22C55E]"] { color: #9bc9a5 !important; }
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="border-[#F5C451]/15"],
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="border-[#F5C451]/18"],
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="border-[#F5C451]/20"],
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="border-[#F5C451]/25"] { border-color: rgba(229,195,132,.2) !important; }
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="bg-[#0A1C13]"] { background-color: #13261d !important; }
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="bg-[#0F261B]"] { background-color: #1a3025 !important; }
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="bg-[#132E21]"] { background-color: #244536 !important; }
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="bg-[#1A3D2C]"] { background-color: #315744 !important; }
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="bg-[#D92B3A]"] { background-color: #a84957 !important; }
+.app-theme-root[data-theme="dark"] .arena-backdrop [class~="bg-[#F5C451]"] { background-color: #d7b46f !important; }
+
+.app-theme-root .holiday-editorial {
+  font-family: var(--font-sans);
+}
+.app-theme-root .holiday-editorial h1,
+.app-theme-root .holiday-editorial h2,
+.app-theme-root .holiday-editorial h3,
+.app-theme-root .holiday-editorial button,
+.app-theme-root .holiday-editorial input {
+  font-family: "Be Vietnam Pro", Inter, Arial, sans-serif;
+}
+.ed-hero-title,
+.ed-profile-title {
+  font-family: "Be Vietnam Pro", Inter, Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: -.055em;
+  line-height: 1.04;
+}
+.ed-hero-title em,
+.ed-profile-title em { font-style: normal; }
+.ed-room-title-wrap h3,
+.ed-section-heading h2,
+.ed-showcase-heading h2,
+.ed-empty-copy h3,
+.ed-dialog-heading h2,
+.ed-profile-person h2 {
+  font-family: "Be Vietnam Pro", Inter, Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+.ed-brand-name { font-family: "Be Vietnam Pro", Inter, Arial, sans-serif; font-weight: 800; }
+.ed-section-kicker,
+.ed-brand-sub,
+.ed-hero-note,
+.ed-hero-foot,
+.ed-stat > span,
+.ed-footer,
+.ed-room-code,
+.ed-room-status,
+.ed-mode-tag { letter-spacing: .08em; }
+.ed-hero-description,
+.ed-section-heading p,
+.ed-room-host,
+.ed-empty-copy p,
+.ed-profile-intro > p { font-size: 13px; line-height: 1.75; }
+.ed-room-host,
+.ed-game-list-text,
+.ed-field-hint { color: #5e6a60; }
+.ed-field > label,
+.ed-field-label-row > span,
+.ed-field-label-row > label { font-size: 12px; }
+.ed-showcase-game-copy strong { font-size: 11px; }
+.ed-showcase-game-copy small { font-size: 10px; }
+
+.ed-wordart-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding: 22px 12px 4px;
+}
+.ed-wordart {
+  display: inline-block;
+  padding: 7px 14px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  transform: rotate(-1.5deg);
+  text-shadow: 0 1px 0 rgba(255,255,255,.2);
+  box-shadow: 0 4px 0 rgba(36,53,41,.1);
+}
+.ed-wordart-red { color: #8d3542; background: #fae7dd; }
+.ed-wordart-green { color: #27523b; background: #e4eddf; transform: rotate(1deg); }
+.ed-wordart-gold { color: #76501b; background: #f4e9ce; transform: rotate(-.6deg); }
+.app-theme-root[data-theme="dark"] .ed-wordart-red { color: #ffd6d3; background: #67313b; }
+.app-theme-root[data-theme="dark"] .ed-wordart-green { color: #d6efda; background: #254a37; }
+.app-theme-root[data-theme="dark"] .ed-wordart-gold { color: #ffe3a6; background: #5c4828; }
+
+@media (max-width: 760px) {
+  .theme-mode-button { min-height: 36px; padding: 0 9px; }
+  .theme-mode-button span { display: none; }
+  .ed-wordart-row { gap: 8px; padding-top: 15px; }
+  .ed-wordart { font-size: 10px; padding: 6px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-theme-root,
+  .app-theme-root * { transition-duration: .01ms !important; }
+}
