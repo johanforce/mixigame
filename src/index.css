@@ -1146,3 +1146,38 @@ body {
   .ed-avatar-grid { gap: 6px; }
   .ed-avatar-option { min-height: 55px; }
 }
+
+
+/* Muted evergreen / cranberry / brass treatment for the game screens */
+.santa-ribbon-strip {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #8d3542 0px, #8d3542 10px,
+    #d5b478 10px, #d5b478 13px,
+    #315440 13px, #315440 23px,
+    #eadfca 23px, #eadfca 26px
+  );
+}
+.arena-backdrop [class~="bg-[#0A1C13]"] { background-color: #14271f !important; }
+.arena-backdrop [class~="bg-[#0F261B]"] { background-color: #1c3429 !important; }
+.arena-backdrop [class~="bg-[#132E21]"] { background-color: #244638 !important; }
+.arena-backdrop [class~="bg-[#1A3D2C]"] { background-color: #315440 !important; }
+.arena-backdrop [class~="bg-[#D92B3A]"] { background-color: #8d3542 !important; }
+.arena-backdrop [class~="bg-[#F5C451]"] { background-color: #d5b478 !important; }
+.arena-backdrop [class~="text-[#F5C451]"] { color: #e0c48f !important; }
+.arena-backdrop [class~="text-[#D92B3A]"] { color: #d28c91 !important; }
+.arena-backdrop [class~="text-[#34D399]"],
+.arena-backdrop [class~="text-[#22C55E]"] { color: #a8c5a5 !important; }
+.arena-backdrop [class~="border-[#F5C451]/15"],
+.arena-backdrop [class~="border-[#F5C451]/18"],
+.arena-backdrop [class~="border-[#F5C451]/20"],
+.arena-backdrop [class~="border-[#F5C451]/25"] { border-color: rgba(224,196,143,.2) !important; }
+.arena-backdrop [class~="border-emerald-200/15"],
+.arena-backdrop [class~="border-emerald-200/20"] { border-color: rgba(205,220,200,.13) !important; }
+.arena-backdrop [class~="bg-[#D92B3A]/20"] { background-color: rgba(141,53,66,.2) !important; }
+.arena-backdrop [class~="bg-[#D92B3A]/25"] { background-color: rgba(141,53,66,.25) !important; }
+.arena-backdrop [class~="bg-[#D92B3A]/35"] { background-color: rgba(141,53,66,.35) !important; }
+.arena-backdrop [class~="bg-[#F5C451]/15"] { background-color: rgba(213,180,120,.15) !important; }
+.arena-backdrop [class~="hover:bg-white/10"]:hover { background-color: rgba(255,248,230,.08) !important; }
+.arena-backdrop .santa-ribbon-strip { opacity: .92; }
+
