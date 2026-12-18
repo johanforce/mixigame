@@ -334,7 +334,7 @@ export function PlayScreen({
     : '';
 
   return (
-    <div className="min-h-screen arena-backdrop flex flex-col pb-14 lg:pb-6">
+    <div className="min-h-screen arena-backdrop m3-play-screen flex flex-col pb-14 lg:pb-6">
       <PlayHudHeader
         emoji={game.emoji}
         shortName={game.shortName}

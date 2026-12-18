@@ -403,7 +403,7 @@ export function WaitingRoomScreen({
       : GAME_CATALOG;
 
   return (
-    <div className="min-h-screen arena-backdrop flex flex-col relative">
+    <div className="min-h-screen arena-backdrop m3-waiting-room flex flex-col relative">
       {/* Top Bar */}
       <header className="border-b border-[#F5C451]/18 bg-[#0A1C13]/90 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">

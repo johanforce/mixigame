@@ -113,7 +113,7 @@ export function ProfileScreen({
             <span className="ed-brand-mark"><SantaHatSvg className="w-7 h-7" /></span>
             <span className="ed-brand-copy">
               <span className="ed-brand-name">Tốc Đố</span>
-              <span className="ed-brand-sub">CHRISTMAS ARCADE</span>
+              <span className="ed-brand-sub">SẢNH TRÒ CHƠI</span>
             </span>
           </div>
           <div className="ed-header-actions">
@@ -129,8 +129,8 @@ export function ProfileScreen({
 
       <main className="ed-profile-main">
         <section className="ed-profile-intro">
-          <div className="ed-section-kicker">A LITTLE CHRISTMAS COMPETITION</div>
-          <h1 className="ed-profile-title">Sẵn sàng cho<br /><em>một mùa đáng nhớ?</em></h1>
+          <div className="ed-section-kicker">BẮT ĐẦU CUỘC VUI</div>
+          <h1 className="ed-profile-title">Tạo hồ sơ,<br /><em>bắt đầu chơi ngay.</em></h1>
           <p>Chọn tên, chọn nhân vật — rồi gọi hội bạn vào cuộc đua giải đố mùa lễ hội.</p>
           <div className="ed-profile-visual">
             {!heroImgFailed ? (
@@ -140,7 +140,7 @@ export function ProfileScreen({
             )}
             <div className="ed-profile-visual-shade" />
             <div className="ed-profile-visual-copy">
-              <span>CHRISTMAS ARCADE · EST. 2026</span>
+              <span>TỐC ĐỐ · MÙA LỄ HỘI</span>
               <strong>Think sharp.<br />Play together.</strong>
             </div>
           </div>
@@ -153,7 +153,7 @@ export function ProfileScreen({
           <div className="ed-showcase">
             <div className="ed-showcase-heading">
               <div>
-                <div className="ed-section-kicker">PICK YOUR CHALLENGE</div>
+                <div className="ed-section-kicker">CHỌN THỬ THÁCH</div>
                 <h2>18 cách để vui hơn</h2>
               </div>
               <span>18 GAMES</span>
@@ -185,7 +185,7 @@ export function ProfileScreen({
         <section className="ed-profile-form-column">
           <form onSubmit={handleFormSubmit} className="ed-profile-form">
             <div className="ed-profile-form-top">
-              <div className="ed-section-kicker">{isEditing ? "YOUR PLAYER CARD" : "BEFORE WE BEGIN"}</div>
+              <div className="ed-section-kicker">{isEditing ? "HỒ SƠ NGƯỜI CHƠI" : "TRƯỚC KHI BẮT ĐẦU"}</div>
               <span className="ed-form-step">01 <i /> 01</span>
             </div>
 
@@ -252,7 +252,7 @@ export function ProfileScreen({
             </button>
 
             <button type="submit" disabled={!isValid} className="ed-primary-button ed-profile-submit">
-              <span>{isEditing ? "Lưu hồ sơ" : "Bước vào sảnh Noel"}</span>
+              <span>{isEditing ? "Lưu hồ sơ" : "Vào sảnh trò chơi"}</span>
               <ArrowRight className="w-5 h-5" />
             </button>
             <p className="ed-profile-legal">Không cần tài khoản. Chỉ cần một cái tên và tinh thần thi đấu đẹp.</p>
@@ -262,7 +262,7 @@ export function ProfileScreen({
 
       <footer className="ed-footer ed-profile-footer">
         <img className="ed-footer-wordmark" src="/assets/christmas/tocdo-wordmark.svg" alt="Tốc Đố — Chơi cùng bạn, đón Noel an lành" />
-        <span>MAKE THIS SEASON A LITTLE MORE PLAYFUL</span>
+        <span>CHƠI VUI CÙNG HỘI BẠN</span>
       </footer>
     </div>
   );

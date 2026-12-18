@@ -208,7 +208,7 @@ export function LobbyScreen({
             <span className="ed-brand-mark"><SantaHatSvg className="w-7 h-7" /></span>
             <span className="ed-brand-copy">
               <span className="ed-brand-name">Tốc Đố</span>
-              <span className="ed-brand-sub">CHRISTMAS ARCADE</span>
+              <span className="ed-brand-sub">SẢNH TRÒ CHƠI</span>
             </span>
           </div>
 
@@ -238,8 +238,8 @@ export function LobbyScreen({
       <main className="ed-main">
         <section className="ed-hero">
           <div className="ed-hero-copy">
-            <div className="ed-eyebrow"><span className="ed-eyebrow-rule" /> MÙA LỄ HỘI · 2026</div>
-            <h1 className="ed-hero-title">Đêm Noel,<br /><em>cuộc vui bất tận.</em></h1>
+            <div className="ed-eyebrow"><span className="ed-eyebrow-rule" /> SẢNH TRÒ CHƠI · MÙA LỄ HỘI</div>
+            <h1 className="ed-hero-title">Gọi hội bạn,<br /><em>mở cuộc vui.</em></h1>
             <p className="ed-hero-description">
               Rủ hội bạn bước vào đấu trường giải đố. Cùng một đề bài, cùng một vạch xuất phát — ai nhanh trí hơn sẽ về đích trước.
             </p>
@@ -288,7 +288,7 @@ export function LobbyScreen({
             )}
             <div className="ed-art-shade" />
             <div className="ed-art-caption">
-              <span>THE CHRISTMAS ARCADE</span>
+              <span>MÙA LỄ HỘI · TỐC ĐỐ</span>
               <strong>Play together.<br />Think faster.</strong>
             </div>
             <div className="ed-art-seal">
@@ -313,7 +313,7 @@ export function LobbyScreen({
         <section className="ed-lobby-section">
           <div className="ed-section-heading">
             <div>
-              <div className="ed-section-kicker">THE OPEN ROOMS</div>
+              <div className="ed-section-kicker">CÁC PHÒNG ĐANG MỞ</div>
               <h2>Chọn một cuộc vui</h2>
               <p>Tham gia phòng đang mở hoặc tìm bạn bè qua mã phòng.</p>
             </div>
@@ -397,7 +397,7 @@ export function LobbyScreen({
                 )}
               </div>
               <div className="ed-empty-copy">
-                <div className="ed-section-kicker">{rooms.length === 0 ? "YOUR TABLE IS READY" : "NO MATCHES FOUND"}</div>
+                <div className="ed-section-kicker">{rooms.length === 0 ? "SẴN SÀNG ĐÓN BẠN" : "KHÔNG TÌM THẤY PHÒNG"}</div>
                 <h3>{rooms.length === 0 ? "Chưa có phòng nào đang mở." : "Chưa tìm thấy phòng phù hợp."}</h3>
                 <p>
                   {rooms.length === 0
@@ -474,10 +474,10 @@ export function LobbyScreen({
       {createOpen && (
         <div className="ed-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="create-room-title" onClick={() => !creating && setCreateOpen(false)}>
           <form onSubmit={(e) => void handleCreateSubmit(e)} onClick={(e) => e.stopPropagation()} className="ed-dialog">
-            <div className="ed-dialog-kicker">SET UP YOUR GAME</div>
+            <div className="ed-dialog-kicker">THIẾT LẬP PHÒNG</div>
             <div className="ed-dialog-heading">
               <div>
-                <span className="ed-section-kicker">NEW ROOM</span>
+                <span className="ed-section-kicker">PHÒNG MỚI</span>
                 <h2 id="create-room-title">Tạo phòng mới</h2>
                 <p>Mời bạn bè cùng tham gia một ván đấu.</p>
               </div>

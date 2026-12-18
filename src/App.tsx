@@ -62,14 +62,14 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(() => sound.isEnabled());
   const [snowEnabled, setSnowEnabled] = useState(() => {
     try {
-      return localStorage.getItem('tocdo_snow_enabled') !== 'false';
+      return localStorage.getItem('tocdo_snow_enabled') === 'true';
     } catch {
       return true;
     }
   });
   const [colorMode, setColorMode] = useState<ColorMode>(() => {
     try {
-      return localStorage.getItem('tocdo_color_mode') === 'light' ? 'light' : 'dark';
+      return localStorage.getItem('tocdo_color_mode') === 'dark' ? 'dark' : 'light';
     } catch {
       return 'dark';
     }
