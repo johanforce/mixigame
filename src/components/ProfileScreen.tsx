@@ -29,7 +29,7 @@ const SAMPLE_NAMES = [
   'Chuông Vàng',
 ];
 
-const HERO_ART_URL = '/assets/christmas/holiday-village.webp';
+const HERO_ART_URL = '/assets/christmas/holiday-village.svg';
 const REINDEER_EMBLEM_URL = '/src/assets/images/noel_reindeer_emblem_1797578371846.jpg';
 
 const SHOWCASE_CATEGORIES: {
@@ -256,7 +256,7 @@ export function ProfileScreen({
       </main>
 
       <footer className="ed-footer ed-profile-footer">
-        <span>© 2026 TỐC ĐỐ · CHRISTMAS ARCADE</span>
+        <img className="ed-footer-wordmark" src="/assets/christmas/tocdo-wordmark.svg" alt="Tốc Đố — Chơi cùng bạn, đón Noel an lành" />
         <span>MAKE THIS SEASON A LITTLE MORE PLAYFUL</span>
       </footer>
     </div>
