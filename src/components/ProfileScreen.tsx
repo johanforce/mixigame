@@ -4,7 +4,8 @@ import { ArrowRight, Check, Shuffle } from 'lucide-react';
 import { AVATAR_OPTIONS, GAME_CATALOG } from '../shared/types';
 import type { GameType } from '../shared/types';
 import { AvatarBadge } from './AvatarBadge';
-import { ChristmasTreeSvg, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
+import { ChristmasTreeSvg, ColorModeToggleButton, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
+import type { ColorMode } from './FestiveDecor';
 import { sound } from '../utils/sound';
 
 interface ProfileScreenProps {
@@ -12,6 +13,8 @@ interface ProfileScreenProps {
   initialAvatarId: number;
   isEditing?: boolean;
   snowEnabled: boolean;
+  colorMode: ColorMode;
+  onToggleColorMode: () => void;
   onToggleSnow: () => void;
   onCancelEdit?: () => void;
   onSubmit: (name: string, avatarId: number) => void;
@@ -26,7 +29,7 @@ const SAMPLE_NAMES = [
   'Chuông Vàng',
 ];
 
-const HERO_ART_URL = '/src/assets/images/santa_reindeer_banner_1797578370811.jpg';
+const HERO_ART_URL = '/assets/christmas/holiday-village.svg';
 const REINDEER_EMBLEM_URL = '/src/assets/images/noel_reindeer_emblem_1797578371846.jpg';
 
 const SHOWCASE_CATEGORIES: {
@@ -56,6 +59,8 @@ export function ProfileScreen({
   initialAvatarId,
   isEditing = false,
   snowEnabled,
+  colorMode,
+  onToggleColorMode,
   onToggleSnow,
   onCancelEdit,
   onSubmit,
@@ -114,6 +119,7 @@ export function ProfileScreen({
           <div className="ed-header-actions">
             <span className="ed-profile-edition">THE HOLIDAY EDITION</span>
             <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
+            <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
             {isEditing && onCancelEdit && (
               <button type="button" onClick={onCancelEdit} className="ed-outline-button">Quay lại sảnh</button>
             )}
@@ -137,6 +143,11 @@ export function ProfileScreen({
               <span>CHRISTMAS ARCADE · EST. 2026</span>
               <strong>Think sharp.<br />Play together.</strong>
             </div>
+          </div>
+
+          <div className="ed-wordart-row ed-profile-wordart" aria-label="Thông điệp mùa lễ hội">
+            <span className="ed-wordart ed-wordart-red">Giáng Sinh an lành</span>
+            <span className="ed-wordart ed-wordart-green">Thử tài nhanh trí</span>
           </div>
 
           <div className="ed-showcase">
@@ -250,7 +261,7 @@ export function ProfileScreen({
       </main>
 
       <footer className="ed-footer ed-profile-footer">
-        <span>© 2026 TỐC ĐỐ · CHRISTMAS ARCADE</span>
+        <img className="ed-footer-wordmark" src="/assets/christmas/tocdo-wordmark.svg" alt="Tốc Đố — Chơi cùng bạn, đón Noel an lành" />
         <span>MAKE THIS SEASON A LITTLE MORE PLAYFUL</span>
       </footer>
     </div>
