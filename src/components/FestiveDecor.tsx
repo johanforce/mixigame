@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { CSSProperties } from 'react';
-import { Snowflake } from 'lucide-react';
+import { Moon, Snowflake, Sun } from 'lucide-react';
 
 interface SnowfallOverlayProps {
   enabled: boolean;
@@ -225,6 +225,31 @@ export function SnowToggleButton({ enabled, onToggle }: SnowToggleButtonProps) {
       }`}
     >
       <Snowflake className="w-5 h-5" />
+    </button>
+  );
+}
+
+
+export type ColorMode = 'dark' | 'light';
+
+interface ColorModeToggleButtonProps {
+  mode: ColorMode;
+  onToggle: () => void;
+}
+
+export function ColorModeToggleButton({ mode, onToggle }: ColorModeToggleButtonProps) {
+  const nextModeLabel = mode === 'dark' ? 'Bật giao diện sáng' : 'Bật giao diện tối';
+  return (
+    <button
+      type="button"
+      className="theme-mode-button"
+      onClick={onToggle}
+      aria-label={nextModeLabel}
+      title={nextModeLabel}
+      aria-pressed={mode === 'light'}
+    >
+      {mode === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+      <span>{mode === 'dark' ? 'Sáng' : 'Tối'}</span>
     </button>
   );
 }
