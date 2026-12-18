@@ -15,7 +15,7 @@ import {
 import { GAME_BY_ID } from '../shared/types';
 import type { LobbyRoomSummary } from '../shared/types';
 import { AvatarBadge } from './AvatarBadge';
-import { ChristmasTreeSvg, HolidayGarland, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
+import { ChristmasTreeSvg, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
 import { sound } from '../utils/sound';
 
 interface LobbyScreenProps {
@@ -516,293 +516,344 @@ export function LobbyScreen({
                   ? 'Chưa chọn trò'
                   : room.games.map((g) => GAME_BY_ID[g]?.shortName ?? g).join(' → ');
 
-              const statusText = isWaiting ? 'Đang chờ' : 'Đang chơi';
-              const statusColor = isWaiting ? 'text-[#34D399]' : 'text-[#F5C451]';
-
               return (
-                <article
-                  key={room.id}
-                  className={`rounded-3xl bg-[#132E21] border border-[#F5C451]/20 p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors ${
-                    canJoin ? 'hover:border-[#F5C451]/55 hover:bg-[#1A3D2C]' : 'opacity-75'
-                  }`}
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <h3 className="font-display text-lg font-bold text-white leading-snug truncate flex items-center gap-2">
-                          <span className="truncate">{room.name}</span>
-                          {room.hasPassword && (
-                            <Lock
-                              className="w-4 h-4 text-[#F5C451] shrink-0"
-                              aria-label="Phòng có mật khẩu"
-                            />
-                          )}
-                        </h3>
-                        <div className="mt-1 text-xs text-amber-100/70 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <span>Chủ phòng: {room.hostName}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono text-amber-100/90">#{room.id}</span>
-                        </div>
-                      </div>
-
-                      <div className="text-right shrink-0">
-                        <div className={`text-xs font-bold ${statusColor}`}>{statusText}</div>
-                        <div className="mt-1 inline-flex items-center gap-1 font-mono tabular-nums text-sm font-semibold text-white">
-                          <Users className="w-3.5 h-3.5 text-[#F5C451]/80" />
-                          <span>
-                            {room.playerCount}/{room.maxPlayers}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-2.5 border-t border-[#F5C451]/12 text-xs text-amber-50/85 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span
-                        className={`font-semibold ${
-                          room.mode === 'series' ? 'text-[#FB7185]' : 'text-[#F5C451]'
-                        }`}
-                      >
-                        {room.mode === 'series' ? 'Series (3 màn)' : 'Game lẻ'}
-                      </span>
-                      <span aria-hidden="true" className="text-amber-100/40">
-                        ·
-                      </span>
-                      <span className="truncate max-w-full">{gameText}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-end">
-                    <button
-                      type="button"
-                      disabled={!canJoin || isJoining}
-                      onClick={() => void handleRoomClick(room)}
-                      className={`min-h-[44px] px-5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
-                        canJoin
-                          ? 'bg-[#D92B3A] hover:bg-[#B91C2B] text-white border border-[#F5C451]/40 shadow-sm'
-                          : 'bg-[#0F261B] text-amber-100/40 border border-amber-100/10'
-                      }`}
-                    >
-                      {isJoining
-                        ? 'Đang vào...'
-                        : !isWaiting
-                          ? 'Đang chơi'
-                          : isFull
-                            ? 'Phòng đã đầy'
-                            : room.hasPassword
-                              ? 'Nhập mật khẩu'
-                              : 'Vào phòng'}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+    <div className="holiday-editorial holiday-lobby">
+      <header className="ed-header">
+        <div className="ed-header-inner">
+          <div className="ed-brand">
+            <span className="ed-brand-mark"><SantaHatSvg className="w-7 h-7" /></span>
+            <span className="ed-brand-copy">
+              <span className="ed-brand-name">Tốc Đố</span>
+              <span className="ed-brand-sub">CHRISTMAS ARCADE</span>
+            </span>
           </div>
-        )}
-      </main>
 
-      {/* Modal: Tạo phòng mới */}
-      {createOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05100B]/80 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="create-room-title"
-          onClick={() => !creating && setCreateOpen(false)}
-        >
-          <form
-            onSubmit={(e) => void handleCreateSubmit(e)}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-3xl bg-[#132E21] border border-[#F5C451]/30 shadow-2xl overflow-hidden"
-          >
-            <div className="santa-ribbon-strip h-1.5 w-full" aria-hidden="true" />
-            <div className="p-6 space-y-5">
-            <div className="flex items-center justify-between gap-4">
-              <h2 id="create-room-title" className="font-display text-xl font-bold text-white inline-flex items-center gap-2">
-                <ChristmasTreeSvg className="w-6 h-6" />
-                <span>Tạo phòng mới</span>
-              </h2>
+          <div className="ed-header-actions">
+            <div className={connected ? "ed-connection is-online" : "ed-connection is-offline"}>
+              <span className="ed-status-dot" />
+              <span>{connected ? "Đang kết nối" : "Mất kết nối"}</span>
+            </div>
+            <button type="button" onClick={onEditProfile} className="ed-user-chip" title="Đổi tên hoặc nhân vật">
+              <AvatarBadge avatarId={avatarId} size="xs" />
+              <span>{playerName}</span>
+              <Edit3 className="w-3.5 h-3.5" />
+            </button>
+            <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
+            <button type="button" onClick={onToggleSound} className="ed-icon-button" aria-label={soundEnabled ? "Tắt âm thanh" : "Bật âm thanh"} title={soundEnabled ? "Tắt âm thanh" : "Bật âm thanh"}>
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+            <button type="button" onClick={openCreateModal} disabled={!connected} className="ed-primary-button ed-header-cta">
+              <Plus className="w-4 h-4" />
+              <span>Tạo phòng</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="ed-main">
+        <section className="ed-hero">
+          <div className="ed-hero-copy">
+            <div className="ed-eyebrow"><span className="ed-eyebrow-rule" /> MÙA LỄ HỘI · 2026</div>
+            <h1 className="ed-hero-title">Đêm Noel,<br /><em>cuộc vui bất tận.</em></h1>
+            <p className="ed-hero-description">
+              Rủ hội bạn bước vào đấu trường giải đố. Cùng một đề bài, cùng một vạch xuất phát — ai nhanh trí hơn sẽ về đích trước.
+            </p>
+
+            <div className="ed-stats">
+              <div className="ed-stat">
+                <strong>{rooms.length.toString().padStart(2, "0")}</strong>
+                <span>PHÒNG ĐANG MỞ</span>
+              </div>
+              <div className="ed-stat">
+                <strong>{waitingCount.toString().padStart(2, "0")}</strong>
+                <span>ĐANG CHỜ</span>
+              </div>
+              <div className="ed-stat">
+                <strong>18</strong>
+                <span>TRÒ CHƠI</span>
+              </div>
+            </div>
+
+            <div className="ed-hero-actions">
+              {quickJoinRoom ? (
+                <button
+                  type="button"
+                  disabled={!connected || joiningId === quickJoinRoom.id}
+                  onClick={() => void handleRoomClick(quickJoinRoom)}
+                  className="ed-primary-button ed-hero-cta"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  <span>{joiningId === quickJoinRoom.id ? "Đang vào phòng..." : "Vào nhanh phòng đang chờ"}</span>
+                </button>
+              ) : (
+                <button type="button" disabled={!connected} onClick={openCreateModal} className="ed-primary-button ed-hero-cta">
+                  <Plus className="w-4 h-4" />
+                  <span>Tạo phòng đầu tiên</span>
+                </button>
+              )}
+              <span className="ed-hero-note">GAME LẺ · SERIES 3 MÀN · THI ĐẤU REALTIME</span>
+            </div>
+          </div>
+
+          <div className="ed-hero-art">
+            {!bannerImgFailed ? (
+              <img src={HERO_ART_URL} alt="Ông già Noel và tuần lộc trong khung cảnh mùa đông" referrerPolicy="no-referrer" onError={() => setBannerImgFailed(true)} />
+            ) : (
+              <div className="ed-art-fallback"><ChristmasTreeSvg className="w-24 h-24" /></div>
+            )}
+            <div className="ed-art-shade" />
+            <div className="ed-art-caption">
+              <span>THE CHRISTMAS ARCADE</span>
+              <strong>Play together.<br />Think faster.</strong>
+            </div>
+            <div className="ed-art-seal">
+              {!emblemImgFailed ? (
+                <img src={REINDEER_EMBLEM_URL} alt="Huy hiệu tuần lộc Noel" referrerPolicy="no-referrer" onError={() => setEmblemImgFailed(true)} />
+              ) : (
+                <ChristmasTreeSvg className="w-9 h-9" />
+              )}
+            </div>
+          </div>
+          <div className="ed-hero-foot">
+            <span>01 / THE LOBBY</span>
+            <span>GIÁNG SINH LÀ ĐỂ CHƠI CÙNG NHAU</span>
+          </div>
+        </section>
+
+        <section className="ed-lobby-section">
+          <div className="ed-section-heading">
+            <div>
+              <div className="ed-section-kicker">THE OPEN ROOMS</div>
+              <h2>Chọn một cuộc vui</h2>
+              <p>Tham gia phòng đang mở hoặc tìm bạn bè qua mã phòng.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => { sound.playClick(); onRefresh(); }}
+              className="ed-outline-button"
+            >
+              <RefreshCw className="w-4 h-4" />
+              <span>Làm mới danh sách</span>
+            </button>
+          </div>
+
+          <div className="ed-toolbar">
+            <div className="ed-search-wrap">
+              <Search className="w-4 h-4" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && exactCodeRoom && connected) {
+                    e.preventDefault();
+                    void handleRoomClick(exactCodeRoom);
+                  }
+                }}
+                placeholder="Tìm tên phòng, chủ phòng hoặc mã phòng..."
+                aria-label="Tìm phòng"
+              />
+              {search && (
+                <button type="button" onClick={() => setSearch("")} className="ed-clear-search" aria-label="Xóa từ khóa">
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+            {exactCodeRoom && (
               <button
                 type="button"
-                onClick={() => setCreateOpen(false)}
-                disabled={creating}
-                className="w-10 h-10 rounded-xl flex items-center justify-center text-amber-100/60 hover:text-white hover:bg-white/10"
-                aria-label="Đóng"
+                disabled={!connected || joiningId === exactCodeRoom.id}
+                onClick={() => void handleRoomClick(exactCodeRoom)}
+                className="ed-primary-button ed-code-cta"
               >
+                Vào #{exactCodeRoom.id}
+              </button>
+            )}
+            <div className="ed-filter-tabs" role="tablist" aria-label="Lọc danh sách phòng">
+              {[
+                { id: "all", label: "Tất cả" },
+                { id: "waiting", label: "Đang chờ" },
+                { id: "bomber", label: "Đặt Bom 2D" },
+                { id: "series", label: "Series" },
+              ].map((tab) => {
+                const active = filterTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => { sound.playClick(); setFilterTab(tab.id as LobbyFilterTab); }}
+                    className={active ? "ed-filter-tab is-active" : "ed-filter-tab"}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="ed-room-grid" aria-label="Đang tải phòng">
+              {[1, 2, 3, 4].map((n) => <div key={n} className="ed-room-skeleton" />)}
+            </div>
+          ) : filteredRooms.length === 0 ? (
+            <div className="ed-empty-state">
+              <div className="ed-empty-art">
+                {rooms.length === 0 && !hearthImgFailed ? (
+                  <img src={HEARTH_TREE_URL} alt="Cây thông Noel bên lò sưởi" referrerPolicy="no-referrer" onError={() => setHearthImgFailed(true)} />
+                ) : (
+                  <div className="ed-art-fallback"><ChristmasTreeSvg className="w-20 h-20" /></div>
+                )}
+              </div>
+              <div className="ed-empty-copy">
+                <div className="ed-section-kicker">{rooms.length === 0 ? "YOUR TABLE IS READY" : "NO MATCHES FOUND"}</div>
+                <h3>{rooms.length === 0 ? "Chưa có phòng nào đang mở." : "Chưa tìm thấy phòng phù hợp."}</h3>
+                <p>
+                  {rooms.length === 0
+                    ? "Hãy mở phòng đầu tiên và mời bạn bè cùng giải đố. Bạn cũng có thể bắt đầu một mình."
+                    : "Thử đổi từ khóa hoặc bộ lọc để xem thêm phòng đang hoạt động."}
+                </p>
+                <div className="ed-empty-actions">
+                  {rooms.length > 0 && (search || filterTab !== "all") && (
+                    <button type="button" onClick={() => { setSearch(""); setFilterTab("all"); }} className="ed-outline-button">
+                      Xóa bộ lọc
+                    </button>
+                  )}
+                  <button type="button" onClick={openCreateModal} disabled={!connected} className="ed-primary-button">
+                    <Plus className="w-4 h-4" /> Tạo phòng mới
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="ed-room-grid">
+              {filteredRooms.map((room) => {
+                const isWaiting = room.status === "waiting";
+                const isFull = room.playerCount >= room.maxPlayers;
+                const canJoin = isWaiting && !isFull && connected;
+                const isJoining = joiningId === room.id;
+                const gameText = room.games.length === 0
+                  ? "Chưa chọn trò"
+                  : room.games.map((g) => GAME_BY_ID[g]?.shortName ?? g).join(" · ");
+                return (
+                  <article key={room.id} className={canJoin ? "ed-room-card is-joinable" : "ed-room-card is-unavailable"}>
+                    <div className="ed-room-card-top">
+                      <span className={isWaiting ? "ed-room-status is-waiting" : "ed-room-status is-playing"}>
+                        <span className="ed-status-dot" />
+                        {isWaiting ? "ĐANG CHỜ" : "ĐANG CHƠI"}
+                      </span>
+                      <span className="ed-room-code">ROOM #{room.id}</span>
+                    </div>
+                    <div className="ed-room-title-row">
+                      <div className="ed-room-title-wrap">
+                        <h3>{room.name}</h3>
+                        {room.hasPassword && <Lock className="w-4 h-4 ed-lock-icon" aria-label="Phòng có mật khẩu" />}
+                      </div>
+                      <div className="ed-player-count"><Users className="w-4 h-4" /><strong>{room.playerCount}/{room.maxPlayers}</strong></div>
+                    </div>
+                    <p className="ed-room-host">Chủ phòng <strong>{room.hostName}</strong></p>
+                    <div className="ed-room-divider" />
+                    <div className="ed-room-bottom">
+                      <div className="ed-room-details">
+                        <span className={room.mode === "series" ? "ed-mode-tag is-series" : "ed-mode-tag"}>{room.mode === "series" ? "SERIES · 3 MÀN" : "GAME LẺ"}</span>
+                        <span className="ed-game-list-text" title={gameText}>{gameText}</span>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={!canJoin || isJoining}
+                        onClick={() => void handleRoomClick(room)}
+                        className="ed-join-button"
+                      >
+                        {isJoining ? "Đang vào..." : !isWaiting ? "Đang chơi" : isFull ? "Đã đầy" : room.hasPassword ? "Nhập mật khẩu" : "Vào phòng"}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <footer className="ed-footer">
+          <span>© 2026 TỐC ĐỐ · CHRISTMAS ARCADE</span>
+          <span>THINK SHARP. PLAY TOGETHER.</span>
+        </footer>
+      </main>
+
+      {createOpen && (
+        <div className="ed-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="create-room-title" onClick={() => !creating && setCreateOpen(false)}>
+          <form onSubmit={(e) => void handleCreateSubmit(e)} onClick={(e) => e.stopPropagation()} className="ed-dialog">
+            <div className="ed-dialog-kicker">SET UP YOUR GAME</div>
+            <div className="ed-dialog-heading">
+              <div>
+                <span className="ed-section-kicker">NEW ROOM</span>
+                <h2 id="create-room-title">Tạo phòng mới</h2>
+                <p>Mời bạn bè cùng tham gia một ván đấu.</p>
+              </div>
+              <button type="button" onClick={() => setCreateOpen(false)} disabled={creating} className="ed-dialog-close" aria-label="Đóng">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="space-y-2">
-              <label htmlFor="create-room-name" className="block text-sm font-semibold text-amber-50">
-                Tên phòng
-              </label>
-              <input
-                id="create-room-name"
-                type="text"
-                maxLength={32}
-                value={roomName}
-                onChange={(e) => {
-                  setRoomName(e.target.value);
-                  setCreateError('');
-                }}
-                placeholder="Ví dụ: Đêm Noel ấm áp"
-                autoFocus
-                className="w-full min-h-[46px] px-4 rounded-2xl bg-[#0F261B] border border-[#F5C451]/25 focus:border-[#F5C451] focus:outline-none text-white placeholder:text-amber-100/40 text-sm"
-              />
+            <div className="ed-field">
+              <label htmlFor="create-room-name">Tên phòng</label>
+              <input id="create-room-name" type="text" maxLength={32} value={roomName} onChange={(e) => { setRoomName(e.target.value); setCreateError(""); }} placeholder="Ví dụ: Đêm Noel của hội mình" autoFocus />
             </div>
 
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-semibold text-amber-50">Số người tối đa</span>
-                <span className="font-mono tabular-nums font-bold text-[#F5C451]">
-                  {maxPlayers} người
-                </span>
-              </div>
-              <div className="grid grid-cols-3 gap-1.5">
+            <div className="ed-field">
+              <div className="ed-field-label-row"><span>Số người tối đa</span><strong>{maxPlayers} người</strong></div>
+              <div className="ed-player-presets">
                 {[
-                  { n: 2, label: 'Solo · 2' },
-                  { n: 4, label: 'Nhóm · 4' },
-                  { n: 8, label: 'Đại tiệc · 8' },
+                  { n: 2, label: "Đôi bạn" },
+                  { n: 4, label: "Nhóm nhỏ" },
+                  { n: 8, label: "Đại tiệc" },
                 ].map((preset) => (
-                  <button
-                    key={preset.n}
-                    type="button"
-                    onClick={() => {
-                      sound.playSelect();
-                      setMaxPlayers(preset.n);
-                    }}
-                    className={`min-h-[38px] px-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap ${
-                      maxPlayers === preset.n
-                        ? 'bg-[#1A3D2C] border border-[#F5C451] text-[#F5C451]'
-                        : 'bg-[#0F261B] border border-amber-100/10 text-amber-100/75 hover:text-white'
-                    }`}
-                  >
-                    {preset.label}
+                  <button key={preset.n} type="button" onClick={() => { sound.playSelect(); setMaxPlayers(preset.n); }} className={maxPlayers === preset.n ? "ed-preset is-active" : "ed-preset"}>
+                    <strong>{preset.n}</strong><span>{preset.label}</span>
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-7 gap-1.5">
+              <div className="ed-number-picker">
                 {[2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    onClick={() => {
-                      sound.playSelect();
-                      setMaxPlayers(n);
-                    }}
-                    className={`min-h-[42px] rounded-xl font-mono tabular-nums text-sm font-bold transition-colors ${
-                      maxPlayers === n
-                        ? 'bg-[#D92B3A] text-white border border-[#F5C451]/60'
-                        : 'bg-[#0F261B] text-amber-100/75 hover:bg-[#1A3D2C]'
-                    }`}
-                  >
-                    {n}
-                  </button>
+                  <button key={n} type="button" onClick={() => { sound.playSelect(); setMaxPlayers(n); }} className={maxPlayers === n ? "is-active" : ""}>{n}</button>
                 ))}
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label htmlFor="create-room-pass" className="block text-sm font-semibold text-amber-50">
-                Mật khẩu <span className="font-normal text-amber-100/60">(tùy chọn)</span>
-              </label>
-              <input
-                id="create-room-pass"
-                type="password"
-                maxLength={24}
-                value={roomPassword}
-                onChange={(e) => setRoomPassword(e.target.value)}
-                placeholder="Để trống nếu muốn mở công khai"
-                className="w-full min-h-[46px] px-4 rounded-2xl bg-[#0F261B] border border-[#F5C451]/25 focus:border-[#F5C451] focus:outline-none text-white placeholder:text-amber-100/40 text-sm"
-              />
+            <div className="ed-field">
+              <label htmlFor="create-room-pass">Mật khẩu <span>(không bắt buộc)</span></label>
+              <input id="create-room-pass" type="password" maxLength={24} value={roomPassword} onChange={(e) => setRoomPassword(e.target.value)} placeholder="Để trống để mở công khai" />
             </div>
 
-            {createError && <p className="text-xs font-medium text-[#FCA5A5]">{createError}</p>}
-
-            <div className="flex items-center justify-end gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => setCreateOpen(false)}
-                disabled={creating}
-                className="min-h-[44px] px-5 rounded-xl bg-[#1A3D2C] hover:bg-[#234F3A] text-amber-50 text-sm font-semibold whitespace-nowrap"
-              >
-                Hủy
-              </button>
-              <button
-                type="submit"
-                disabled={creating}
-                className="min-h-[44px] px-6 rounded-xl bg-[#F5C451] hover:bg-[#E5B038] text-[#0A1C13] text-sm font-bold whitespace-nowrap disabled:opacity-60"
-              >
-                {creating ? 'Đang tạo...' : 'Tạo phòng'}
-              </button>
-            </div>
+            {createError && <p className="ed-form-error">{createError}</p>}
+            <div className="ed-dialog-actions">
+              <button type="button" onClick={() => setCreateOpen(false)} disabled={creating} className="ed-outline-button">Hủy</button>
+              <button type="submit" disabled={creating} className="ed-primary-button">{creating ? "Đang tạo..." : "Tạo phòng"}</button>
             </div>
           </form>
         </div>
       )}
 
-      {/* Modal: Nhập mật khẩu phòng */}
       {passwordTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05100B]/80 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="join-pass-title"
-          onClick={() => !joiningId && setPasswordTarget(null)}
-        >
-          <form
-            onSubmit={(e) => void handleJoinWithPassword(e)}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-3xl bg-[#132E21] border border-[#F5C451]/30 shadow-2xl overflow-hidden"
-          >
-            <div className="santa-ribbon-strip h-1.5 w-full" aria-hidden="true" />
-            <div className="p-6 space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <h2 id="join-pass-title" className="font-display text-lg font-bold text-white truncate">
-                  {passwordTarget.name}
-                </h2>
-                <p className="text-xs text-amber-100/65">Phòng yêu cầu mật khẩu</p>
+        <div className="ed-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="join-pass-title" onClick={() => !joiningId && setPasswordTarget(null)}>
+          <form onSubmit={(e) => void handleJoinWithPassword(e)} onClick={(e) => e.stopPropagation()} className="ed-dialog ed-dialog-compact">
+            <div className="ed-dialog-heading">
+              <div>
+                <span className="ed-section-kicker">PRIVATE ROOM</span>
+                <h2 id="join-pass-title">{passwordTarget.name}</h2>
+                <p>Nhập mật khẩu để tham gia phòng này.</p>
               </div>
-              <button
-                type="button"
-                onClick={() => setPasswordTarget(null)}
-                className="w-10 h-10 rounded-xl flex items-center justify-center text-amber-100/60 hover:text-white hover:bg-white/10"
-                aria-label="Đóng"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <button type="button" onClick={() => setPasswordTarget(null)} className="ed-dialog-close" aria-label="Đóng"><X className="w-5 h-5" /></button>
             </div>
-
-            <input
-              type="password"
-              value={joinPassword}
-              onChange={(e) => {
-                setJoinPassword(e.target.value);
-                setJoinError('');
-              }}
-              placeholder="Nhập mật khẩu..."
-              autoFocus
-              className="w-full min-h-[46px] px-4 rounded-2xl bg-[#0F261B] border border-[#F5C451]/25 focus:border-[#F5C451] focus:outline-none text-white placeholder:text-amber-100/40 text-sm"
-            />
-            {joinError && <p className="text-xs font-medium text-[#FCA5A5]">{joinError}</p>}
-
-            <div className="flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setPasswordTarget(null)}
-                className="min-h-[44px] px-4 rounded-xl bg-[#1A3D2C] hover:bg-[#234F3A] text-amber-50 text-sm font-semibold whitespace-nowrap"
-              >
-                Hủy
-              </button>
-              <button
-                type="submit"
-                disabled={Boolean(joiningId)}
-                className="min-h-[44px] px-5 rounded-xl bg-[#D92B3A] hover:bg-[#B91C2B] text-white text-sm font-bold whitespace-nowrap disabled:opacity-60"
-              >
-                {joiningId ? 'Đang kiểm tra...' : 'Vào phòng'}
-              </button>
+            <div className="ed-field">
+              <label htmlFor="join-room-password">Mật khẩu phòng</label>
+              <input id="join-room-password" type="password" value={joinPassword} onChange={(e) => { setJoinPassword(e.target.value); setJoinError(""); }} placeholder="Nhập mật khẩu..." autoFocus />
             </div>
+            {joinError && <p className="ed-form-error">{joinError}</p>}
+            <div className="ed-dialog-actions">
+              <button type="button" onClick={() => setPasswordTarget(null)} className="ed-outline-button">Hủy</button>
+              <button type="submit" disabled={Boolean(joiningId)} className="ed-primary-button">{joiningId ? "Đang kiểm tra..." : "Vào phòng"}</button>
             </div>
           </form>
         </div>

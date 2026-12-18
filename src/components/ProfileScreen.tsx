@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowRight, Check, Shuffle, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Shuffle } from 'lucide-react';
 import { AVATAR_OPTIONS, GAME_CATALOG } from '../shared/types';
 import type { GameType } from '../shared/types';
 import { AvatarBadge } from './AvatarBadge';
-import { HolidayGarland, ChristmasTreeSvg, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
+import { ChristmasTreeSvg, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
 import { sound } from '../utils/sound';
 
 interface ProfileScreenProps {
@@ -309,55 +309,158 @@ export function ProfileScreen({
                 {AVATAR_OPTIONS.map((opt) => {
                   const selected = opt.id === avatarId;
                   return (
+    <div className="holiday-editorial holiday-profile">
+      <header className="ed-header">
+        <div className="ed-header-inner">
+          <div className="ed-brand">
+            <span className="ed-brand-mark"><SantaHatSvg className="w-7 h-7" /></span>
+            <span className="ed-brand-copy">
+              <span className="ed-brand-name">Tốc Đố</span>
+              <span className="ed-brand-sub">CHRISTMAS ARCADE</span>
+            </span>
+          </div>
+          <div className="ed-header-actions">
+            <span className="ed-profile-edition">THE HOLIDAY EDITION</span>
+            <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
+            {isEditing && onCancelEdit && (
+              <button type="button" onClick={onCancelEdit} className="ed-outline-button">Quay lại sảnh</button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="ed-profile-main">
+        <section className="ed-profile-intro">
+          <div className="ed-section-kicker">A LITTLE CHRISTMAS COMPETITION</div>
+          <h1 className="ed-profile-title">Sẵn sàng cho<br /><em>một mùa đáng nhớ?</em></h1>
+          <p>Chọn tên, chọn nhân vật — rồi gọi hội bạn vào cuộc đua giải đố mùa lễ hội.</p>
+          <div className="ed-profile-visual">
+            {!heroImgFailed ? (
+              <img src={HERO_ART_URL} alt="Khung cảnh ông già Noel và tuần lộc dưới trời tuyết" referrerPolicy="no-referrer" onError={() => setHeroImgFailed(true)} />
+            ) : (
+              <div className="ed-profile-fallback"><ChristmasTreeSvg className="w-24 h-24" /></div>
+            )}
+            <div className="ed-profile-visual-shade" />
+            <div className="ed-profile-visual-copy">
+              <span>CHRISTMAS ARCADE · EST. 2026</span>
+              <strong>Think sharp.<br />Play together.</strong>
+            </div>
+          </div>
+
+          <div className="ed-showcase">
+            <div className="ed-showcase-heading">
+              <div>
+                <div className="ed-section-kicker">PICK YOUR CHALLENGE</div>
+                <h2>18 cách để vui hơn</h2>
+              </div>
+              <span>18 GAMES</span>
+            </div>
+            <div className="ed-showcase-tabs" role="tablist" aria-label="Phân loại trò chơi">
+              {SHOWCASE_CATEGORIES.map((cat) => {
+                const active = cat.id === showcaseTab;
+                return (
+                  <button key={cat.id} type="button" role="tab" aria-selected={active} onClick={() => { sound.playSelect(); setShowcaseTab(cat.id); }} className={active ? "ed-showcase-tab is-active" : "ed-showcase-tab"}>
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="ed-showcase-grid">
+              {showcaseGames.map((game) => (
+                <div key={game.id} className="ed-showcase-game">
+                  <span className="ed-showcase-emoji">{game.emoji}</span>
+                  <span className="ed-showcase-game-copy">
+                    <strong>{game.name}</strong>
+                    <small>{game.sizeLabel}</small>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="ed-profile-form-column">
+          <form onSubmit={handleFormSubmit} className="ed-profile-form">
+            <div className="ed-profile-form-top">
+              <div className="ed-section-kicker">{isEditing ? "YOUR PLAYER CARD" : "BEFORE WE BEGIN"}</div>
+              <span className="ed-form-step">01 <i /> 01</span>
+            </div>
+
+            <div className="ed-profile-person">
+              <div className="ed-profile-avatar">
+                <AvatarBadge avatarId={avatarId} size="lg" />
+                <span className="ed-avatar-season">
+                  {!emblemImgFailed ? (
+                    <img src={REINDEER_EMBLEM_URL} alt="Huy hiệu tuần lộc" referrerPolicy="no-referrer" onError={() => setEmblemImgFailed(true)} />
+                  ) : <ChristmasTreeSvg className="w-6 h-6" />}
+                </span>
+              </div>
+              <div>
+                <h2>{isEditing ? "Hồ sơ người chơi" : "Bạn sẽ được gọi là?"}</h2>
+                <p>{trimmed.length >= 2 ? trimmed : "Tên hiển thị trong phòng chơi"}</p>
+              </div>
+            </div>
+
+            <div className="ed-field">
+              <div className="ed-field-label-row">
+                <label htmlFor="player-name-input">Tên hiển thị</label>
+                <span>{trimmed.length}/16</span>
+              </div>
+              <input
+                id="player-name-input"
+                type="text"
+                value={name}
+                maxLength={16}
+                autoFocus
+                placeholder="Nhập tên của bạn (2–16 ký tự)..."
+                onChange={(e) => { setName(e.target.value); if (error) setError(""); }}
+              />
+              {error ? <p className="ed-form-error">{error}</p> : <p className="ed-field-hint">Tên và nhân vật được lưu tự động cho lần chơi tiếp theo.</p>}
+            </div>
+
+            <div className="ed-field">
+              <div className="ed-field-label-row">
+                <span>Chọn nhân vật</span>
+                <strong>{AVATAR_OPTIONS[avatarId]?.label}</strong>
+              </div>
+              <div className="ed-avatar-grid">
+                {AVATAR_OPTIONS.map((opt) => {
+                  const selected = opt.id === avatarId;
+                  return (
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => {
-                        sound.playSelect();
-                        setAvatarId(opt.id);
-                      }}
-                      className={`relative min-h-[60px] rounded-2xl flex items-center justify-center text-3xl transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                        selected
-                          ? 'scale-[1.04] ring-2 ring-[#F5C451] ring-offset-2 ring-offset-[#132E21] shadow-lg'
-                          : 'opacity-80 hover:opacity-100 hover:scale-[1.02]'
-                      }`}
+                      onClick={() => { sound.playSelect(); setAvatarId(opt.id); }}
+                      className={selected ? "ed-avatar-option is-selected" : "ed-avatar-option"}
                       style={{ backgroundColor: opt.bg }}
-                      aria-label={`Chọn nhân vật ${opt.label}`}
+                      aria-label={'Chọn nhân vật ' + opt.label}
                       aria-pressed={selected}
                     >
                       <span aria-hidden="true">{opt.emoji}</span>
-                      {selected && (
-                        <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#D92B3A] border border-[#F5C451] text-white flex items-center justify-center shadow">
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                        </span>
-                      )}
+                      {selected && <span className="ed-avatar-check"><Check className="w-3.5 h-3.5" /></span>}
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={!isValid}
-              className="w-full min-h-[52px] px-6 rounded-2xl bg-[#D92B3A] hover:bg-[#B91C2B] active:scale-[0.99] disabled:bg-[#1A3D2C] disabled:text-amber-100/40 disabled:border-transparent border border-[#F5C451]/45 text-white font-display font-bold text-base inline-flex items-center justify-center gap-2 shadow-lg shadow-[#D92B3A]/25 transition-all whitespace-nowrap"
-            >
-              {isEditing ? (
-                <>
-                  <Sparkles className="w-5 h-5 text-[#F5C451]" />
-                  <span>Lưu thay đổi</span>
-                </>
-              ) : (
-                <>
-                  <span>Vào sảnh Giáng Sinh</span>
-                  <ArrowRight className="w-5 h-5 text-[#F5C451]" />
-                </>
-              )}
+            <button type="button" onClick={handleRandom} className="ed-random-button">
+              <Shuffle className="w-4 h-4" /> Chọn ngẫu nhiên tên & nhân vật
             </button>
-            </div>
+
+            <button type="submit" disabled={!isValid} className="ed-primary-button ed-profile-submit">
+              <span>{isEditing ? "Lưu hồ sơ" : "Bước vào sảnh Noel"}</span>
+              <ArrowRight className="w-5 h-5" />
+            </button>
+            <p className="ed-profile-legal">Không cần tài khoản. Chỉ cần một cái tên và tinh thần thi đấu đẹp.</p>
           </form>
         </section>
       </main>
+
+      <footer className="ed-footer ed-profile-footer">
+        <span>© 2026 TỐC ĐỐ · CHRISTMAS ARCADE</span>
+        <span>MAKE THIS SEASON A LITTLE MORE PLAYFUL</span>
+      </footer>
     </div>
   );
 }
