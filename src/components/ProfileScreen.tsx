@@ -145,6 +145,11 @@ export function ProfileScreen({
             </div>
           </div>
 
+          <div className="ed-wordart-row ed-profile-wordart" aria-label="Thông điệp mùa lễ hội">
+            <span className="ed-wordart ed-wordart-red">Giáng Sinh an lành</span>
+            <span className="ed-wordart ed-wordart-green">Thử tài nhanh trí</span>
+          </div>
+
           <div className="ed-showcase">
             <div className="ed-showcase-heading">
               <div>
