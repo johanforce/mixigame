@@ -19,7 +19,8 @@ import type { RoomPublicState } from '../shared/types';
 import { AvatarBadge } from './AvatarBadge';
 import { isPreviewableResultGame, RoundBoardResultPreview } from './BoardResultDialog';
 import { ConfettiBurst } from './ConfettiBurst';
-import { ChristmasTreeSvg, HolidayGarland, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
+import { ChristmasTreeSvg, ColorModeToggleButton, HolidayGarland, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
+import type { ColorMode } from './FestiveDecor';
 import { formatClock, formatElapsed } from '../utils/format';
 import { formatVnd } from '../utils/millionaireDeck';
 import { sound } from '../utils/sound';
@@ -33,6 +34,8 @@ interface ResultsScreenProps {
   clockOffsetMs: number;
   soundEnabled: boolean;
   snowEnabled: boolean;
+  colorMode: ColorMode;
+  onToggleColorMode: () => void;
   onToggleSound: () => void;
   onToggleSnow: () => void;
   onNextSeriesRound: () => void;
@@ -46,6 +49,8 @@ export function ResultsScreen({
   clockOffsetMs,
   soundEnabled,
   snowEnabled,
+  colorMode,
+  onToggleColorMode,
   onToggleSound,
   onToggleSnow,
   onNextSeriesRound,
@@ -163,6 +168,7 @@ export function ResultsScreen({
             )}
 
             <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
+            <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
 
             <button
               type="button"
