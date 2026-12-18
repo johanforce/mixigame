@@ -1578,3 +1578,12 @@ body {
 .ed-footer { font-size: 9px; }
 .ed-stat > span { line-height: 1.45; }
 .ed-brand-name { letter-spacing: -.045em; }
+
+
+.ed-hero > .ed-wordart-row {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 17px 20px 20px;
+  border-top: 1px solid var(--ed-line);
+  background: var(--ed-paper-light);
+}
