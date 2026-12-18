@@ -22,7 +22,8 @@ import { ShingokiGame } from '../games/ShingokiGame';
 import { BomberGame } from '../games/BomberGame';
 import type { GameMetrics, GameProgressExtra } from '../games/gameProps';
 import { ConfirmModal } from './ConfirmModal';
-import { ChristmasTreeSvg, HolidayGarland, SnowToggleButton } from './FestiveDecor';
+import { ChristmasTreeSvg, ColorModeToggleButton, HolidayGarland, SnowToggleButton } from './FestiveDecor';
+import type { ColorMode } from './FestiveDecor';
 import { MiniLeaderboard } from './MiniLeaderboard';
 import { formatClock, formatElapsed } from '../utils/format';
 import {
@@ -45,6 +46,8 @@ interface PlayHudHeaderProps {
   clockOffsetMs: number;
   soundEnabled: boolean;
   snowEnabled: boolean;
+  colorMode: ColorMode;
+  onToggleColorMode: () => void;
   isMillionaire?: boolean;
   millionaireSummary?: string;
   onToggleSound: () => void;
@@ -68,6 +71,8 @@ const PlayHudHeader = memo(function PlayHudHeader({
   clockOffsetMs,
   soundEnabled,
   snowEnabled,
+  colorMode,
+  onToggleColorMode,
   isMillionaire = false,
   millionaireSummary = '',
   onToggleSound,
@@ -146,6 +151,7 @@ const PlayHudHeader = memo(function PlayHudHeader({
         {/* Right: Snow + Sound toggle + Give up */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
+          <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
           <button
             type="button"
             onClick={onToggleSound}
@@ -195,6 +201,8 @@ interface PlayScreenProps {
   clockOffsetMs: number;
   soundEnabled: boolean;
   snowEnabled: boolean;
+  colorMode: ColorMode;
+  onToggleColorMode: () => void;
   onToggleSound: () => void;
   onToggleSnow: () => void;
   onProgress: (progress: number, moves: number, extra?: GameProgressExtra) => void;
@@ -214,6 +222,8 @@ export function PlayScreen({
   clockOffsetMs,
   soundEnabled,
   snowEnabled,
+  colorMode,
+  onToggleColorMode,
   onToggleSound,
   onToggleSnow,
   onProgress,
@@ -336,6 +346,8 @@ export function PlayScreen({
         clockOffsetMs={clockOffsetMs}
         soundEnabled={soundEnabled}
         snowEnabled={snowEnabled}
+        colorMode={colorMode}
+        onToggleColorMode={onToggleColorMode}
         isMillionaire={isMillionaire}
         millionaireSummary={millionaireSummary}
         onToggleSound={onToggleSound}
