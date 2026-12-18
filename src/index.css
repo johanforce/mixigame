@@ -1547,3 +1547,34 @@ body {
 @media (max-width: 760px) {
   .ed-footer-wordmark { width: 132px; height: 39px; }
 }
+
+
+/* Improve small-label legibility after the Vietnamese font refresh */
+.ed-brand-sub,
+.ed-profile-edition,
+.ed-section-kicker,
+.ed-hero-note,
+.ed-hero-foot,
+.ed-stat > span,
+.ed-footer,
+.ed-room-code,
+.ed-room-status,
+.ed-mode-tag,
+.ed-showcase-heading > span,
+.ed-form-step {
+  font-size: 10px;
+  letter-spacing: .045em;
+}
+.ed-field-hint,
+.ed-showcase-game-copy small,
+.ed-room-host,
+.ed-game-list-text,
+.ed-dialog-heading p {
+  font-size: 11px;
+  line-height: 1.55;
+}
+.ed-profile-wordart { padding-top: 8px; padding-bottom: 8px; }
+.ed-profile-wordart .ed-wordart { font-size: 11px; }
+.ed-footer { font-size: 9px; }
+.ed-stat > span { line-height: 1.45; }
+.ed-brand-name { letter-spacing: -.045em; }
