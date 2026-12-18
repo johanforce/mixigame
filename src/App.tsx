@@ -31,6 +31,7 @@ import { PlayScreen } from './components/PlayScreen';
 import { ResultsScreen } from './components/ResultsScreen';
 import { ToastStack } from './components/ToastStack';
 import { SnowfallOverlay } from './components/FestiveDecor';
+import type { ColorMode } from './components/FestiveDecor';
 
 interface AckResponse {
   ok: boolean;
@@ -64,6 +65,13 @@ export default function App() {
       return localStorage.getItem('tocdo_snow_enabled') !== 'false';
     } catch {
       return true;
+    }
+  });
+  const [colorMode, setColorMode] = useState<ColorMode>(() => {
+    try {
+      return localStorage.getItem('tocdo_color_mode') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
     }
   });
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -123,6 +131,18 @@ export default function App() {
       const next = !prev;
       try {
         localStorage.setItem('tocdo_snow_enabled', next ? 'true' : 'false');
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const handleToggleColorMode = useCallback(() => {
+    setColorMode((prev) => {
+      const next: ColorMode = prev === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem('tocdo_color_mode', next);
       } catch {
         // Ignore storage errors
       }
@@ -763,6 +783,8 @@ export default function App() {
         initialAvatarId={profile?.avatarId ?? savedProfile.current?.avatarId ?? 0}
         isEditing={Boolean(profile && editingProfile)}
         snowEnabled={snowEnabled}
+        colorMode={colorMode}
+        onToggleColorMode={handleToggleColorMode}
         onToggleSnow={handleToggleSnow}
         onCancelEdit={profile ? () => setEditingProfile(false) : undefined}
         onSubmit={handleSaveProfile}
@@ -778,6 +800,8 @@ export default function App() {
         connected={!showOfflineBanner}
         soundEnabled={soundEnabled}
         snowEnabled={snowEnabled}
+        colorMode={colorMode}
+        onToggleColorMode={handleToggleColorMode}
         onToggleSound={handleToggleSound}
         onToggleSnow={handleToggleSnow}
         onEditProfile={() => setEditingProfile(true)}
@@ -794,6 +818,8 @@ export default function App() {
           myPlayerId={myPlayerId}
           soundEnabled={soundEnabled}
           snowEnabled={snowEnabled}
+          colorMode={colorMode}
+          onToggleColorMode={handleToggleColorMode}
           onToggleSound={handleToggleSound}
           onToggleSnow={handleToggleSnow}
           onLeave={handleLeaveRoom}
@@ -828,6 +854,8 @@ export default function App() {
             clockOffsetMs={clockOffsetMs}
             soundEnabled={soundEnabled}
             snowEnabled={snowEnabled}
+            colorMode={colorMode}
+            onToggleColorMode={handleToggleColorMode}
             onToggleSound={handleToggleSound}
             onToggleSnow={handleToggleSnow}
             onProgress={handleProgress}
@@ -850,6 +878,8 @@ export default function App() {
             clockOffsetMs={clockOffsetMs}
             soundEnabled={soundEnabled}
             snowEnabled={snowEnabled}
+            colorMode={colorMode}
+            onToggleColorMode={handleToggleColorMode}
             onToggleSound={handleToggleSound}
             onToggleSnow={handleToggleSnow}
             onNextSeriesRound={handleNextSeriesRound}
@@ -867,6 +897,8 @@ export default function App() {
           clockOffsetMs={clockOffsetMs}
           soundEnabled={soundEnabled}
           snowEnabled={snowEnabled}
+          colorMode={colorMode}
+          onToggleColorMode={handleToggleColorMode}
           onToggleSound={handleToggleSound}
           onToggleSnow={handleToggleSnow}
           onNextSeriesRound={handleNextSeriesRound}
@@ -878,7 +910,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <div className="app-theme-root" data-theme={colorMode}>
       <SnowfallOverlay enabled={snowEnabled} subtle={room?.status === 'playing'} />
 
       {/* Offline warning banner — shown only when connection genuinely fails after silent retries */}
@@ -912,6 +944,6 @@ export default function App() {
       {screenContent}
 
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
-    </>
+    </div>
   );
 }
