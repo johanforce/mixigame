@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+<title id="title">Món quà Noel đang chờ mở</title><desc id="desc">Một cây thông nhỏ và hộp quà trên nền tuyết, phong cách minh họa Giáng Sinh.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#1b3b31"/><stop offset="1" stop-color="#43675b"/></linearGradient><linearGradient id="gift" x2="0" y2="1"><stop stop-color="#e35c63"/><stop offset="1" stop-color="#9d2d3d"/></linearGradient></defs>
+<rect width="640" height="640" rx="34" fill="url(#bg)"/>
+<circle cx="478" cy="136" r="88" fill="#f3d58f" opacity=".12"/>
+<path d="M0 445q130-70 260-5t380-20v220H0Z" fill="#eaf1e8"/>
+<g transform="translate(120 130)">
+ <path d="M160 0 30 210h75L15 350h115L55 490h210L215 350h115L215 210h75Z" fill="#28734f"/>
+ <rect x="148" y="455" width="42" height="72" fill="#85573b"/>
+ <path d="m160-24 10 27 29 1-22 17 7 28-24-15-24 15 7-28-22-17 29-1Z" fill="#f6cc6f"/>
+ <circle cx="102" cy="236" r="13" fill="#d74c55"/><circle cx="224" cy="291" r="14" fill="#f0c267"/><circle cx="140" cy="370" r="12" fill="#d74c55"/>
+</g>
+<g transform="translate(330 380)">
+ <rect width="190" height="145" rx="13" fill="url(#gift)" stroke="#7e2d39" stroke-width="8"/>
+ <rect x="78" width="34" height="145" fill="#f4cd79"/><rect y="52" width="190" height="29" fill="#f4cd79"/>
+ <path d="M95 5C30-53 9 18 55 27c16 3 30-8 40-22 11 14 25 25 41 22 46-9 25-80-41-22Z" fill="#e9bd66"/>
+</g>
+<g fill="#fff" opacity=".78"><circle cx="85" cy="120" r="5"/><circle cx="530" cy="260" r="4"/><circle cx="430" cy="90" r="4"/><circle cx="300" cy="70" r="3"/><circle cx="70" cy="350" r="4"/></g>
+</svg>
