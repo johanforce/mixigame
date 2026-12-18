@@ -15,7 +15,8 @@ import {
 import { GAME_BY_ID } from '../shared/types';
 import type { LobbyRoomSummary } from '../shared/types';
 import { AvatarBadge } from './AvatarBadge';
-import { ChristmasTreeSvg, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
+import { ChristmasTreeSvg, ColorModeToggleButton, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
+import type { ColorMode } from './FestiveDecor';
 import { sound } from '../utils/sound';
 
 interface LobbyScreenProps {
@@ -26,6 +27,8 @@ interface LobbyScreenProps {
   connected: boolean;
   soundEnabled: boolean;
   snowEnabled: boolean;
+  colorMode: ColorMode;
+  onToggleColorMode: () => void;
   onToggleSound: () => void;
   onToggleSnow: () => void;
   onEditProfile: () => void;
@@ -40,9 +43,9 @@ interface LobbyScreenProps {
 
 type LobbyFilterTab = 'all' | 'waiting' | 'bomber' | 'series';
 
-const HERO_ART_URL = '/src/assets/images/santa_reindeer_banner_1797578370811.jpg';
+const HERO_ART_URL = '/assets/christmas/holiday-village.webp';
 const REINDEER_EMBLEM_URL = '/src/assets/images/noel_reindeer_emblem_1797578371846.jpg';
-const HEARTH_TREE_URL = '/src/assets/images/christmas_tree_hearth_1797578371154.jpg';
+const HEARTH_TREE_URL = '/assets/christmas/holiday-tree-square.webp';
 
 export function LobbyScreen({
   playerName,
@@ -52,6 +55,8 @@ export function LobbyScreen({
   connected,
   soundEnabled,
   snowEnabled,
+  colorMode,
+  onToggleColorMode,
   onToggleSound,
   onToggleSnow,
   onEditProfile,
@@ -218,6 +223,7 @@ export function LobbyScreen({
               <Edit3 className="w-3.5 h-3.5" />
             </button>
             <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
+            <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
             <button type="button" onClick={onToggleSound} className="ed-icon-button" aria-label={soundEnabled ? "Tắt âm thanh" : "Bật âm thanh"} title={soundEnabled ? "Tắt âm thanh" : "Bật âm thanh"}>
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
@@ -296,6 +302,11 @@ export function LobbyScreen({
           <div className="ed-hero-foot">
             <span>01 / THE LOBBY</span>
             <span>GIÁNG SINH LÀ ĐỂ CHƠI CÙNG NHAU</span>
+          </div>
+          <div className="ed-wordart-row" aria-label="Lời chúc Giáng Sinh">
+            <span className="ed-wordart ed-wordart-red">Noel an lành</span>
+            <span className="ed-wordart ed-wordart-green">Chơi hết mình</span>
+            <span className="ed-wordart ed-wordart-gold">Cùng bạn bè thêm vui</span>
           </div>
         </section>
 
