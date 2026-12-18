@@ -44,7 +44,8 @@ import {
 } from '../utils/millionaireDeck';
 import { AvatarBadge } from './AvatarBadge';
 import { ConfirmModal } from './ConfirmModal';
-import { ChristmasTreeSvg, HolidayGarland, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
+import { ChristmasTreeSvg, ColorModeToggleButton, HolidayGarland, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
+import type { ColorMode } from './FestiveDecor';
 import { sound } from '../utils/sound';
 
 const REINDEER_EMBLEM_URL = '/src/assets/images/noel_reindeer_emblem_1797578371846.jpg';
@@ -79,6 +80,8 @@ interface WaitingRoomScreenProps {
   myPlayerId: string;
   soundEnabled: boolean;
   snowEnabled: boolean;
+  colorMode: ColorMode;
+  onToggleColorMode: () => void;
   onToggleSound: () => void;
   onToggleSnow: () => void;
   onLeave: () => void;
@@ -101,6 +104,8 @@ export function WaitingRoomScreen({
   myPlayerId,
   soundEnabled,
   snowEnabled,
+  colorMode,
+  onToggleColorMode,
   onToggleSound,
   onToggleSnow,
   onLeave,
@@ -433,6 +438,7 @@ export function WaitingRoomScreen({
               {copied ? <Check className="w-3.5 h-3.5 text-[#22C55E]" /> : <Copy className="w-3.5 h-3.5 text-amber-100/60" />}
             </button>
             <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
+            <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
             <button
               type="button"
               onClick={onToggleSound}
