@@ -1523,3 +1523,27 @@ body {
   .app-theme-root,
   .app-theme-root * { transition-duration: .01ms !important; }
 }
+
+
+.ed-footer-wordmark {
+  display: block;
+  width: 154px;
+  height: 46px;
+  object-fit: contain;
+  object-position: left center;
+}
+.app-theme-root[data-theme="dark"] .ed-footer-wordmark {
+  filter: drop-shadow(0 3px 8px rgba(0,0,0,.2));
+}
+.ed-hero-art > img,
+.ed-profile-visual > img,
+.ed-empty-art > img {
+  display: block;
+}
+.ed-hero-art > img { object-position: center; }
+.ed-profile-visual > img { object-position: 60% center; }
+.ed-empty-art > img { object-position: 58% center; }
+
+@media (max-width: 760px) {
+  .ed-footer-wordmark { width: 132px; height: 39px; }
+}
