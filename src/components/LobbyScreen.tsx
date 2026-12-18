@@ -516,9 +516,6 @@ export function LobbyScreen({
                   ? 'Chưa chọn trò'
                   : room.games.map((g) => GAME_BY_ID[g]?.shortName ?? g).join(' → ');
 
-              const statusText = isWaiting ? 'Đang chờ' : 'Đang chơi';
-              const statusColor = isWaiting ? 'text-[#34D399]' : 'text-[#F5C451]';
-
               return (
     <div className="holiday-editorial holiday-lobby">
       <header className="ed-header">
