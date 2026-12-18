@@ -1178,116 +1178,162 @@ body {
   background: var(--m3-primary-container);
 }
 
-/* Waiting room, in-game HUD and results use the same Material surfaces */
+/* Waiting room and results use shared Material 3 surfaces.
+   The active game board is intentionally excluded to preserve each game's own visual language. */
 .app-theme-root .arena-backdrop {
   color: var(--m3-on-background);
   background: var(--m3-background) !important;
   background-image: none !important;
 }
-.app-theme-root .arena-backdrop > header,
-.app-theme-root .arena-backdrop header.sticky {
+.app-theme-root .m3-waiting-room > header,
+.app-theme-root .m3-results > header,
+.app-theme-root .m3-play-screen > header {
   color: var(--m3-on-surface);
   border-color: var(--m3-outline-variant) !important;
   background: color-mix(in srgb, var(--m3-surface) 94%, transparent) !important;
   box-shadow: 0 1px 2px rgba(10, 24, 15, .04);
   backdrop-filter: blur(16px);
 }
-.app-theme-root .arena-backdrop [class*="bg-[#0A1C13]"],
-.app-theme-root .arena-backdrop [class*="bg-[#0F261B]"],
-.app-theme-root .arena-backdrop [class*="bg-[#0C1B17]"],
-.app-theme-root .arena-backdrop [class*="bg-[#071310]"] {
+.app-theme-root .m3-waiting-room > header > div.pointer-events-none,
+.app-theme-root .m3-results > header > div.pointer-events-none,
+.app-theme-root .m3-play-screen > header > div.pointer-events-none {
+  display: none;
+}
+.app-theme-root .m3-waiting-room [class*="bg-[#0A1C13]"],
+.app-theme-root .m3-results [class*="bg-[#0A1C13]"],
+.app-theme-root .m3-waiting-room [class*="bg-[#0F261B]"],
+.app-theme-root .m3-results [class*="bg-[#0F261B]"],
+.app-theme-root .m3-waiting-room [class*="bg-[#0C1B17]"],
+.app-theme-root .m3-results [class*="bg-[#0C1B17]"],
+.app-theme-root .m3-waiting-room [class*="bg-[#071310]"],
+.app-theme-root .m3-results [class*="bg-[#071310]"] {
   background-color: var(--m3-surface-container) !important;
 }
-.app-theme-root .arena-backdrop [class*="bg-[#132E21]"] {
+.app-theme-root .m3-waiting-room [class*="bg-[#132E21]"],
+.app-theme-root .m3-results [class*="bg-[#132E21]"] {
   background-color: var(--m3-surface-container-low) !important;
 }
-.app-theme-root .arena-backdrop [class*="bg-[#1A3D2C]"] {
+.app-theme-root .m3-waiting-room [class*="bg-[#1A3D2C]"],
+.app-theme-root .m3-results [class*="bg-[#1A3D2C]"] {
   background-color: var(--m3-surface-container-high) !important;
 }
-.app-theme-root .arena-backdrop [class*="bg-[#D92B3A]"] {
+.app-theme-root .m3-waiting-room [class*="bg-[#D92B3A]"],
+.app-theme-root .m3-results [class*="bg-[#D92B3A]"] {
   background-color: var(--m3-primary) !important;
 }
-.app-theme-root .arena-backdrop [class*="bg-[#F5C451]"] {
-  background-color: var(--m3-secondary-container) !important;
-}
-.app-theme-root .arena-backdrop [class*="text-white"] {
+.app-theme-root .m3-waiting-room [class*="text-white"],
+.app-theme-root .m3-results [class*="text-white"] {
   color: var(--m3-on-surface) !important;
 }
-.app-theme-root .arena-backdrop [class*="text-amber-"],
-.app-theme-root .arena-backdrop [class*="text-emerald-100/"],
-.app-theme-root .arena-backdrop [class*="text-slate-300"],
-.app-theme-root .arena-backdrop [class*="text-slate-400"] {
+.app-theme-root .m3-waiting-room [class*="text-amber-"],
+.app-theme-root .m3-results [class*="text-amber-"],
+.app-theme-root .m3-waiting-room [class*="text-emerald-100/"],
+.app-theme-root .m3-results [class*="text-emerald-100/"],
+.app-theme-root .m3-waiting-room [class*="text-slate-300"],
+.app-theme-root .m3-results [class*="text-slate-300"],
+.app-theme-root .m3-waiting-room [class*="text-slate-400"],
+.app-theme-root .m3-results [class*="text-slate-400"] {
   color: var(--m3-on-surface-variant) !important;
 }
-.app-theme-root .arena-backdrop [class*="text-[#F5C451]"] {
+.app-theme-root .m3-waiting-room [class*="text-[#F5C451]"],
+.app-theme-root .m3-results [class*="text-[#F5C451]"] {
   color: var(--m3-primary) !important;
 }
-.app-theme-root .arena-backdrop [class*="border-[#F5C451]"],
-.app-theme-root .arena-backdrop [class*="border-emerald-200/"] {
+.app-theme-root .m3-waiting-room [class*="border-[#F5C451]"],
+.app-theme-root .m3-results [class*="border-[#F5C451]"],
+.app-theme-root .m3-waiting-room [class*="border-emerald-200/"],
+.app-theme-root .m3-results [class*="border-emerald-200/"] {
   border-color: var(--m3-outline-variant) !important;
 }
-.app-theme-root .arena-backdrop [class*="divide-[#F5C451]"] > :not([hidden]) ~ :not([hidden]) {
+.app-theme-root .m3-waiting-room [class*="divide-[#F5C451]"] > :not([hidden]) ~ :not([hidden]),
+.app-theme-root .m3-results [class*="divide-[#F5C451]"] > :not([hidden]) ~ :not([hidden]) {
   border-color: var(--m3-outline-variant) !important;
 }
-.app-theme-root .arena-backdrop [class*="bg-[#D92B3A]/"],
-.app-theme-root .arena-backdrop [class*="bg-[#F5C451]/"] {
+.app-theme-root .m3-waiting-room [class*="bg-[#D92B3A]/"],
+.app-theme-root .m3-results [class*="bg-[#D92B3A]/"],
+.app-theme-root .m3-waiting-room [class*="bg-[#F5C451]/"],
+.app-theme-root .m3-results [class*="bg-[#F5C451]/"] {
   background-color: var(--m3-primary-container) !important;
 }
-.app-theme-root .arena-backdrop [class*="hover:bg-white/"]:hover {
+.app-theme-root .m3-waiting-room [class*="hover:bg-white/"]:hover,
+.app-theme-root .m3-results [class*="hover:bg-white/"]:hover {
   background-color: var(--m3-surface-container-high) !important;
 }
-.app-theme-root .arena-backdrop input,
-.app-theme-root .arena-backdrop textarea,
-.app-theme-root .arena-backdrop select {
+.app-theme-root .m3-waiting-room input,
+.app-theme-root .m3-waiting-room textarea,
+.app-theme-root .m3-waiting-room select,
+.app-theme-root .m3-results input,
+.app-theme-root .m3-results textarea,
+.app-theme-root .m3-results select {
   color: var(--m3-on-surface);
   border-color: var(--m3-outline);
   background-color: var(--m3-surface-container-lowest);
 }
-.app-theme-root .arena-backdrop input::placeholder,
-.app-theme-root .arena-backdrop textarea::placeholder {
+.app-theme-root .m3-waiting-room input::placeholder,
+.app-theme-root .m3-waiting-room textarea::placeholder,
+.app-theme-root .m3-results input::placeholder,
+.app-theme-root .m3-results textarea::placeholder {
   color: var(--m3-on-surface-variant);
   opacity: .8;
 }
-.app-theme-root .arena-backdrop section.rounded-3xl,
-.app-theme-root .arena-backdrop .rounded-3xl.bg-\[\#132E21\] {
+.app-theme-root .m3-waiting-room section.rounded-3xl,
+.app-theme-root .m3-results section.rounded-3xl {
   border-color: var(--m3-outline-variant) !important;
   border-radius: 22px !important;
   background-color: var(--m3-surface-container-low) !important;
   box-shadow: var(--m3-shadow) !important;
 }
-.app-theme-root .arena-backdrop .santa-ribbon-strip {
+.app-theme-root .m3-waiting-room .santa-ribbon-strip,
+.app-theme-root .m3-results .santa-ribbon-strip {
   height: 3px !important;
   opacity: .85;
   background: linear-gradient(90deg, var(--m3-primary) 0 72%, #c7a65b 72% 88%, var(--m3-tertiary) 88% 100%);
 }
-.app-theme-root .arena-backdrop .theme-mode-button {
+.app-theme-root .m3-waiting-room .theme-mode-button,
+.app-theme-root .m3-results .theme-mode-button,
+.app-theme-root .m3-play-screen .theme-mode-button,
+.app-theme-root .m3-waiting-room button[aria-label*="hiệu ứng tuyết rơi"],
+.app-theme-root .m3-results button[aria-label*="hiệu ứng tuyết rơi"],
+.app-theme-root .m3-play-screen button[aria-label*="hiệu ứng tuyết rơi"] {
   border-color: var(--m3-outline-variant);
   color: var(--m3-on-surface-variant);
   background: var(--m3-surface-container-low);
 }
-.app-theme-root .arena-backdrop button[aria-label*="hiệu ứng tuyết rơi"] {
-  border-color: var(--m3-outline-variant);
-  color: var(--m3-on-surface-variant);
-  background: var(--m3-surface-container-low);
+.app-theme-root .m3-play-screen > header [class*="text-white"] {
+  color: var(--m3-on-surface) !important;
 }
-.app-theme-root .arena-backdrop button:disabled {
-  opacity: .56;
+.app-theme-root .m3-play-screen > header [class*="text-amber-"] {
+  color: var(--m3-on-surface-variant) !important;
+}
+.app-theme-root .m3-play-screen > header [class*="bg-[#0F261B]"],
+.app-theme-root .m3-play-screen > header [class*="bg-[#0A1C13]"] {
+  background-color: var(--m3-surface-container-high) !important;
+}
+.app-theme-root .m3-play-screen > header [class*="border-[#F5C451]"] {
+  border-color: var(--m3-outline-variant) !important;
 }
 
 /* Dark mode relies on tonal separation, not pitch-black panels */
-.app-theme-root[data-theme="dark"] .arena-backdrop [class*="bg-[#0A1C13]"],
-.app-theme-root[data-theme="dark"] .arena-backdrop [class*="bg-[#0F261B]"],
-.app-theme-root[data-theme="dark"] .arena-backdrop [class*="bg-[#0C1B17]"],
-.app-theme-root[data-theme="dark"] .arena-backdrop [class*="bg-[#071310]"] {
+.app-theme-root[data-theme="dark"] .m3-waiting-room [class*="bg-[#0A1C13]"],
+.app-theme-root[data-theme="dark"] .m3-results [class*="bg-[#0A1C13]"],
+.app-theme-root[data-theme="dark"] .m3-waiting-room [class*="bg-[#0F261B]"],
+.app-theme-root[data-theme="dark"] .m3-results [class*="bg-[#0F261B]"],
+.app-theme-root[data-theme="dark"] .m3-waiting-room [class*="bg-[#0C1B17]"],
+.app-theme-root[data-theme="dark"] .m3-results [class*="bg-[#0C1B17]"],
+.app-theme-root[data-theme="dark"] .m3-waiting-room [class*="bg-[#071310]"],
+.app-theme-root[data-theme="dark"] .m3-results [class*="bg-[#071310]"] {
   background-color: var(--m3-surface-container-lowest) !important;
 }
-.app-theme-root[data-theme="dark"] .arena-backdrop [class*="bg-[#132E21]"] {
+.app-theme-root[data-theme="dark"] .m3-waiting-room [class*="bg-[#132E21]"],
+.app-theme-root[data-theme="dark"] .m3-results [class*="bg-[#132E21]"] {
   background-color: var(--m3-surface-container) !important;
 }
-.app-theme-root[data-theme="dark"] .arena-backdrop [class*="bg-[#1A3D2C]"] {
+.app-theme-root[data-theme="dark"] .m3-waiting-room [class*="bg-[#1A3D2C]"],
+.app-theme-root[data-theme="dark"] .m3-results [class*="bg-[#1A3D2C]"] {
   background-color: var(--m3-surface-container-high) !important;
 }
-.app-theme-root[data-theme="dark"] .arena-backdrop [class*="text-white"] {
+.app-theme-root[data-theme="dark"] .m3-waiting-room [class*="text-white"],
+.app-theme-root[data-theme="dark"] .m3-results [class*="text-white"] {
   color: var(--m3-on-surface) !important;
 }
 
