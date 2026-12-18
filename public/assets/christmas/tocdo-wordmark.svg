@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" role="img" aria-labelledby="title desc">
+<title id="title">Tốc Đố Noel</title><desc id="desc">Logo Tốc Đố phiên bản Giáng Sinh cùng lời nhắn Chơi cùng bạn, đón Noel an lành.</desc>
+<defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#d69b42"/></linearGradient><filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="4"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#shadow)">
+ <text x="30" y="106" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="94" font-weight="800" letter-spacing="-6" fill="url(#gold)" stroke="#6f302e" stroke-width="10" paint-order="stroke">Tốc Đố</text>
+ <text x="43" y="157" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="28" font-weight="700" fill="#fff9e9">Chơi cùng bạn · Đón Noel an lành</text>
+</g>
+<path d="M510 35c40-33 94-14 103 25-28 12-62 8-103-25Z" fill="#2f8050" stroke="#17452e" stroke-width="5"/>
+<path d="M551 36c24-23 49-29 73-16-8 28-31 42-73 16Z" fill="#448f58" stroke="#17452e" stroke-width="5"/>
+<circle cx="627" cy="35" r="19" fill="#b83d4a" stroke="#f5d48d" stroke-width="5"/>
+</svg>
