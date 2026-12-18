@@ -5,6 +5,9 @@
  */
 
 .app-theme-root {
+  --font-display: "Roboto", Arial, sans-serif;
+  --font-sans: "Roboto", Arial, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
   --m3-primary: #285d48;
   --m3-on-primary: #ffffff;
   --m3-primary-container: #d7e9dd;
@@ -1311,6 +1314,16 @@ body {
 }
 .app-theme-root .m3-play-screen > header [class*="border-[#F5C451]"] {
   border-color: var(--m3-outline-variant) !important;
+}
+
+/* Filled action buttons keep the correct on-primary foreground. */
+.app-theme-root .m3-waiting-room button[class*="bg-[#D92B3A]"][class*="text-white"],
+.app-theme-root .m3-results button[class*="bg-[#D92B3A]"][class*="text-white"] {
+  color: var(--m3-on-primary) !important;
+}
+.app-theme-root .m3-waiting-room button[class*="bg-[#D92B3A]"] [class*="text-white"],
+.app-theme-root .m3-results button[class*="bg-[#D92B3A]"] [class*="text-white"] {
+  color: var(--m3-on-primary) !important;
 }
 
 /* Dark mode relies on tonal separation, not pitch-black panels */
