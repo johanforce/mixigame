@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowRight, Check, Shuffle, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Shuffle } from 'lucide-react';
 import { AVATAR_OPTIONS, GAME_CATALOG } from '../shared/types';
 import type { GameType } from '../shared/types';
 import { AvatarBadge } from './AvatarBadge';
-import { HolidayGarland, ChristmasTreeSvg, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
+import { ChristmasTreeSvg, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
 import { sound } from '../utils/sound';
 
 interface ProfileScreenProps {
@@ -433,7 +433,7 @@ export function ProfileScreen({
                       onClick={() => { sound.playSelect(); setAvatarId(opt.id); }}
                       className={selected ? "ed-avatar-option is-selected" : "ed-avatar-option"}
                       style={{ backgroundColor: opt.bg }}
-                      aria-label={\`Chọn nhân vật \${opt.label}\`}
+                      aria-label={'Chọn nhân vật ' + opt.label}
                       aria-pressed={selected}
                     >
                       <span aria-hidden="true">{opt.emoji}</span>
