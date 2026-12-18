@@ -43,9 +43,9 @@ interface LobbyScreenProps {
 
 type LobbyFilterTab = 'all' | 'waiting' | 'bomber' | 'series';
 
-const HERO_ART_URL = '/assets/christmas/holiday-village.webp';
+const HERO_ART_URL = '/assets/christmas/holiday-village.svg';
 const REINDEER_EMBLEM_URL = '/src/assets/images/noel_reindeer_emblem_1797578371846.jpg';
-const HEARTH_TREE_URL = '/assets/christmas/holiday-tree-square.webp';
+const HEARTH_TREE_URL = '/assets/christmas/holiday-tree-square.svg';
 
 export function LobbyScreen({
   playerName,
@@ -466,7 +466,7 @@ export function LobbyScreen({
         </section>
 
         <footer className="ed-footer">
-          <span>© 2026 TỐC ĐỐ · CHRISTMAS ARCADE</span>
+          <img className="ed-footer-wordmark" src="/assets/christmas/tocdo-wordmark.svg" alt="Tốc Đố — Chơi cùng bạn, đón Noel an lành" />
           <span>THINK SHARP. PLAY TOGETHER.</span>
         </footer>
       </main>
