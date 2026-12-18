@@ -144,7 +144,7 @@ export function ResultsScreen({
         : podiumTop3;
 
   return (
-    <div className="min-h-screen arena-backdrop flex flex-col relative">
+    <div className="min-h-screen arena-backdrop m3-results flex flex-col relative">
       {showConfetti && <ConfettiBurst />}
 
       {/* Top Bar */}
