@@ -1,0 +1,6 @@
+{
+  "name": "Tốc Đố",
+  "description": "Web game giải đố nhiều người chơi đua tốc độ theo thời gian thực với 5 trò chơi chung seed, chế độ Game lẻ và Series.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

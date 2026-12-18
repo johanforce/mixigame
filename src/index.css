@@ -1,0 +1,291 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-pine-canvas: #0A1C13;
+  --color-pine-arena: #0F261B;
+  --color-pine-card: #132E21;
+  --color-pine-elevated: #1A3D2C;
+  --color-santa-red: #D92B3A;
+  --color-santa-red-dark: #B91C2B;
+  --color-accent-gold: #F5C451;
+  --color-accent-cranberry: #D92B3A;
+  --color-accent-mint: #2DD4BF;
+  --color-state-ready: #22C55E;
+  --color-state-warn: #F59E0B;
+  --color-state-danger: #EF4444;
+  --color-state-idle: #94A3B8;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #0A1C13;
+    color: #FFFBF2;
+    font-family: var(--font-sans);
+    letter-spacing: 0.008em;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* Cozy Evergreen + Fireplace Amber & Santa Crimson Christmas Night */
+.arena-backdrop {
+  background-color: #0A1C13;
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(217, 43, 58, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 86% 4%, rgba(245, 196, 81, 0.18) 0%, transparent 44%),
+    radial-gradient(circle at 50% 45%, rgba(22, 101, 52, 0.22) 0%, transparent 60%),
+    radial-gradient(circle at 50% 105%, rgba(217, 43, 58, 0.14) 0%, transparent 50%);
+}
+
+/* Warm Santa crimson-gold candy trim strip */
+.santa-ribbon-strip {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #D92B3A 0px,
+    #D92B3A 10px,
+    #F5C451 10px,
+    #F5C451 14px,
+    #15803D 14px,
+    #15803D 24px,
+    #FFF7E6 24px,
+    #FFF7E6 28px
+  );
+}
+
+/* Water Sort tech-grid canvas */
+.watersort-grid-bg {
+  background-color: #0A1E15;
+  background-image:
+    linear-gradient(rgba(245, 196, 81, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 196, 81, 0.06) 1px, transparent 1px),
+    radial-gradient(circle at 50% 25%, rgba(217, 43, 58, 0.14) 0%, transparent 62%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+
+/* Gentle Christmas snowfall (compositor-only) */
+@keyframes snowFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--snow-opacity, 0.72);
+  }
+  88% {
+    opacity: var(--snow-opacity, 0.72);
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 20px), 106vh, 0) rotate(160deg);
+    opacity: 0;
+  }
+}
+
+.animate-snowfall {
+  animation: snowFall var(--snow-duration, 11s) linear var(--snow-delay, 0s) infinite;
+}
+
+@keyframes twinkleBulb {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkleBulb var(--twinkle-duration, 2.6s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+/* Liquid surface ripple & micro-bubbles for Water Sort */
+@keyframes meniscusWave {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(-18%, 0, 0) scaleY(1.16);
+  }
+}
+
+@keyframes bubbleFloat {
+  0% {
+    transform: translate3d(0, 6px, 0) scale(0.75);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(0, -22px, 0) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes pourStream {
+  0% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  15% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  85% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+}
+
+.animate-meniscus {
+  animation: meniscusWave 2.6s ease-in-out infinite;
+}
+
+.animate-bubble {
+  animation: bubbleFloat 3.2s ease-in-out infinite;
+}
+
+.animate-pour-stream {
+  transform-origin: top center;
+  animation: pourStream 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 3D card flip for Memory Flip game */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Slide-in animation when a player finishes */
+@keyframes rowSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-row-slide {
+  animation: rowSlideIn 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Confetti drop for Top 3 podium */
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 105vh, 0) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+.animate-confetti {
+  animation: confettiFall var(--fall-duration, 3.2s) cubic-bezier(0.2, 0.6, 0.3, 1) var(--fall-delay, 0s) infinite;
+}
+
+/* Countdown pop */
+@keyframes countdownPop {
+  0% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+}
+
+.animate-countdown-pop {
+  animation: countdownPop 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Thin custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(12, 27, 23, 0.65);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(167, 243, 208, 0.24);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 196, 81, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-meniscus,
+  .animate-bubble,
+  .animate-confetti,
+  .animate-countdown-pop,
+  .animate-row-slide,
+  .animate-snowfall,
+  .animate-twinkle {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,2166 @@
+{
+  "chuong_trinh": "Ai là triệu phú",
+  "so_bo_de": 10,
+  "bo_de": [
+    {
+      "id": 1,
+      "ten": "Bộ đề 1",
+      "cau_hoi": [
+        {
+          "so_cau": 1,
+          "muc_do": "Dễ",
+          "chu_de": "Bóng đá",
+          "tien_thuong": 200000,
+          "cau_hoi": "Mỗi đội bóng đá có bao nhiêu cầu thủ trên sân trong một trận đấu chính thức?",
+          "dap_an": {
+            "A": "9",
+            "B": "11",
+            "C": "10",
+            "D": "12"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 2,
+          "muc_do": "Dễ",
+          "chu_de": "Cờ các nước",
+          "tien_thuong": 400000,
+          "cau_hoi": "Quốc kỳ Nhật Bản có hình gì ở giữa nền trắng?",
+          "dap_an": {
+            "A": "Ngôi sao vàng",
+            "B": "Trăng lưỡi liềm",
+            "C": "Chữ thập xanh",
+            "D": "Hình tròn màu đỏ"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 3,
+          "muc_do": "Dễ",
+          "chu_de": "Thủ đô",
+          "tien_thuong": 600000,
+          "cau_hoi": "Thủ đô của nước Pháp là thành phố nào?",
+          "dap_an": {
+            "A": "Lyon",
+            "B": "Marseille",
+            "C": "Paris",
+            "D": "Nice"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 4,
+          "muc_do": "Dễ",
+          "chu_de": "Đời sống văn hóa",
+          "tien_thuong": 1000000,
+          "cau_hoi": "Vào dịp Tết Nguyên đán, người miền Bắc truyền thống gói loại bánh nào?",
+          "dap_an": {
+            "A": "Bánh chưng",
+            "B": "Bánh bèo",
+            "C": "Bánh xèo",
+            "D": "Bánh cuốn"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 5,
+          "muc_do": "Dễ",
+          "chu_de": "Văn học Việt Nam",
+          "tien_thuong": 2000000,
+          "cau_hoi": "Ai là tác giả của tác phẩm \"Dế Mèn phiêu lưu ký\"?",
+          "dap_an": {
+            "A": "Nam Cao",
+            "B": "Ngô Tất Tố",
+            "C": "Tô Hoài",
+            "D": "Nguyên Hồng"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 6,
+          "muc_do": "Trung bình",
+          "chu_de": "Lịch sử Việt Nam",
+          "tien_thuong": 3000000,
+          "cau_hoi": "Chiến thắng Điện Biên Phủ diễn ra vào năm nào?",
+          "dap_an": {
+            "A": "1954",
+            "B": "1968",
+            "C": "1945",
+            "D": "1975"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 7,
+          "muc_do": "Trung bình",
+          "chu_de": "Địa lý",
+          "tien_thuong": 6000000,
+          "cau_hoi": "Sa mạc Sahara nằm ở châu lục nào?",
+          "dap_an": {
+            "A": "Châu Á",
+            "B": "Châu Úc",
+            "C": "Châu Phi",
+            "D": "Châu Mỹ"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 8,
+          "muc_do": "Trung bình",
+          "chu_de": "Sinh học",
+          "tien_thuong": 10000000,
+          "cau_hoi": "Cơ quan nào lớn nhất trên cơ thể người?",
+          "dap_an": {
+            "A": "Gan",
+            "B": "Ruột non",
+            "C": "Phổi",
+            "D": "Da"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 9,
+          "muc_do": "Trung bình",
+          "chu_de": "Âm nhạc",
+          "tien_thuong": 14000000,
+          "cau_hoi": "Ai là nhạc sĩ sáng tác bài \"Tiến quân ca\", Quốc ca của Việt Nam?",
+          "dap_an": {
+            "A": "Phạm Tuyên",
+            "B": "Văn Cao",
+            "C": "Trịnh Công Sơn",
+            "D": "Hoàng Việt"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 10,
+          "muc_do": "Trung bình",
+          "chu_de": "Điện ảnh",
+          "tien_thuong": 22000000,
+          "cau_hoi": "Ai là đạo diễn của bộ phim \"Titanic\" (1997)?",
+          "dap_an": {
+            "A": "Christopher Nolan",
+            "B": "Ridley Scott",
+            "C": "James Cameron",
+            "D": "Steven Spielberg"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 11,
+          "muc_do": "Khó",
+          "chu_de": "Lịch sử thế giới",
+          "tien_thuong": 30000000,
+          "cau_hoi": "Hiệp ước Westphalia năm 1648 chấm dứt cuộc chiến tranh nào ở châu Âu?",
+          "dap_an": {
+            "A": "Chiến tranh Hoa hồng",
+            "B": "Chiến tranh Ba mươi năm",
+            "C": "Chiến tranh Bảy năm",
+            "D": "Chiến tranh Trăm năm"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 12,
+          "muc_do": "Khó",
+          "chu_de": "Văn học thế giới",
+          "tien_thuong": 40000000,
+          "cau_hoi": "Ai là tác giả của tiểu thuyết \"Chiến tranh và Hòa bình\"?",
+          "dap_an": {
+            "A": "Maxim Gorky",
+            "B": "Lev Tolstoy",
+            "C": "Fyodor Dostoevsky",
+            "D": "Anton Chekhov"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 13,
+          "muc_do": "Khó",
+          "chu_de": "Thể thao Olympic",
+          "tien_thuong": 60000000,
+          "cau_hoi": "Thế vận hội hiện đại lần đầu tiên được tổ chức năm 1896 tại thành phố nào?",
+          "dap_an": {
+            "A": "Paris",
+            "B": "Rome",
+            "C": "Athens",
+            "D": "London"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 14,
+          "muc_do": "Khó",
+          "chu_de": "Hóa học",
+          "tien_thuong": 85000000,
+          "cau_hoi": "Nguyên tố hóa học có ký hiệu W là gì?",
+          "dap_an": {
+            "A": "Urani",
+            "B": "Vonfram",
+            "C": "Vanadi",
+            "D": "Kẽm"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 15,
+          "muc_do": "Khó",
+          "chu_de": "Kiến trúc",
+          "tien_thuong": 150000000,
+          "cau_hoi": "Kiến trúc sư nào thiết kế Nhà thờ Sagrada Família ở Barcelona?",
+          "dap_an": {
+            "A": "Frank Lloyd Wright",
+            "B": "Le Corbusier",
+            "C": "Zaha Hadid",
+            "D": "Antoni Gaudí"
+          },
+          "dap_an_dung": "D"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "ten": "Bộ đề 2",
+      "cau_hoi": [
+        {
+          "so_cau": 1,
+          "muc_do": "Dễ",
+          "chu_de": "Bóng đá",
+          "tien_thuong": 200000,
+          "cau_hoi": "Giải bóng đá lớn nhất hành tinh, tổ chức bốn năm một lần, có tên là gì?",
+          "dap_an": {
+            "A": "Copa America",
+            "B": "Champions League",
+            "C": "World Cup",
+            "D": "Euro"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 2,
+          "muc_do": "Dễ",
+          "chu_de": "Cờ các nước",
+          "tien_thuong": 400000,
+          "cau_hoi": "Quốc kỳ nước nào có hình chiếc lá phong màu đỏ?",
+          "dap_an": {
+            "A": "Úc",
+            "B": "Anh",
+            "C": "Mỹ",
+            "D": "Canada"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 3,
+          "muc_do": "Dễ",
+          "chu_de": "Thủ đô",
+          "tien_thuong": 600000,
+          "cau_hoi": "Thủ đô của Nhật Bản là thành phố nào?",
+          "dap_an": {
+            "A": "Nagoya",
+            "B": "Osaka",
+            "C": "Kyoto",
+            "D": "Tokyo"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 4,
+          "muc_do": "Dễ",
+          "chu_de": "Đời sống văn hóa",
+          "tien_thuong": 1000000,
+          "cau_hoi": "Áo dài là trang phục truyền thống của quốc gia nào?",
+          "dap_an": {
+            "A": "Trung Quốc",
+            "B": "Thái Lan",
+            "C": "Hàn Quốc",
+            "D": "Việt Nam"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 5,
+          "muc_do": "Dễ",
+          "chu_de": "Động vật",
+          "tien_thuong": 2000000,
+          "cau_hoi": "Loài động vật nào cao nhất thế giới?",
+          "dap_an": {
+            "A": "Voi",
+            "B": "Lạc đà",
+            "C": "Đà điểu",
+            "D": "Hươu cao cổ"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 6,
+          "muc_do": "Trung bình",
+          "chu_de": "Địa lý",
+          "tien_thuong": 3000000,
+          "cau_hoi": "Đỉnh núi nào cao nhất Việt Nam?",
+          "dap_an": {
+            "A": "Ngọc Linh",
+            "B": "Phu Luông",
+            "C": "Fansipan",
+            "D": "Tây Côn Lĩnh"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 7,
+          "muc_do": "Trung bình",
+          "chu_de": "Văn học Việt Nam",
+          "tien_thuong": 6000000,
+          "cau_hoi": "Ai là tác giả của \"Truyện Kiều\"?",
+          "dap_an": {
+            "A": "Nguyễn Trãi",
+            "B": "Hồ Xuân Hương",
+            "C": "Nguyễn Du",
+            "D": "Nguyễn Đình Chiểu"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 8,
+          "muc_do": "Trung bình",
+          "chu_de": "Lịch sử Việt Nam",
+          "tien_thuong": 10000000,
+          "cau_hoi": "Vị vua nào đã dời đô từ Hoa Lư ra Thăng Long vào năm 1010?",
+          "dap_an": {
+            "A": "Trần Thái Tông",
+            "B": "Lý Thái Tổ",
+            "C": "Lê Đại Hành",
+            "D": "Đinh Tiên Hoàng"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 9,
+          "muc_do": "Trung bình",
+          "chu_de": "Thiên văn",
+          "tien_thuong": 14000000,
+          "cau_hoi": "Hành tinh nào gần Mặt Trời nhất?",
+          "dap_an": {
+            "A": "Sao Thủy",
+            "B": "Sao Hỏa",
+            "C": "Trái Đất",
+            "D": "Sao Kim"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 10,
+          "muc_do": "Trung bình",
+          "chu_de": "Âm nhạc",
+          "tien_thuong": 22000000,
+          "cau_hoi": "Ban nhạc huyền thoại The Beatles đến từ quốc gia nào?",
+          "dap_an": {
+            "A": "Mỹ",
+            "B": "Anh",
+            "C": "Úc",
+            "D": "Ireland"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 11,
+          "muc_do": "Khó",
+          "chu_de": "Thể thao",
+          "tien_thuong": 30000000,
+          "cau_hoi": "Giải quần vợt Grand Slam nào thi đấu trên mặt sân đất nện?",
+          "dap_an": {
+            "A": "Roland Garros",
+            "B": "US Open",
+            "C": "Australian Open",
+            "D": "Wimbledon"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 12,
+          "muc_do": "Khó",
+          "chu_de": "Văn học thế giới",
+          "tien_thuong": 40000000,
+          "cau_hoi": "Ai là tác giả của tiểu thuyết \"Ông già và biển cả\"?",
+          "dap_an": {
+            "A": "William Faulkner",
+            "B": "Ernest Hemingway",
+            "C": "F. Scott Fitzgerald",
+            "D": "John Steinbeck"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 13,
+          "muc_do": "Khó",
+          "chu_de": "Kinh tế",
+          "tien_thuong": 60000000,
+          "cau_hoi": "Đơn vị tiền tệ chính thức của Thụy Sĩ là gì?",
+          "dap_an": {
+            "A": "Bảng Anh",
+            "B": "Krone",
+            "C": "Euro",
+            "D": "Franc Thụy Sĩ"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 14,
+          "muc_do": "Khó",
+          "chu_de": "Khoa học",
+          "tien_thuong": 85000000,
+          "cau_hoi": "Marie Curie là người đầu tiên đoạt giải Nobel ở hai lĩnh vực nào?",
+          "dap_an": {
+            "A": "Vật lý và Y học",
+            "B": "Hóa học và Y học",
+            "C": "Vật lý và Hóa học",
+            "D": "Hóa học và Hòa bình"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 15,
+          "muc_do": "Khó",
+          "chu_de": "Hội họa",
+          "tien_thuong": 150000000,
+          "cau_hoi": "Ai là họa sĩ của bức tranh \"Guernica\"?",
+          "dap_an": {
+            "A": "Pablo Picasso",
+            "B": "Salvador Dalí",
+            "C": "Francisco Goya",
+            "D": "Joan Miró"
+          },
+          "dap_an_dung": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "ten": "Bộ đề 3",
+      "cau_hoi": [
+        {
+          "so_cau": 1,
+          "muc_do": "Dễ",
+          "chu_de": "Bóng đá",
+          "tien_thuong": 200000,
+          "cau_hoi": "Cầu thủ nào được mệnh danh là \"Vua bóng đá\"?",
+          "dap_an": {
+            "A": "Cristiano Ronaldo",
+            "B": "Pelé",
+            "C": "Lionel Messi",
+            "D": "Diego Maradona"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 2,
+          "muc_do": "Dễ",
+          "chu_de": "Cờ các nước",
+          "tien_thuong": 400000,
+          "cau_hoi": "Quốc kỳ Việt Nam có hình gì ở giữa nền đỏ?",
+          "dap_an": {
+            "A": "Ngôi sao vàng năm cánh",
+            "B": "Búa liềm vàng",
+            "C": "Bông sen",
+            "D": "Mặt trời đỏ"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 3,
+          "muc_do": "Dễ",
+          "chu_de": "Thủ đô",
+          "tien_thuong": 600000,
+          "cau_hoi": "Thủ đô của Thái Lan là thành phố nào?",
+          "dap_an": {
+            "A": "Bangkok",
+            "B": "Pattaya",
+            "C": "Phuket",
+            "D": "Chiang Mai"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 4,
+          "muc_do": "Dễ",
+          "chu_de": "Đời sống văn hóa",
+          "tien_thuong": 1000000,
+          "cau_hoi": "Vào dịp Tết Trung thu, trẻ em Việt Nam thường được thưởng thức loại bánh nào?",
+          "dap_an": {
+            "A": "Bánh tét",
+            "B": "Bánh trung thu",
+            "C": "Bánh giầy",
+            "D": "Bánh gai"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 5,
+          "muc_do": "Dễ",
+          "chu_de": "Toán học",
+          "tien_thuong": 2000000,
+          "cau_hoi": "7 × 8 bằng bao nhiêu?",
+          "dap_an": {
+            "A": "58",
+            "B": "56",
+            "C": "54",
+            "D": "64"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 6,
+          "muc_do": "Trung bình",
+          "chu_de": "Địa lý",
+          "tien_thuong": 3000000,
+          "cau_hoi": "Quốc gia nào có đường biên giới trên bộ dài nhất với Việt Nam?",
+          "dap_an": {
+            "A": "Thái Lan",
+            "B": "Campuchia",
+            "C": "Trung Quốc",
+            "D": "Lào"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 7,
+          "muc_do": "Trung bình",
+          "chu_de": "Văn học Việt Nam",
+          "tien_thuong": 6000000,
+          "cau_hoi": "Ai là tác giả của tiểu thuyết \"Số đỏ\"?",
+          "dap_an": {
+            "A": "Ngô Tất Tố",
+            "B": "Nam Cao",
+            "C": "Nguyễn Công Hoan",
+            "D": "Vũ Trọng Phụng"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 8,
+          "muc_do": "Trung bình",
+          "chu_de": "Lịch sử Việt Nam",
+          "tien_thuong": 10000000,
+          "cau_hoi": "Ngày 2/9/1945, Chủ tịch Hồ Chí Minh đọc Tuyên ngôn độc lập tại quảng trường nào ở Hà Nội?",
+          "dap_an": {
+            "A": "Quảng trường Ba Đình",
+            "B": "Quảng trường Đông Kinh Nghĩa Thục",
+            "C": "Quảng trường Cách mạng Tháng Tám",
+            "D": "Quảng trường Lam Sơn"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 9,
+          "muc_do": "Trung bình",
+          "chu_de": "Âm nhạc",
+          "tien_thuong": 14000000,
+          "cau_hoi": "Nhạc cụ nào có 88 phím đàn?",
+          "dap_an": {
+            "A": "Guitar",
+            "B": "Piano",
+            "C": "Organ điện tử",
+            "D": "Accordion"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 10,
+          "muc_do": "Trung bình",
+          "chu_de": "Ẩm thực",
+          "tien_thuong": 22000000,
+          "cau_hoi": "Món pizza có nguồn gốc từ thành phố nào của nước Ý?",
+          "dap_an": {
+            "A": "Naples",
+            "B": "Rome",
+            "C": "Milan",
+            "D": "Venice"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 11,
+          "muc_do": "Khó",
+          "chu_de": "Lịch sử thế giới",
+          "tien_thuong": 30000000,
+          "cau_hoi": "Napoleon Bonaparte thất bại hoàn toàn trong trận đánh nào vào năm 1815?",
+          "dap_an": {
+            "A": "Waterloo",
+            "B": "Austerlitz",
+            "C": "Borodino",
+            "D": "Trafalgar"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 12,
+          "muc_do": "Khó",
+          "chu_de": "Văn học thế giới",
+          "tien_thuong": 40000000,
+          "cau_hoi": "Ai là tác giả của tiểu thuyết \"Trăm năm cô đơn\"?",
+          "dap_an": {
+            "A": "Pablo Neruda",
+            "B": "Gabriel García Márquez",
+            "C": "Jorge Luis Borges",
+            "D": "Mario Vargas Llosa"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 13,
+          "muc_do": "Khó",
+          "chu_de": "Thiên văn",
+          "tien_thuong": 60000000,
+          "cau_hoi": "Hành tinh nào trong Hệ Mặt Trời có một ngày dài hơn một năm?",
+          "dap_an": {
+            "A": "Sao Thủy",
+            "B": "Sao Hỏa",
+            "C": "Sao Kim",
+            "D": "Sao Mộc"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 14,
+          "muc_do": "Khó",
+          "chu_de": "Khoa học Trái Đất",
+          "tien_thuong": 85000000,
+          "cau_hoi": "Nguyên tố nào phổ biến nhất trong vỏ Trái Đất?",
+          "dap_an": {
+            "A": "Silic",
+            "B": "Oxy",
+            "C": "Nhôm",
+            "D": "Sắt"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 15,
+          "muc_do": "Khó",
+          "chu_de": "Kiến trúc",
+          "tien_thuong": 150000000,
+          "cau_hoi": "Đền Parthenon nổi tiếng nằm ở thành phố nào?",
+          "dap_an": {
+            "A": "Rome",
+            "B": "Cairo",
+            "C": "Istanbul",
+            "D": "Athens"
+          },
+          "dap_an_dung": "D"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "ten": "Bộ đề 4",
+      "cau_hoi": [
+        {
+          "so_cau": 1,
+          "muc_do": "Dễ",
+          "chu_de": "Thể thao",
+          "tien_thuong": 200000,
+          "cau_hoi": "Trong môn bóng chuyền, mỗi đội có bao nhiêu người trên sân?",
+          "dap_an": {
+            "A": "6",
+            "B": "7",
+            "C": "5",
+            "D": "11"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 2,
+          "muc_do": "Dễ",
+          "chu_de": "Cờ các nước",
+          "tien_thuong": 400000,
+          "cau_hoi": "Quốc kỳ Mỹ hiện nay có bao nhiêu ngôi sao?",
+          "dap_an": {
+            "A": "13",
+            "B": "50",
+            "C": "48",
+            "D": "52"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 3,
+          "muc_do": "Dễ",
+          "chu_de": "Thủ đô",
+          "tien_thuong": 600000,
+          "cau_hoi": "Thủ đô của Hàn Quốc là thành phố nào?",
+          "dap_an": {
+            "A": "Incheon",
+            "B": "Seoul",
+            "C": "Busan",
+            "D": "Daegu"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 4,
+          "muc_do": "Dễ",
+          "chu_de": "Đời sống văn hóa",
+          "tien_thuong": 1000000,
+          "cau_hoi": "Ngày Quốc khánh của Việt Nam là ngày nào?",
+          "dap_an": {
+            "A": "22/12",
+            "B": "19/5",
+            "C": "2/9",
+            "D": "30/4"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 5,
+          "muc_do": "Dễ",
+          "chu_de": "Động vật",
+          "tien_thuong": 2000000,
+          "cau_hoi": "Loài nào sau đây là loài chim không biết bay?",
+          "dap_an": {
+            "A": "Chim cánh cụt",
+            "B": "Hải âu",
+            "C": "Chim sẻ",
+            "D": "Đại bàng"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 6,
+          "muc_do": "Trung bình",
+          "chu_de": "Địa lý",
+          "tien_thuong": 3000000,
+          "cau_hoi": "Vịnh Hạ Long thuộc tỉnh nào của Việt Nam?",
+          "dap_an": {
+            "A": "Nghệ An",
+            "B": "Quảng Ninh",
+            "C": "Thanh Hóa",
+            "D": "Hải Phòng"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 7,
+          "muc_do": "Trung bình",
+          "chu_de": "Văn học Việt Nam",
+          "tien_thuong": 6000000,
+          "cau_hoi": "Ai là tác giả của tiểu thuyết \"Tắt đèn\"?",
+          "dap_an": {
+            "A": "Ngô Tất Tố",
+            "B": "Nguyên Hồng",
+            "C": "Vũ Trọng Phụng",
+            "D": "Nam Cao"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 8,
+          "muc_do": "Trung bình",
+          "chu_de": "Lịch sử Việt Nam",
+          "tien_thuong": 10000000,
+          "cau_hoi": "Ai là vị tướng chỉ huy quân dân nhà Trần đại thắng trên sông Bạch Đằng năm 1288?",
+          "dap_an": {
+            "A": "Quang Trung",
+            "B": "Trần Hưng Đạo",
+            "C": "Ngô Quyền",
+            "D": "Lê Lợi"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 9,
+          "muc_do": "Trung bình",
+          "chu_de": "Âm nhạc",
+          "tien_thuong": 14000000,
+          "cau_hoi": "Nhà soạn nhạc thiên tài Mozart sinh ra ở quốc gia nào ngày nay?",
+          "dap_an": {
+            "A": "Pháp",
+            "B": "Đức",
+            "C": "Ý",
+            "D": "Áo"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 10,
+          "muc_do": "Trung bình",
+          "chu_de": "Điện ảnh",
+          "tien_thuong": 22000000,
+          "cau_hoi": "Bộ phim \"Chúa tể những chiếc nhẫn\" dựa trên tiểu thuyết của nhà văn nào?",
+          "dap_an": {
+            "A": "J.K. Rowling",
+            "B": "C.S. Lewis",
+            "C": "J.R.R. Tolkien",
+            "D": "George R.R. Martin"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 11,
+          "muc_do": "Khó",
+          "chu_de": "Bóng đá",
+          "tien_thuong": 30000000,
+          "cau_hoi": "Ai là cầu thủ ghi nhiều bàn thắng nhất lịch sử các kỳ World Cup (16 bàn)?",
+          "dap_an": {
+            "A": "Miroslav Klose",
+            "B": "Gerd Müller",
+            "C": "Lionel Messi",
+            "D": "Ronaldo (Brazil)"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 12,
+          "muc_do": "Khó",
+          "chu_de": "Ngoại giao quốc tế",
+          "tien_thuong": 40000000,
+          "cau_hoi": "Hiệp định Genève năm 1954 lấy vĩ tuyến nào làm giới tuyến quân sự tạm thời ở Việt Nam?",
+          "dap_an": {
+            "A": "Vĩ tuyến 18",
+            "B": "Vĩ tuyến 38",
+            "C": "Vĩ tuyến 16",
+            "D": "Vĩ tuyến 17"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 13,
+          "muc_do": "Khó",
+          "chu_de": "Vật lý",
+          "tien_thuong": 60000000,
+          "cau_hoi": "Albert Einstein nhận giải Nobel Vật lý năm 1921 nhờ công trình nào?",
+          "dap_an": {
+            "A": "Giải thích hiệu ứng quang điện",
+            "B": "Công thức E = mc²",
+            "C": "Thuyết tương đối hẹp",
+            "D": "Thuyết tương đối rộng"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 14,
+          "muc_do": "Khó",
+          "chu_de": "Văn học thế giới",
+          "tien_thuong": 85000000,
+          "cau_hoi": "Ai là tác giả của tiểu thuyết \"Don Quixote\"?",
+          "dap_an": {
+            "A": "Pedro Calderón",
+            "B": "Jorge Luis Borges",
+            "C": "Lope de Vega",
+            "D": "Miguel de Cervantes"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 15,
+          "muc_do": "Khó",
+          "chu_de": "Ngôn ngữ",
+          "tien_thuong": 150000000,
+          "cau_hoi": "Ngôn ngữ nào có nhiều người bản ngữ nhất thế giới?",
+          "dap_an": {
+            "A": "Tiếng Anh",
+            "B": "Tiếng Quan Thoại",
+            "C": "Tiếng Tây Ban Nha",
+            "D": "Tiếng Hindi"
+          },
+          "dap_an_dung": "B"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "ten": "Bộ đề 5",
+      "cau_hoi": [
+        {
+          "so_cau": 1,
+          "muc_do": "Dễ",
+          "chu_de": "Bóng đá",
+          "tien_thuong": 200000,
+          "cau_hoi": "Siêu sao Lionel Messi mang quốc tịch nước nào?",
+          "dap_an": {
+            "A": "Argentina",
+            "B": "Tây Ban Nha",
+            "C": "Bồ Đào Nha",
+            "D": "Brazil"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 2,
+          "muc_do": "Dễ",
+          "chu_de": "Cờ các nước",
+          "tien_thuong": 400000,
+          "cau_hoi": "Quốc kỳ Trung Quốc có màu nền chủ đạo là gì?",
+          "dap_an": {
+            "A": "Đỏ",
+            "B": "Vàng",
+            "C": "Trắng",
+            "D": "Xanh dương"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 3,
+          "muc_do": "Dễ",
+          "chu_de": "Thủ đô",
+          "tien_thuong": 600000,
+          "cau_hoi": "Thủ đô của Trung Quốc là thành phố nào?",
+          "dap_an": {
+            "A": "Thượng Hải",
+            "B": "Thâm Quyến",
+            "C": "Bắc Kinh",
+            "D": "Quảng Châu"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 4,
+          "muc_do": "Dễ",
+          "chu_de": "Đời sống văn hóa",
+          "tien_thuong": 1000000,
+          "cau_hoi": "Loài hoa nào thường được xem là quốc hoa của Việt Nam?",
+          "dap_an": {
+            "A": "Hoa sen",
+            "B": "Hoa cúc",
+            "C": "Hoa mai",
+            "D": "Hoa đào"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 5,
+          "muc_do": "Dễ",
+          "chu_de": "Toán học",
+          "tien_thuong": 2000000,
+          "cau_hoi": "Tổng ba góc trong của một tam giác bằng bao nhiêu độ?",
+          "dap_an": {
+            "A": "180°",
+            "B": "360°",
+            "C": "90°",
+            "D": "270°"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 6,
+          "muc_do": "Trung bình",
+          "chu_de": "Địa lý",
+          "tien_thuong": 3000000,
+          "cau_hoi": "Quốc gia nhỏ nhất thế giới về diện tích là nước nào?",
+          "dap_an": {
+            "A": "Liechtenstein",
+            "B": "San Marino",
+            "C": "Vatican",
+            "D": "Monaco"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 7,
+          "muc_do": "Trung bình",
+          "chu_de": "Văn học Việt Nam",
+          "tien_thuong": 6000000,
+          "cau_hoi": "Ai là tác giả của truyện thơ \"Lục Vân Tiên\"?",
+          "dap_an": {
+            "A": "Trần Tế Xương",
+            "B": "Nguyễn Đình Chiểu",
+            "C": "Nguyễn Khuyến",
+            "D": "Nguyễn Du"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 8,
+          "muc_do": "Trung bình",
+          "chu_de": "Lịch sử Việt Nam",
+          "tien_thuong": 10000000,
+          "cau_hoi": "Vị vua nào đại phá quân Thanh vào đầu năm 1789?",
+          "dap_an": {
+            "A": "Quang Trung",
+            "B": "Lê Lợi",
+            "C": "Lý Thường Kiệt",
+            "D": "Gia Long"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 9,
+          "muc_do": "Trung bình",
+          "chu_de": "Âm nhạc",
+          "tien_thuong": 14000000,
+          "cau_hoi": "Ai là nhà soạn nhạc của bản piano nổi tiếng \"Für Elise\"?",
+          "dap_an": {
+            "A": "Johann Sebastian Bach",
+            "B": "Frédéric Chopin",
+            "C": "Wolfgang Amadeus Mozart",
+            "D": "Ludwig van Beethoven"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 10,
+          "muc_do": "Trung bình",
+          "chu_de": "Ẩm thực",
+          "tien_thuong": 22000000,
+          "cau_hoi": "Món bún chả nổi tiếng gắn liền với thành phố nào?",
+          "dap_an": {
+            "A": "Huế",
+            "B": "Hà Nội",
+            "C": "Hải Phòng",
+            "D": "Đà Nẵng"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 11,
+          "muc_do": "Khó",
+          "chu_de": "Thể thao",
+          "tien_thuong": 30000000,
+          "cau_hoi": "Trong môn golf, \"birdie\" có nghĩa là gì?",
+          "dap_an": {
+            "A": "Đánh bóng vào lỗ chỉ với 1 gậy",
+            "B": "Hoàn thành lỗ đúng chuẩn (par)",
+            "C": "Hoàn thành lỗ ít hơn chuẩn (par) 1 gậy",
+            "D": "Hoàn thành lỗ nhiều hơn chuẩn (par) 1 gậy"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 12,
+          "muc_do": "Khó",
+          "chu_de": "Lịch sử thế giới",
+          "tien_thuong": 40000000,
+          "cau_hoi": "Bức tường Berlin sụp đổ vào năm nào?",
+          "dap_an": {
+            "A": "1993",
+            "B": "1989",
+            "C": "1991",
+            "D": "1985"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 13,
+          "muc_do": "Khó",
+          "chu_de": "Thiên văn",
+          "tien_thuong": 60000000,
+          "cau_hoi": "Ngôi sao gần Trái Đất nhất (không tính Mặt Trời) là?",
+          "dap_an": {
+            "A": "Sirius",
+            "B": "Vega",
+            "C": "Betelgeuse",
+            "D": "Proxima Centauri"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 14,
+          "muc_do": "Khó",
+          "chu_de": "Hóa học",
+          "tien_thuong": 85000000,
+          "cau_hoi": "Kim loại nào dẫn điện tốt nhất?",
+          "dap_an": {
+            "A": "Bạc",
+            "B": "Đồng",
+            "C": "Nhôm",
+            "D": "Vàng"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 15,
+          "muc_do": "Khó",
+          "chu_de": "Văn học thế giới",
+          "tien_thuong": 150000000,
+          "cau_hoi": "Ai là tác giả của tiểu thuyết \"Tội ác và hình phạt\"?",
+          "dap_an": {
+            "A": "Ivan Turgenev",
+            "B": "Alexander Pushkin",
+            "C": "Fyodor Dostoevsky",
+            "D": "Lev Tolstoy"
+          },
+          "dap_an_dung": "C"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "ten": "Bộ đề 6",
+      "cau_hoi": [
+        {
+          "so_cau": 1,
+          "muc_do": "Dễ",
+          "chu_de": "Bóng đá",
+          "tien_thuong": 200000,
+          "cau_hoi": "Trong bóng đá, thủ môn được phép dùng tay chạm bóng trong khu vực nào?",
+          "dap_an": {
+            "A": "Vòng tròn giữa sân",
+            "B": "Khu vực cấm địa của đội mình",
+            "C": "Khu vực cấm địa của đối phương",
+            "D": "Toàn bộ sân"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 2,
+          "muc_do": "Dễ",
+          "chu_de": "Cờ các nước",
+          "tien_thuong": 400000,
+          "cau_hoi": "Quốc kỳ Hàn Quốc có biểu tượng nào ở giữa?",
+          "dap_an": {
+            "A": "Ngôi sao vàng",
+            "B": "Thái Cực (âm dương)",
+            "C": "Hình tròn đỏ",
+            "D": "Hoa anh đào"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 3,
+          "muc_do": "Dễ",
+          "chu_de": "Thủ đô",
+          "tien_thuong": 600000,
+          "cau_hoi": "Thủ đô của Vương quốc Anh là thành phố nào?",
+          "dap_an": {
+            "A": "Birmingham",
+            "B": "Liverpool",
+            "C": "London",
+            "D": "Manchester"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 4,
+          "muc_do": "Dễ",
+          "chu_de": "Đời sống văn hóa",
+          "tien_thuong": 1000000,
+          "cau_hoi": "Trong 12 con giáp của Việt Nam, con vật nào đứng đầu?",
+          "dap_an": {
+            "A": "Chuột",
+            "B": "Mèo",
+            "C": "Trâu",
+            "D": "Hổ"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 5,
+          "muc_do": "Dễ",
+          "chu_de": "Văn học Việt Nam",
+          "tien_thuong": 2000000,
+          "cau_hoi": "Ai là tác giả của truyện ngắn \"Lão Hạc\"?",
+          "dap_an": {
+            "A": "Nam Cao",
+            "B": "Thạch Lam",
+            "C": "Ngô Tất Tố",
+            "D": "Kim Lân"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 6,
+          "muc_do": "Trung bình",
+          "chu_de": "Lịch sử Việt Nam",
+          "tien_thuong": 3000000,
+          "cau_hoi": "Khởi nghĩa Hai Bà Trưng nổ ra vào năm nào?",
+          "dap_an": {
+            "A": "Năm 40",
+            "B": "Năm 542",
+            "C": "Năm 938",
+            "D": "Năm 248"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 7,
+          "muc_do": "Trung bình",
+          "chu_de": "Địa lý",
+          "tien_thuong": 6000000,
+          "cau_hoi": "Thành phố nào đông dân nhất Việt Nam?",
+          "dap_an": {
+            "A": "Đà Nẵng",
+            "B": "Hà Nội",
+            "C": "Cần Thơ",
+            "D": "Thành phố Hồ Chí Minh"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 8,
+          "muc_do": "Trung bình",
+          "chu_de": "Thiên văn",
+          "tien_thuong": 10000000,
+          "cau_hoi": "Hành tinh nào được gọi là \"Hành tinh Đỏ\"?",
+          "dap_an": {
+            "A": "Sao Hỏa",
+            "B": "Sao Thổ",
+            "C": "Sao Kim",
+            "D": "Sao Mộc"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 9,
+          "muc_do": "Trung bình",
+          "chu_de": "Âm nhạc",
+          "tien_thuong": 14000000,
+          "cau_hoi": "Ca sĩ nào được mệnh danh là \"Vua nhạc Pop\"?",
+          "dap_an": {
+            "A": "Michael Jackson",
+            "B": "Prince",
+            "C": "Justin Timberlake",
+            "D": "Elvis Presley"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 10,
+          "muc_do": "Trung bình",
+          "chu_de": "Điện ảnh",
+          "tien_thuong": 22000000,
+          "cau_hoi": "Hãng phim nào sản xuất loạt phim hoạt hình \"Toy Story\"?",
+          "dap_an": {
+            "A": "Pixar",
+            "B": "Illumination",
+            "C": "Studio Ghibli",
+            "D": "DreamWorks"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 11,
+          "muc_do": "Khó",
+          "chu_de": "Thể thao",
+          "tien_thuong": 30000000,
+          "cau_hoi": "Ai là vận động viên có nhiều huy chương vàng Olympic nhất mọi thời đại (23 HCV)?",
+          "dap_an": {
+            "A": "Usain Bolt",
+            "B": "Michael Phelps",
+            "C": "Mark Spitz",
+            "D": "Carl Lewis"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 12,
+          "muc_do": "Khó",
+          "chu_de": "Văn học thế giới",
+          "tien_thuong": 40000000,
+          "cau_hoi": "Antoine de Saint-Exupéry, tác giả \"Hoàng tử bé\", là người nước nào?",
+          "dap_an": {
+            "A": "Ý",
+            "B": "Bỉ",
+            "C": "Pháp",
+            "D": "Thụy Sĩ"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 13,
+          "muc_do": "Khó",
+          "chu_de": "Lịch sử thế giới",
+          "tien_thuong": 60000000,
+          "cau_hoi": "Cách mạng Tháng Mười Nga diễn ra vào năm nào?",
+          "dap_an": {
+            "A": "1921",
+            "B": "1917",
+            "C": "1914",
+            "D": "1905"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 14,
+          "muc_do": "Khó",
+          "chu_de": "Hóa học",
+          "tien_thuong": 85000000,
+          "cau_hoi": "Nguyên tố hóa học có ký hiệu Pb là gì?",
+          "dap_an": {
+            "A": "Chì",
+            "B": "Thiếc",
+            "C": "Photpho",
+            "D": "Bạch kim"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 15,
+          "muc_do": "Khó",
+          "chu_de": "Kiến trúc",
+          "tien_thuong": 150000000,
+          "cau_hoi": "Tháp Eiffel được xây dựng nhân dịp sự kiện nào?",
+          "dap_an": {
+            "A": "Lễ kỷ niệm kết thúc Thế chiến I",
+            "B": "Thế vận hội Paris 1900",
+            "C": "Lễ đăng quang của Napoleon III",
+            "D": "Triển lãm Thế giới Paris 1889"
+          },
+          "dap_an_dung": "D"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "ten": "Bộ đề 7",
+      "cau_hoi": [
+        {
+          "so_cau": 1,
+          "muc_do": "Dễ",
+          "chu_de": "Bóng đá",
+          "tien_thuong": 200000,
+          "cau_hoi": "Trong bóng đá, thẻ màu nào khiến cầu thủ bị truất quyền thi đấu?",
+          "dap_an": {
+            "A": "Thẻ trắng",
+            "B": "Thẻ vàng",
+            "C": "Thẻ đỏ",
+            "D": "Thẻ xanh"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 2,
+          "muc_do": "Dễ",
+          "chu_de": "Cờ các nước",
+          "tien_thuong": 400000,
+          "cau_hoi": "Quốc kỳ Ý có ba màu theo thứ tự từ trái sang phải là gì?",
+          "dap_an": {
+            "A": "Đen – Đỏ – Vàng",
+            "B": "Xanh dương – Trắng – Đỏ",
+            "C": "Đỏ – Trắng – Xanh lá",
+            "D": "Xanh lá – Trắng – Đỏ"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 3,
+          "muc_do": "Dễ",
+          "chu_de": "Thủ đô",
+          "tien_thuong": 600000,
+          "cau_hoi": "Thủ đô của Hoa Kỳ là thành phố nào?",
+          "dap_an": {
+            "A": "Los Angeles",
+            "B": "New York",
+            "C": "Chicago",
+            "D": "Washington, D.C."
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 4,
+          "muc_do": "Dễ",
+          "chu_de": "Đời sống văn hóa",
+          "tien_thuong": 1000000,
+          "cau_hoi": "Bánh tét – món ăn ngày Tết của người miền Nam – có hình dạng đặc trưng nào?",
+          "dap_an": {
+            "A": "Hình tam giác",
+            "B": "Hình vuông",
+            "C": "Hình tròn dẹt",
+            "D": "Hình trụ dài"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 5,
+          "muc_do": "Dễ",
+          "chu_de": "Động vật",
+          "tien_thuong": 2000000,
+          "cau_hoi": "Loài động vật nào sau đây sống ở Bắc Cực?",
+          "dap_an": {
+            "A": "Lạc đà",
+            "B": "Gấu trắng",
+            "C": "Gấu trúc",
+            "D": "Chim cánh cụt"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 6,
+          "muc_do": "Trung bình",
+          "chu_de": "Văn học Việt Nam",
+          "tien_thuong": 3000000,
+          "cau_hoi": "Ai là tác giả của bài thơ \"Việt Bắc\"?",
+          "dap_an": {
+            "A": "Tố Hữu",
+            "B": "Xuân Diệu",
+            "C": "Huy Cận",
+            "D": "Chế Lan Viên"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 7,
+          "muc_do": "Trung bình",
+          "chu_de": "Địa lý",
+          "tien_thuong": 6000000,
+          "cau_hoi": "Đỉnh Everest nằm trong dãy núi nào?",
+          "dap_an": {
+            "A": "Rocky",
+            "B": "Alps",
+            "C": "Himalaya",
+            "D": "Andes"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 8,
+          "muc_do": "Trung bình",
+          "chu_de": "Lịch sử Việt Nam",
+          "tien_thuong": 10000000,
+          "cau_hoi": "Ai là người sáng lập triều Nguyễn, lên ngôi hoàng đế năm 1802?",
+          "dap_an": {
+            "A": "Tự Đức",
+            "B": "Gia Long (Nguyễn Ánh)",
+            "C": "Quang Trung",
+            "D": "Minh Mạng"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 9,
+          "muc_do": "Trung bình",
+          "chu_de": "Sinh học",
+          "tien_thuong": 14000000,
+          "cau_hoi": "Quá trình cây xanh dùng ánh sáng để tạo ra chất hữu cơ gọi là gì?",
+          "dap_an": {
+            "A": "Quang hợp",
+            "B": "Hô hấp",
+            "C": "Tiêu hóa",
+            "D": "Thoát hơi nước"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 10,
+          "muc_do": "Trung bình",
+          "chu_de": "Âm nhạc",
+          "tien_thuong": 22000000,
+          "cau_hoi": "Ai là nhạc sĩ sáng tác ca khúc \"Diễm xưa\"?",
+          "dap_an": {
+            "A": "Trịnh Công Sơn",
+            "B": "Cung Tiến",
+            "C": "Văn Cao",
+            "D": "Phạm Duy"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 11,
+          "muc_do": "Khó",
+          "chu_de": "Điện ảnh",
+          "tien_thuong": 30000000,
+          "cau_hoi": "Bộ phim \"Parasite\" (Ký sinh trùng) giành Oscar Phim hay nhất năm 2020 là của quốc gia nào?",
+          "dap_an": {
+            "A": "Thái Lan",
+            "B": "Nhật Bản",
+            "C": "Trung Quốc",
+            "D": "Hàn Quốc"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 12,
+          "muc_do": "Khó",
+          "chu_de": "Thể thao",
+          "tien_thuong": 40000000,
+          "cau_hoi": "Cuộc chạy marathon dài chính xác bao nhiêu km?",
+          "dap_an": {
+            "A": "40 km",
+            "B": "42,195 km",
+            "C": "50 km",
+            "D": "45 km"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 13,
+          "muc_do": "Khó",
+          "chu_de": "Văn học thế giới",
+          "tien_thuong": 60000000,
+          "cau_hoi": "Nhân vật chính trong tiểu thuyết \"Những người khốn khổ\" của Victor Hugo tên là gì?",
+          "dap_an": {
+            "A": "Javert",
+            "B": "Quasimodo",
+            "C": "Jean Valjean",
+            "D": "Edmond Dantès"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 14,
+          "muc_do": "Khó",
+          "chu_de": "Hội họa",
+          "tien_thuong": 85000000,
+          "cau_hoi": "Ai là họa sĩ của bức tranh \"Nụ hôn\" (The Kiss) nổi tiếng với nền vàng lấp lánh?",
+          "dap_an": {
+            "A": "Claude Monet",
+            "B": "Egon Schiele",
+            "C": "Edvard Munch",
+            "D": "Gustav Klimt"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 15,
+          "muc_do": "Khó",
+          "chu_de": "Kinh tế",
+          "tien_thuong": 150000000,
+          "cau_hoi": "Đơn vị tiền tệ chính thức của Thái Lan là gì?",
+          "dap_an": {
+            "A": "Ringgit",
+            "B": "Rupiah",
+            "C": "Kip",
+            "D": "Baht"
+          },
+          "dap_an_dung": "D"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "ten": "Bộ đề 8",
+      "cau_hoi": [
+        {
+          "so_cau": 1,
+          "muc_do": "Dễ",
+          "chu_de": "Bóng đá",
+          "tien_thuong": 200000,
+          "cau_hoi": "Một trận bóng đá chính thức (không tính hiệp phụ) kéo dài bao nhiêu phút?",
+          "dap_an": {
+            "A": "100 phút",
+            "B": "60 phút",
+            "C": "90 phút",
+            "D": "80 phút"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 2,
+          "muc_do": "Dễ",
+          "chu_de": "Cờ các nước",
+          "tien_thuong": 400000,
+          "cau_hoi": "Quốc kỳ Pháp có ba màu nào?",
+          "dap_an": {
+            "A": "Đỏ, trắng, xanh lá",
+            "B": "Xanh lá, trắng, đỏ",
+            "C": "Xanh dương, trắng, đỏ",
+            "D": "Đen, đỏ, vàng"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 3,
+          "muc_do": "Dễ",
+          "chu_de": "Thủ đô",
+          "tien_thuong": 600000,
+          "cau_hoi": "Thủ đô của nước Ý là thành phố nào?",
+          "dap_an": {
+            "A": "Rome",
+            "B": "Venice",
+            "C": "Naples",
+            "D": "Milan"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 4,
+          "muc_do": "Dễ",
+          "chu_de": "Đời sống văn hóa",
+          "tien_thuong": 1000000,
+          "cau_hoi": "Lễ hội Đền Hùng được tổ chức hằng năm để tưởng nhớ ai?",
+          "dap_an": {
+            "A": "Các vua Hùng",
+            "B": "Hai Bà Trưng",
+            "C": "Vua Quang Trung",
+            "D": "Các vua Trần"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 5,
+          "muc_do": "Dễ",
+          "chu_de": "Toán học",
+          "tien_thuong": 2000000,
+          "cau_hoi": "Căn bậc hai của 81 là bao nhiêu?",
+          "dap_an": {
+            "A": "7",
+            "B": "9",
+            "C": "8",
+            "D": "11"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 6,
+          "muc_do": "Trung bình",
+          "chu_de": "Văn học Việt Nam",
+          "tien_thuong": 3000000,
+          "cau_hoi": "Ai là tác giả của bài thơ \"Tây Tiến\"?",
+          "dap_an": {
+            "A": "Quang Dũng",
+            "B": "Hữu Thỉnh",
+            "C": "Chính Hữu",
+            "D": "Tố Hữu"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 7,
+          "muc_do": "Trung bình",
+          "chu_de": "Địa lý",
+          "tien_thuong": 6000000,
+          "cau_hoi": "Đồng bằng nào có diện tích lớn nhất Việt Nam?",
+          "dap_an": {
+            "A": "Đồng bằng Nghệ An",
+            "B": "Đồng bằng Thanh Hóa",
+            "C": "Đồng bằng sông Hồng",
+            "D": "Đồng bằng sông Cửu Long"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 8,
+          "muc_do": "Trung bình",
+          "chu_de": "Lịch sử Việt Nam",
+          "tien_thuong": 10000000,
+          "cau_hoi": "Dưới thời nhà Lý, quốc hiệu của nước ta là gì?",
+          "dap_an": {
+            "A": "Âu Lạc",
+            "B": "Vạn Xuân",
+            "C": "Đại Việt",
+            "D": "Đại Ngu"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 9,
+          "muc_do": "Trung bình",
+          "chu_de": "Sinh học",
+          "tien_thuong": 14000000,
+          "cau_hoi": "Người trưởng thành có đủ răng vĩnh viễn thường có bao nhiêu chiếc răng?",
+          "dap_an": {
+            "A": "36",
+            "B": "32",
+            "C": "30",
+            "D": "28"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 10,
+          "muc_do": "Trung bình",
+          "chu_de": "Âm nhạc",
+          "tien_thuong": 22000000,
+          "cau_hoi": "Đàn bầu – nhạc cụ dân tộc độc đáo của Việt Nam – có mấy dây?",
+          "dap_an": {
+            "A": "4 dây",
+            "B": "3 dây",
+            "C": "1 dây",
+            "D": "2 dây"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 11,
+          "muc_do": "Khó",
+          "chu_de": "Điện ảnh",
+          "tien_thuong": 30000000,
+          "cau_hoi": "Ai là đạo diễn của bộ phim hoạt hình \"Vùng đất linh hồn\" (Spirited Away)?",
+          "dap_an": {
+            "A": "Mamoru Hosoda",
+            "B": "Isao Takahata",
+            "C": "Hayao Miyazaki",
+            "D": "Makoto Shinkai"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 12,
+          "muc_do": "Khó",
+          "chu_de": "Cờ vua",
+          "tien_thuong": 40000000,
+          "cau_hoi": "Trong cờ vua, nước đi \"nhập thành\" liên quan đến hai quân nào?",
+          "dap_an": {
+            "A": "Vua và Hậu",
+            "B": "Hậu và Xe",
+            "C": "Vua và Xe",
+            "D": "Mã và Tượng"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 13,
+          "muc_do": "Khó",
+          "chu_de": "Lịch sử cổ đại",
+          "tien_thuong": 60000000,
+          "cau_hoi": "Alexander Đại đế là vua của vương quốc nào?",
+          "dap_an": {
+            "A": "Macedonia",
+            "B": "Ai Cập",
+            "C": "Ba Tư",
+            "D": "Sparta"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 14,
+          "muc_do": "Khó",
+          "chu_de": "Văn học thế giới",
+          "tien_thuong": 85000000,
+          "cau_hoi": "Hans Christian Andersen, tác giả \"Nàng tiên cá\" và \"Cô bé bán diêm\", là người nước nào?",
+          "dap_an": {
+            "A": "Anh",
+            "B": "Đức",
+            "C": "Pháp",
+            "D": "Đan Mạch"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 15,
+          "muc_do": "Khó",
+          "chu_de": "Kiến trúc",
+          "tien_thuong": 150000000,
+          "cau_hoi": "Kiến trúc sư người nước nào đã thiết kế Nhà hát Opera Sydney?",
+          "dap_an": {
+            "A": "Anh",
+            "B": "Đan Mạch",
+            "C": "Úc",
+            "D": "Mỹ"
+          },
+          "dap_an_dung": "B"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "ten": "Bộ đề 9",
+      "cau_hoi": [
+        {
+          "so_cau": 1,
+          "muc_do": "Dễ",
+          "chu_de": "Bóng đá",
+          "tien_thuong": 200000,
+          "cau_hoi": "Siêu sao Cristiano Ronaldo mang quốc tịch nước nào?",
+          "dap_an": {
+            "A": "Ý",
+            "B": "Bồ Đào Nha",
+            "C": "Tây Ban Nha",
+            "D": "Brazil"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 2,
+          "muc_do": "Dễ",
+          "chu_de": "Cờ các nước",
+          "tien_thuong": 400000,
+          "cau_hoi": "Quốc kỳ Mỹ có bao nhiêu sọc ngang?",
+          "dap_an": {
+            "A": "15",
+            "B": "12",
+            "C": "10",
+            "D": "13"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 3,
+          "muc_do": "Dễ",
+          "chu_de": "Thủ đô",
+          "tien_thuong": 600000,
+          "cau_hoi": "Thủ đô của nước Đức là thành phố nào?",
+          "dap_an": {
+            "A": "Berlin",
+            "B": "Munich",
+            "C": "Frankfurt",
+            "D": "Hamburg"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 4,
+          "muc_do": "Dễ",
+          "chu_de": "Đời sống văn hóa",
+          "tien_thuong": 1000000,
+          "cau_hoi": "Trang phục truyền thống của Nhật Bản có tên là gì?",
+          "dap_an": {
+            "A": "Sari",
+            "B": "Hanbok",
+            "C": "Áo dài",
+            "D": "Kimono"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 5,
+          "muc_do": "Dễ",
+          "chu_de": "Động vật",
+          "tien_thuong": 2000000,
+          "cau_hoi": "Loài chim nào cao nhất thế giới và không biết bay?",
+          "dap_an": {
+            "A": "Đà điểu",
+            "B": "Kiwi",
+            "C": "Chim cánh cụt",
+            "D": "Chim sẻ"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 6,
+          "muc_do": "Trung bình",
+          "chu_de": "Văn học Việt Nam",
+          "tien_thuong": 3000000,
+          "cau_hoi": "Ai là tác giả của bài thơ \"Đồng chí\"?",
+          "dap_an": {
+            "A": "Phạm Tiến Duật",
+            "B": "Chính Hữu",
+            "C": "Quang Dũng",
+            "D": "Tố Hữu"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 7,
+          "muc_do": "Trung bình",
+          "chu_de": "Địa lý",
+          "tien_thuong": 6000000,
+          "cau_hoi": "Hòn đảo nào là đảo lớn nhất của Việt Nam?",
+          "dap_an": {
+            "A": "Lý Sơn",
+            "B": "Côn Đảo",
+            "C": "Cát Bà",
+            "D": "Phú Quốc"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 8,
+          "muc_do": "Trung bình",
+          "chu_de": "Lịch sử Việt Nam",
+          "tien_thuong": 10000000,
+          "cau_hoi": "Ai là thủ lĩnh của cuộc khởi nghĩa Lam Sơn chống quân Minh?",
+          "dap_an": {
+            "A": "Nguyễn Trãi",
+            "B": "Trần Quốc Tuấn",
+            "C": "Lê Lợi",
+            "D": "Lê Lai"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 9,
+          "muc_do": "Trung bình",
+          "chu_de": "Sinh học",
+          "tien_thuong": 14000000,
+          "cau_hoi": "Cơ quan nào trong cơ thể người sản xuất ra insulin?",
+          "dap_an": {
+            "A": "Tuyến tụy",
+            "B": "Thận",
+            "C": "Gan",
+            "D": "Dạ dày"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 10,
+          "muc_do": "Trung bình",
+          "chu_de": "Âm nhạc",
+          "tien_thuong": 22000000,
+          "cau_hoi": "Nhà soạn nhạc Beethoven là người nước nào?",
+          "dap_an": {
+            "A": "Ý",
+            "B": "Áo",
+            "C": "Đức",
+            "D": "Hà Lan"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 11,
+          "muc_do": "Khó",
+          "chu_de": "Hóa học",
+          "tien_thuong": 30000000,
+          "cau_hoi": "Nguyên tố hóa học có ký hiệu Hg là gì?",
+          "dap_an": {
+            "A": "Hydro",
+            "B": "Heli",
+            "C": "Hafni",
+            "D": "Thủy ngân"
+          },
+          "dap_an_dung": "D"
+        },
+        {
+          "so_cau": 12,
+          "muc_do": "Khó",
+          "chu_de": "Thể thao",
+          "tien_thuong": 40000000,
+          "cau_hoi": "Giải quần vợt Grand Slam nào được thi đấu trên mặt sân cỏ?",
+          "dap_an": {
+            "A": "Wimbledon",
+            "B": "Australian Open",
+            "C": "Roland Garros",
+            "D": "US Open"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 13,
+          "muc_do": "Khó",
+          "chu_de": "Văn học thế giới",
+          "tien_thuong": 60000000,
+          "cau_hoi": "Ai là tác giả của loạt truyện trinh thám \"Sherlock Holmes\"?",
+          "dap_an": {
+            "A": "Arthur Conan Doyle",
+            "B": "Agatha Christie",
+            "C": "Charles Dickens",
+            "D": "Edgar Allan Poe"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 14,
+          "muc_do": "Khó",
+          "chu_de": "Lịch sử thế giới",
+          "tien_thuong": 85000000,
+          "cau_hoi": "Sự kiện nào đánh dấu khởi đầu của Cách mạng Pháp vào năm 1789?",
+          "dap_an": {
+            "A": "Dân chúng chiếm ngục Bastille",
+            "B": "Vua Louis XVI bị xử tử",
+            "C": "Hội nghị Vienna khai mạc",
+            "D": "Napoleon lên ngôi hoàng đế"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 15,
+          "muc_do": "Khó",
+          "chu_de": "Chính trị quốc tế",
+          "tien_thuong": 150000000,
+          "cau_hoi": "Trụ sở chính của Liên Hợp Quốc đặt tại thành phố nào?",
+          "dap_an": {
+            "A": "New York",
+            "B": "Geneva",
+            "C": "Washington, D.C.",
+            "D": "Paris"
+          },
+          "dap_an_dung": "A"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "ten": "Bộ đề 10",
+      "cau_hoi": [
+        {
+          "so_cau": 1,
+          "muc_do": "Dễ",
+          "chu_de": "Bóng đá",
+          "tien_thuong": 200000,
+          "cau_hoi": "Sân vận động quốc gia nổi tiếng nơi đội tuyển Việt Nam thường thi đấu ở Hà Nội có tên là gì?",
+          "dap_an": {
+            "A": "Sân Thống Nhất",
+            "B": "Sân Chi Lăng",
+            "C": "Sân vận động Mỹ Đình",
+            "D": "Sân Hàng Đẫy"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 2,
+          "muc_do": "Dễ",
+          "chu_de": "Cờ các nước",
+          "tien_thuong": 400000,
+          "cau_hoi": "Quốc kỳ của Vương quốc Anh thường được gọi bằng tên nào?",
+          "dap_an": {
+            "A": "Stars and Stripes",
+            "B": "Maple Leaf",
+            "C": "Union Jack",
+            "D": "Tricolore"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 3,
+          "muc_do": "Dễ",
+          "chu_de": "Thủ đô",
+          "tien_thuong": 600000,
+          "cau_hoi": "Thủ đô của Tây Ban Nha là thành phố nào?",
+          "dap_an": {
+            "A": "Barcelona",
+            "B": "Seville",
+            "C": "Madrid",
+            "D": "Valencia"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 4,
+          "muc_do": "Dễ",
+          "chu_de": "Đời sống văn hóa",
+          "tien_thuong": 1000000,
+          "cau_hoi": "Món nem rán ở miền Nam thường được gọi là gì?",
+          "dap_an": {
+            "A": "Bò bía",
+            "B": "Gỏi cuốn",
+            "C": "Chả giò",
+            "D": "Nem chua"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 5,
+          "muc_do": "Dễ",
+          "chu_de": "Toán học",
+          "tien_thuong": 2000000,
+          "cau_hoi": "Một hình vuông có cạnh dài 5 cm thì chu vi bằng bao nhiêu?",
+          "dap_an": {
+            "A": "10 cm",
+            "B": "20 cm",
+            "C": "25 cm",
+            "D": "15 cm"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 6,
+          "muc_do": "Trung bình",
+          "chu_de": "Văn học Việt Nam",
+          "tien_thuong": 3000000,
+          "cau_hoi": "Ai là tác giả của \"Bình Ngô đại cáo\"?",
+          "dap_an": {
+            "A": "Nguyễn Du",
+            "B": "Lê Thánh Tông",
+            "C": "Nguyễn Trãi",
+            "D": "Lý Thường Kiệt"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 7,
+          "muc_do": "Trung bình",
+          "chu_de": "Địa lý",
+          "tien_thuong": 6000000,
+          "cau_hoi": "Lãnh thổ quốc gia nào có hình dáng giống chiếc ủng?",
+          "dap_an": {
+            "A": "Bồ Đào Nha",
+            "B": "Tây Ban Nha",
+            "C": "Ý",
+            "D": "Hy Lạp"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 8,
+          "muc_do": "Trung bình",
+          "chu_de": "Lịch sử Việt Nam",
+          "tien_thuong": 10000000,
+          "cau_hoi": "Ngô Quyền đánh thắng quân Nam Hán trên sông Bạch Đằng vào năm nào?",
+          "dap_an": {
+            "A": "1288",
+            "B": "938",
+            "C": "939",
+            "D": "1010"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 9,
+          "muc_do": "Trung bình",
+          "chu_de": "Sinh học",
+          "tien_thuong": 14000000,
+          "cau_hoi": "Hệ nhóm máu ABO ở người có bao nhiêu nhóm máu chính?",
+          "dap_an": {
+            "A": "4",
+            "B": "3",
+            "C": "6",
+            "D": "2"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 10,
+          "muc_do": "Trung bình",
+          "chu_de": "Âm nhạc dân gian",
+          "tien_thuong": 22000000,
+          "cau_hoi": "Dân ca Quan họ là di sản văn hóa phi vật thể của vùng nào?",
+          "dap_an": {
+            "A": "Cần Thơ",
+            "B": "Nghệ An",
+            "C": "Bắc Ninh",
+            "D": "Huế"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 11,
+          "muc_do": "Khó",
+          "chu_de": "Thể thao Olympic",
+          "tien_thuong": 30000000,
+          "cau_hoi": "Thế vận hội mùa hè năm 2016 được tổ chức tại quốc gia nào?",
+          "dap_an": {
+            "A": "Trung Quốc",
+            "B": "Nhật Bản",
+            "C": "Brazil",
+            "D": "Anh"
+          },
+          "dap_an_dung": "C"
+        },
+        {
+          "so_cau": 12,
+          "muc_do": "Khó",
+          "chu_de": "Văn học Mỹ",
+          "tien_thuong": 40000000,
+          "cau_hoi": "Ai là tác giả của tiểu thuyết \"Bố già\" (The Godfather)?",
+          "dap_an": {
+            "A": "Mario Puzo",
+            "B": "Stephen King",
+            "C": "Dan Brown",
+            "D": "Ernest Hemingway"
+          },
+          "dap_an_dung": "A"
+        },
+        {
+          "so_cau": 13,
+          "muc_do": "Khó",
+          "chu_de": "Lịch sử thế giới",
+          "tien_thuong": 60000000,
+          "cau_hoi": "Chiến tranh Trăm năm (1337–1453) diễn ra giữa Anh và quốc gia nào?",
+          "dap_an": {
+            "A": "Đức",
+            "B": "Pháp",
+            "C": "Tây Ban Nha",
+            "D": "Hà Lan"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 14,
+          "muc_do": "Khó",
+          "chu_de": "Thiên văn",
+          "tien_thuong": 85000000,
+          "cau_hoi": "Vệ tinh tự nhiên lớn nhất của Sao Mộc là gì?",
+          "dap_an": {
+            "A": "Titan",
+            "B": "Ganymede",
+            "C": "Io",
+            "D": "Europa"
+          },
+          "dap_an_dung": "B"
+        },
+        {
+          "so_cau": 15,
+          "muc_do": "Khó",
+          "chu_de": "Kiến trúc",
+          "tien_thuong": 150000000,
+          "cau_hoi": "Ai là vị hoàng đế Mughal đã cho xây đền Taj Mahal để tưởng nhớ hoàng hậu của mình?",
+          "dap_an": {
+            "A": "Aurangzeb",
+            "B": "Akbar",
+            "C": "Shah Jahan",
+            "D": "Babur"
+          },
+          "dap_an_dung": "C"
+        }
+      ]
+    }
+  ]
+}
