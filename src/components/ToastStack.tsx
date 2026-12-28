@@ -11,7 +11,7 @@ export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
 
   return (
     <div
-      className="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"
+      className="fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom))] lg:bottom-4 right-3 left-3 sm:left-auto sm:right-4 sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"
       aria-live="polite"
     >
       {toasts.map((t) => {

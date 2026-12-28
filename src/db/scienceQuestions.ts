@@ -1,7 +1,101 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { and, count, eq, inArray, notInArray, sql } from 'drizzle-orm';
-import { db } from './index.ts';
+import { db, isDatabaseConfigured } from './index.ts';
 import { scienceQuestions, type NewScienceQuestionRow } from './schema.ts';
 import type { SupermindOptionKey } from '../shared/types.ts';
+
+interface MemoryScienceQuestion {
+  id: number;
+  topic: string;
+  category: string;
+  subtopic: string;
+  difficulty: string;
+  question: string;
+  flagCode: string | null;
+  dedupeKey: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  correctOption: SupermindOptionKey;
+  explanation: string | null;
+}
+
+let memoryScienceLoaded = false;
+let memoryScienceRows: MemoryScienceQuestion[] = [];
+let nextMemoryScienceId = 1;
+
+function ensureMemoryScienceRows(): MemoryScienceQuestion[] {
+  if (memoryScienceLoaded) return memoryScienceRows;
+  memoryScienceLoaded = true;
+  try {
+    const samplePath = path.resolve(process.cwd(), 'public/science-questions-sample.json');
+    if (fs.existsSync(samplePath)) {
+      const raw = fs.readFileSync(samplePath, 'utf8');
+      const parsed = JSON.parse(raw) as { questions?: Array<Record<string, unknown>> };
+      if (Array.isArray(parsed?.questions)) {
+        for (const q of parsed.questions) {
+          const question = typeof q.question === 'string' ? q.question.trim() : '';
+          const optionA = typeof q.optionA === 'string' ? q.optionA.trim() : '';
+          const optionB = typeof q.optionB === 'string' ? q.optionB.trim() : '';
+          const optionC = typeof q.optionC === 'string' ? q.optionC.trim() : '';
+          const optionD = typeof q.optionD === 'string' ? q.optionD.trim() : '';
+          const rawCorrect =
+            typeof q.correctOption === 'string' ? q.correctOption.trim().toUpperCase() : 'A';
+          if (!question || !optionA || !optionB || !optionC || !optionD) continue;
+          const flagCode =
+            typeof q.flagCode === 'string' && q.flagCode.trim()
+              ? q.flagCode.trim().toUpperCase()
+              : null;
+          memoryScienceRows.push({
+            id: nextMemoryScienceId++,
+            topic: typeof q.topic === 'string' && q.topic.trim() ? q.topic.trim() : 'science',
+            category:
+              typeof q.category === 'string' && q.category.trim() ? q.category.trim() : 'general',
+            subtopic:
+              typeof q.subtopic === 'string' && q.subtopic.trim() ? q.subtopic.trim() : 'tong_hop',
+            difficulty:
+              typeof q.difficulty === 'string' && q.difficulty.trim()
+                ? q.difficulty.trim()
+                : 'easy',
+            question,
+            flagCode,
+            dedupeKey: flagCode ? `flag:${flagCode}` : `q:${question.toLowerCase()}`,
+            optionA,
+            optionB,
+            optionC,
+            optionD,
+            correctOption: (['A', 'B', 'C', 'D'].includes(rawCorrect)
+              ? rawCorrect
+              : 'A') as SupermindOptionKey,
+            explanation:
+              typeof q.explanation === 'string' && q.explanation.trim()
+                ? q.explanation.trim()
+                : null,
+          });
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[AI Studio] Could not preload sample science questions:', err);
+  }
+  return memoryScienceRows;
+}
+
+function mapMemoryRowToItem(r: MemoryScienceQuestion): ScienceQuestionItem {
+  return {
+    id: r.id,
+    category: r.category,
+    subtopic: r.subtopic,
+    difficulty: r.difficulty,
+    question: r.question,
+    flagCode: r.flagCode,
+    options: { A: r.optionA, B: r.optionB, C: r.optionC, D: r.optionD },
+    correctOption: r.correctOption,
+    explanation: r.explanation,
+  };
+}
 
 export interface ScienceQuestionItem {
   id: number;
@@ -186,6 +280,17 @@ function mapRowToItem(r: typeof scienceQuestions.$inferSelect): ScienceQuestionI
 }
 
 export async function getScienceQuestionStats(topic = 'science'): Promise<ScienceStats> {
+  if (!isDatabaseConfigured) {
+    const rows = ensureMemoryScienceRows().filter((r) => r.topic === topic);
+    const byCategory: Record<string, number> = {};
+    const byDifficulty: Record<string, number> = {};
+    for (const r of rows) {
+      byCategory[r.category] = (byCategory[r.category] ?? 0) + 1;
+      byDifficulty[r.difficulty] = (byDifficulty[r.difficulty] ?? 0) + 1;
+    }
+    return { total: rows.length, byCategory, byDifficulty };
+  }
+
   try {
     const totalRows = await db
       .select({ value: count() })
@@ -238,6 +343,27 @@ export async function fetchRandomScienceQuestions(opts: {
   excludeIds?: number[];
   noConsecutiveCategory?: boolean;
 }): Promise<ScienceQuestionItem[]> {
+  if (!isDatabaseConfigured) {
+    const topic = opts.topic ?? 'science';
+    const limit = Math.max(1, Math.min(120, opts.limit));
+    let pool = ensureMemoryScienceRows().filter((r) => r.topic === topic);
+    if (opts.categories && opts.categories.length > 0) {
+      const catSet = new Set(opts.categories);
+      pool = pool.filter((r) => catSet.has(r.category));
+    }
+    const excludeSet = new Set(opts.excludeIds ?? []);
+    let filtered = excludeSet.size > 0 ? pool.filter((r) => !excludeSet.has(r.id)) : pool;
+    if (filtered.length < limit && excludeSet.size > 0) {
+      filtered = pool;
+    }
+    const items = shuffleArray(filtered).map(mapMemoryRowToItem);
+    const useNoConsecutive =
+      Boolean(opts.noConsecutiveCategory) && (!opts.categories || opts.categories.length !== 1);
+    return useNoConsecutive
+      ? pickProportionalWithoutConsecutiveCategory(items, limit)
+      : items.slice(0, limit);
+  }
+
   try {
     const topic = opts.topic ?? 'science';
     const limit = Math.max(1, Math.min(120, opts.limit));
@@ -358,6 +484,17 @@ export async function fetchOlympicScienceQuestions(opts: {
   categories?: string[];
   noConsecutiveCategory?: boolean;
 }): Promise<ScienceQuestionItem[]> {
+  if (!isDatabaseConfigured) {
+    const specs = buildOlympicDifficultyRounds(opts.participantCount);
+    const total = specs.reduce((sum, s) => sum + s.easy + s.medium + s.hard, 0);
+    return fetchRandomScienceQuestions({
+      topic: opts.topic,
+      categories: opts.categories,
+      limit: total,
+      noConsecutiveCategory: opts.noConsecutiveCategory,
+    });
+  }
+
   try {
     const topic = opts.topic ?? 'science';
     const useNoConsecutive =
@@ -495,6 +632,19 @@ export async function fetchDeathmatchScienceQuestions(opts: {
   hardCount?: number;
   noConsecutiveCategory?: boolean;
 }): Promise<ScienceQuestionItem[]> {
+  if (!isDatabaseConfigured) {
+    const total =
+      Math.max(0, opts.easyCount ?? 4) +
+      Math.max(0, opts.mediumCount ?? 5) +
+      Math.max(0, opts.hardCount ?? 9);
+    return fetchRandomScienceQuestions({
+      topic: opts.topic,
+      categories: opts.categories,
+      limit: Math.max(1, total),
+      noConsecutiveCategory: opts.noConsecutiveCategory,
+    });
+  }
+
   try {
     const topic = opts.topic ?? 'science';
     const easyCount = Math.max(0, opts.easyCount ?? 4);
@@ -566,6 +716,40 @@ export async function insertScienceQuestionsBatch(
   rows: NewScienceQuestionRow[],
 ): Promise<{ inserted: number; skipped: number }> {
   if (rows.length === 0) return { inserted: 0, skipped: 0 };
+  if (!isDatabaseConfigured) {
+    const store = ensureMemoryScienceRows();
+    const existingKeys = new Set(store.map((r) => r.dedupeKey));
+    let inserted = 0;
+    for (const r of rows) {
+      const cleanFlag = r.flagCode ? r.flagCode.trim().toUpperCase() : null;
+      const dedupeKey =
+        r.dedupeKey ??
+        (cleanFlag ? `flag:${cleanFlag}` : `q:${r.question.trim().toLowerCase()}`);
+      if (existingKeys.has(dedupeKey)) continue;
+      existingKeys.add(dedupeKey);
+      store.push({
+        id: nextMemoryScienceId++,
+        topic: r.topic ?? 'science',
+        category: r.category,
+        subtopic: r.subtopic,
+        difficulty: r.difficulty ?? 'easy',
+        question: r.question,
+        flagCode: cleanFlag,
+        dedupeKey,
+        optionA: r.optionA,
+        optionB: r.optionB,
+        optionC: r.optionC,
+        optionD: r.optionD,
+        correctOption: (['A', 'B', 'C', 'D'].includes(r.correctOption)
+          ? r.correctOption
+          : 'A') as SupermindOptionKey,
+        explanation: r.explanation ?? null,
+      });
+      inserted += 1;
+    }
+    return { inserted, skipped: Math.max(0, rows.length - inserted) };
+  }
+
   try {
     const withKeys = rows.map((r) => {
       const cleanFlag = r.flagCode ? r.flagCode.trim().toUpperCase() : null;

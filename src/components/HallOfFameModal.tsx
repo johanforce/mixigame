@@ -207,11 +207,11 @@ export function HallOfFameModal({ open, onClose }: HallOfFameModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-[#201210] border border-[#E5B44B]/45 shadow-2xl overflow-hidden text-[#FAF5EB]">
+      <div className="w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-2xl bg-[#201210] border border-[#E5B44B]/45 shadow-2xl overflow-hidden text-[#FAF5EB]">
         <div className="santa-ribbon-strip h-1 w-full shrink-0" />
 
         {/* Header */}
-        <div className="tet-lacquer-banner px-5 py-4 border-b border-[#E5B44B]/25 flex items-center justify-between gap-3 shrink-0">
+        <div className="tet-lacquer-banner px-3.5 sm:px-5 py-3.5 sm:py-4 border-b border-[#E5B44B]/25 flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-2xl bg-[#F5C451]/20 border border-[#F5C451]/45 flex items-center justify-center shrink-0">
               <Trophy className="w-5 h-5 text-[#FDE047]" />
@@ -252,7 +252,7 @@ export function HallOfFameModal({ open, onClose }: HallOfFameModalProps) {
         </div>
 
         {/* Content */}
-        <div className="p-5 overflow-y-auto flex-1 flex flex-col gap-5">
+        <div className="p-3.5 sm:p-5 overflow-y-auto flex-1 flex flex-col gap-4 sm:gap-5">
           {loading && !data ? (
             <div className="py-14 flex items-center justify-center gap-2.5 text-sm text-amber-100/75">
               <Loader2 className="w-5 h-5 animate-spin text-[#F5C451]" />
@@ -373,20 +373,20 @@ export function HallOfFameModal({ open, onClose }: HallOfFameModalProps) {
 
               {/* View Tabs & Sort */}
               <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-3">
-                <div className="flex items-center gap-1.5 bg-black/30 p-1 rounded-2xl border border-white/10">
+                <div className="w-full sm:w-auto flex items-center gap-1.5 bg-black/30 p-1 rounded-2xl border border-white/10 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   <button
                     type="button"
                     onClick={() => {
                       sound.playSelect();
                       setTab('tag_board');
                     }}
-                    className={`min-h-[36px] px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    className={`flex-1 sm:flex-initial justify-center min-h-[38px] px-3 sm:px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
                       tab === 'tag_board'
                         ? 'bg-[#F5C451] text-[#0F221A]'
                         : 'text-amber-100/75 hover:text-white'
                     }`}
                   >
-                    <Users className="w-3.5 h-3.5" />
+                    <Users className="w-3.5 h-3.5 shrink-0" />
                     BXH Tagname ({data.tagLeaderboard.length})
                   </button>
                   <button
@@ -395,19 +395,19 @@ export function HallOfFameModal({ open, onClose }: HallOfFameModalProps) {
                       sound.playSelect();
                       setTab('history');
                     }}
-                    className={`min-h-[36px] px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    className={`flex-1 sm:flex-initial justify-center min-h-[38px] px-3 sm:px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
                       tab === 'history'
                         ? 'bg-[#F5C451] text-[#0F221A]'
                         : 'text-amber-100/75 hover:text-white'
                     }`}
                   >
-                    <Award className="w-3.5 h-3.5" />
+                    <Award className="w-3.5 h-3.5 shrink-0" />
                     Lịch sử trận ({data.totalMatches})
                   </button>
                 </div>
 
                 {tab === 'tag_board' && (
-                  <div className="flex items-center gap-1.5 text-[11px]">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                     <span className="text-amber-100/55 font-semibold">Sắp xếp:</span>
                     {(
                       [
@@ -423,7 +423,7 @@ export function HallOfFameModal({ open, onClose }: HallOfFameModalProps) {
                           sound.playClick();
                           setTagSort(s.id);
                         }}
-                        className={`min-h-[30px] px-2.5 rounded-lg font-bold border transition-colors cursor-pointer ${
+                        className={`min-h-[36px] px-2.5 rounded-lg font-bold border whitespace-nowrap transition-colors cursor-pointer ${
                           tagSort === s.id
                             ? 'bg-white/15 border-[#F5C451]/60 text-[#FDE047]'
                             : 'bg-transparent border-white/10 text-amber-100/65 hover:text-white'

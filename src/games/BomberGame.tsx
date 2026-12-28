@@ -934,7 +934,7 @@ export function BomberGame({ initialState, myPlayerId }: BomberGameProps) {
       )}
 
       {/* Touch / Mobile Controls */}
-      <div className="md:hidden flex items-center justify-between gap-4 px-2 pt-1 pb-2">
+      <div className="md:hidden flex items-center justify-between gap-4 px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] select-none">
         <div className="grid grid-cols-3 gap-1.5 w-[156px]">
           <div />
           <button

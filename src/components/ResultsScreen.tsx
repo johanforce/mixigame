@@ -167,30 +167,32 @@ export function ResultsScreen({
         : podiumTop3;
 
   return (
-    <div className="min-h-screen arena-backdrop m3-results flex flex-col relative">
+    <div className="min-h-[100dvh] arena-backdrop m3-results flex flex-col relative">
       {showConfetti && <ConfettiBurst />}
 
       {/* Top Bar */}
-      <header className="border-b border-[#F5C451]/18 bg-[#0A1C13]/90 backdrop-blur-md sticky top-0 z-30 relative">
-        <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="font-display text-lg font-bold text-white truncate inline-flex items-center gap-2">
-            <SantaHatSvg className="w-6 h-6 shrink-0" />
+      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] border-b border-[#F5C451]/18 bg-[#0A1C13]/90 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto px-3 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="font-display text-sm sm:text-lg font-bold text-white truncate inline-flex items-center gap-2 min-w-0">
+            <SantaHatSvg className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
             <span className="truncate">{room.name}</span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {isWaitingForOthers && (
               <div
-                className={`font-mono tabular-nums text-sm sm:text-base font-bold inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#132E21] border border-[#F5C451]/25 ${
+                className={`font-mono tabular-nums text-xs sm:text-base font-bold inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-[#132E21] border border-[#F5C451]/25 ${
                   remainingRoundMs < 60_000 ? 'text-[#EF4444]' : 'text-white'
                 }`}
               >
-                <Clock className="w-4 h-4 text-[#F5C451]" />
+                <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F5C451]" />
                 <span>{formatClock(remainingRoundMs)}</span>
               </div>
             )}
 
-            <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
+            <span className="hidden sm:inline-flex">
+              <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
+            </span>
             <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
 
             <button
@@ -206,7 +208,7 @@ export function ResultsScreen({
         <HolidayGarland />
       </header>
 
-      <main className="relative z-20 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-6">
+      <main className="relative z-20 flex-1 w-full max-w-5xl mx-auto px-3 sm:px-8 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:py-10 space-y-5 sm:space-y-6">
         {/* Festive Trophy & Reindeer Celebration Lockup */}
         {showConfetti && (
           <div className="flex items-center justify-center gap-4">

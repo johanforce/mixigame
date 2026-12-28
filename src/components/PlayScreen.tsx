@@ -162,17 +162,17 @@ const PlayHudHeader = memo(function PlayHudHeader({
   const isCriticalTime = remainingSec < 15;
 
   return (
-    <header className="sticky top-0 z-30 bg-[#0A1C13]/90 backdrop-blur-md border-b border-[#F5C451]/18 relative">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+    <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[#0A1C13]/90 backdrop-blur-md border-b border-[#F5C451]/18">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-4">
         {/* Left: Game name + series round indicator */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
           <ChristmasTreeSvg className="w-6 h-6 hidden sm:block shrink-0" />
-          <span className="text-xl sm:text-2xl shrink-0" aria-hidden="true">
+          <span className="text-lg sm:text-2xl shrink-0" aria-hidden="true">
             {emoji}
           </span>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="font-display text-sm sm:text-base font-bold text-white truncate">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <h1 className="font-display text-xs sm:text-base font-bold text-white truncate">
                 {shortName}
               </h1>
               {totalRounds > 1 && (
@@ -208,8 +208,10 @@ const PlayHudHeader = memo(function PlayHudHeader({
         )}
 
         {/* Right: Snow + Theme + Sound toggle + Give up */}
-        <div className="flex items-center gap-2 shrink-0">
-          <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <span className="hidden sm:inline-flex">
+            <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
+          </span>
           <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
           <button
             type="button"
@@ -225,14 +227,16 @@ const PlayHudHeader = memo(function PlayHudHeader({
             <button
               type="button"
               onClick={onRequestGiveUp}
-              className="h-10 px-3.5 rounded-full bg-[#D92B3A]/20 hover:bg-[#D92B3A]/35 border border-[#D92B3A]/50 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+              aria-label={quitLabel}
+              title={quitLabel}
+              className="h-9 sm:h-10 w-9 sm:w-auto px-0 sm:px-3.5 rounded-full bg-[#D92B3A]/20 hover:bg-[#D92B3A]/35 border border-[#D92B3A]/50 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shrink-0"
             >
               {useLogoutIcon ? (
                 <LogOut className="w-4 h-4 shrink-0" />
               ) : (
                 <Flag className="w-4 h-4 shrink-0" />
               )}
-              <span className={useLogoutIcon ? 'inline' : 'hidden min-[420px]:inline'}>
+              <span className="hidden sm:inline">
                 {quitLabel}
               </span>
             </button>
@@ -418,8 +422,10 @@ export function PlayScreen({
 
   return (
     <div
-      className={`min-h-screen arena-backdrop m3-play-screen flex flex-col ${
-        isTankPvp || isGunbound ? 'pb-3' : 'pb-14 lg:pb-6'
+      className={`min-h-[100dvh] arena-backdrop m3-play-screen flex flex-col ${
+        isTankPvp || isGunbound
+          ? 'pb-[calc(0.75rem+env(safe-area-inset-bottom))]'
+          : 'pb-[calc(3.75rem+env(safe-area-inset-bottom))] lg:pb-6'
       }`}
     >
       <PlayHudHeader
@@ -454,7 +460,7 @@ export function PlayScreen({
             : 'max-w-7xl px-3 sm:px-6 pt-3 sm:pt-6 gap-6'
         }`}
       >
-        <section className="flex-1 min-w-0 flex flex-col items-center">
+        <section className="w-full flex-1 min-w-0 flex flex-col items-center">
           {submittingMode === 'finish' && (
             <div className="mb-3 px-4 py-2 rounded-xl bg-[#22C55E]/15 border border-[#22C55E]/40 text-xs font-semibold text-[#22C55E]">
               Đã hoàn thành! Đang gửi kết quả lên máy chủ...

@@ -1968,8 +1968,8 @@ export const FogMaze3DGame = memo(function FogMaze3DGame({
 
       {/* Collapsible Bottom Control Dock */}
       <div className="w-full rounded-2xl bg-[#101B36] border border-slate-400/20 overflow-hidden shrink-0">
-        <div className="px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="px-2.5 sm:px-3.5 py-1.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-w-0">
             <button
               type="button"
               onClick={cycleCameraPreset}

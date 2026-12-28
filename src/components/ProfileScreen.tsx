@@ -168,7 +168,10 @@ export function ProfileScreen({
             <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
             <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
             {isEditing && onCancelEdit && (
-              <button type="button" onClick={onCancelEdit} className="ed-outline-button">Quay lại sảnh</button>
+              <button type="button" onClick={onCancelEdit} className="ed-outline-button !px-3 sm:!px-[18px]">
+                <span className="hidden sm:inline">Quay lại sảnh</span>
+                <span className="sm:hidden">Sảnh</span>
+              </button>
             )}
           </div>
         </div>
@@ -251,7 +254,7 @@ export function ProfileScreen({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div className="mt-5 grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-3">
               <div className="ed-field sm:col-span-7">
                 <div className="ed-field-label-row">
                   <label htmlFor="player-name-input">Tên hiển thị</label>
@@ -287,7 +290,7 @@ export function ProfileScreen({
                     value={tagName}
                     maxLength={24}
                     placeholder="vd: tuanloc99"
-                    className="!pl-7 font-mono"
+                    className="!pl-8 font-mono"
                     onChange={(e) => {
                       setTagName(normalizeTagName(e.target.value));
                       if (tagError) setTagError("");
@@ -297,7 +300,7 @@ export function ProfileScreen({
                 {tagError && <p className="ed-form-error">{tagError}</p>}
               </div>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 -mt-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-2.5">
 
               <p className="ed-field-hint !m-0">
                 

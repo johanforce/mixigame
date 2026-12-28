@@ -431,12 +431,12 @@ export function ScienceImportModal({ open, onClose, onToast }: ScienceImportModa
         if (e.target === e.currentTarget && !uploading) onClose();
       }}
     >
-      <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-[#201210] border border-[#E5B44B]/40 shadow-2xl overflow-hidden text-[#FAF5EB]">
+      <div className="w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-2xl bg-[#201210] border border-[#E5B44B]/40 shadow-2xl overflow-hidden text-[#FAF5EB]">
         {/* Top Accent Strip */}
         <div className="h-1 w-full bg-gradient-to-r from-[#E11D48] via-[#F5C451] to-[#10B981] shrink-0" />
 
         {/* Header */}
-        <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-3.5 sm:px-5 py-3.5 sm:py-4 border-b border-white/10 flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-2xl bg-[#10B981]/20 border border-[#10B981]/40 flex items-center justify-center shrink-0">
               <FlaskConical className="w-5 h-5 text-[#34D399]" />
@@ -463,7 +463,7 @@ export function ScienceImportModal({ open, onClose, onToast }: ScienceImportModa
         </div>
 
         {/* Scrollable Body */}
-        <div className="p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+        <div className="p-3.5 sm:p-5 overflow-y-auto flex-1 flex flex-col gap-3.5 sm:gap-4">
           {/* Always-accessible sample download */}
           <div className="rounded-2xl bg-white/[0.04] border border-white/10 px-4 py-3 flex flex-col gap-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -591,32 +591,32 @@ export function ScienceImportModal({ open, onClose, onToast }: ScienceImportModa
               </div>
 
               {/* Input Mode Switch */}
-              <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-black/30 border border-white/10">
+              <div className="grid grid-cols-2 gap-1.5 sm:gap-2 p-1 rounded-2xl bg-black/30 border border-white/10">
                 <button
                   type="button"
                   disabled={uploading}
                   onClick={() => setInputMode('file')}
-                  className={`min-h-[40px] rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                  className={`min-h-[42px] px-2 rounded-xl text-[11px] sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap transition-colors cursor-pointer ${
                     inputMode === 'file'
                       ? 'bg-[#10B981]/25 text-[#6EE7B7] border border-[#10B981]/45'
                       : 'text-amber-100/70 hover:text-white'
                   }`}
                 >
-                  <Upload className="w-4 h-4" />
+                  <Upload className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                   <span>Chọn file .json</span>
                 </button>
                 <button
                   type="button"
                   disabled={uploading}
                   onClick={() => setInputMode('paste')}
-                  className={`min-h-[40px] rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                  className={`min-h-[42px] px-2 rounded-xl text-[11px] sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap transition-colors cursor-pointer ${
                     inputMode === 'paste'
                       ? 'bg-[#10B981]/25 text-[#6EE7B7] border border-[#10B981]/45'
                       : 'text-amber-100/70 hover:text-white'
                   }`}
                 >
-                  <ClipboardPaste className="w-4 h-4" />
-                  <span>Dán JSON trực tiếp</span>
+                  <ClipboardPaste className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                  <span>Dán JSON</span>
                 </button>
               </div>
 

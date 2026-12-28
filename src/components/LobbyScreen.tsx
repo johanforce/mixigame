@@ -237,36 +237,38 @@ export function LobbyScreen({
               )}
               <Edit3 className="w-3.5 h-3.5 shrink-0" />
             </button>
-            <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
-            <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
-            {onOpenHallOfFame && (
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  onOpenHallOfFame();
-                }}
-                className="ed-icon-button"
-                aria-label="Mở Hall of Fame Siêu Trí Tuệ"
-                title="Hall of Fame"
-              >
-                <Trophy className="w-4 h-4" />
-              </button>
-            )}
-            {onOpenScienceImport && (
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  onOpenScienceImport();
-                }}
-                className="ed-icon-button"
-                aria-label="Nạp câu hỏi Khoa học JSON"
-                title="Nạp câu hỏi Khoa học (JSON)"
-              >
-                <FlaskConical className="w-4 h-4" />
-              </button>
-            )}
+            <div className="hidden md:flex items-center gap-2">
+              <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
+              <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
+              {onOpenHallOfFame && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    onOpenHallOfFame();
+                  }}
+                  className="ed-icon-button"
+                  aria-label="Mở Hall of Fame Siêu Trí Tuệ"
+                  title="Hall of Fame"
+                >
+                  <Trophy className="w-4 h-4" />
+                </button>
+              )}
+              {onOpenScienceImport && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    onOpenScienceImport();
+                  }}
+                  className="ed-icon-button"
+                  aria-label="Nạp câu hỏi Khoa học JSON"
+                  title="Nạp câu hỏi Khoa học (JSON)"
+                >
+                  <FlaskConical className="w-4 h-4" />
+                </button>
+              )}
+            </div>
             <button type="button" onClick={onToggleSound} className="ed-icon-button" aria-label={soundEnabled ? "Tắt âm thanh" : "Bật âm thanh"} title={soundEnabled ? "Tắt âm thanh" : "Bật âm thanh"}>
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
@@ -277,6 +279,45 @@ export function LobbyScreen({
           </div>
         </div>
         <div className="santa-ribbon-strip h-[3px] w-full" aria-hidden="true" />
+        {/* Compact secondary utility row for mobile so header never overflows */}
+        <div className="md:hidden flex items-center justify-between gap-2 px-3 py-1.5 border-t border-[var(--m3-outline-variant)]/60 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
+            <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
+            {onOpenHallOfFame && (
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onOpenHallOfFame();
+                }}
+                className="h-9 px-3 rounded-full border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-container-low)] text-[var(--m3-on-surface)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                aria-label="Mở Hall of Fame Siêu Trí Tuệ"
+              >
+                <Trophy className="w-3.5 h-3.5 text-[var(--m3-accent-gold)]" />
+                <span>BXH Vàng</span>
+              </button>
+            )}
+            {onOpenScienceImport && (
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onOpenScienceImport();
+                }}
+                className="h-9 px-3 rounded-full border border-[var(--m3-outline-variant)] bg-[var(--m3-surface-container-low)] text-[var(--m3-on-surface)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                aria-label="Nạp câu hỏi Khoa học JSON"
+              >
+                <FlaskConical className="w-3.5 h-3.5 text-emerald-500" />
+                <span>Nạp JSON</span>
+              </button>
+            )}
+          </div>
+          <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold whitespace-nowrap shrink-0 ${connected ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--m3-danger)]'}`}>
+            <span className="ed-status-dot" />
+            <span>{connected ? 'Trực tuyến' : 'Mất kết nối'}</span>
+          </span>
+        </div>
       </header>
 
       <main className="ed-main">
@@ -298,7 +339,7 @@ export function LobbyScreen({
                 <span>Đang chờ</span>
               </div>
               <div className="ed-stat">
-                <strong>20</strong>
+                <strong>21</strong>
                 <span>Trò chơi</span>
               </div>
             </div>
@@ -521,7 +562,7 @@ export function LobbyScreen({
 
         <footer className="ed-footer">
           <span className="ed-footer-brand">Tốc Đố Xuân · Tết Nguyên Đán Cổ Truyền</span>
-          <span>Chơi cùng bạn bè · 20 trò chơi chung seed</span>
+          <span>Chơi cùng bạn bè · 21 trò chơi chung seed</span>
         </footer>
       </main>
 

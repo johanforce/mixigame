@@ -2651,7 +2651,7 @@ export function TankPvpGame({ initialState, myPlayerId, onToast, onRequestQuit }
             </div>
 
             {/* Bottom-Center: Compact Weapon Strip */}
-            <div className="fixed bottom-[max(8px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 px-1.5 py-1 rounded-xl bg-slate-950/65 border border-white/15 backdrop-blur-[2px] max-w-[calc(100vw-280px)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="fixed bottom-[max(8px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 px-1.5 py-1 rounded-xl bg-slate-950/65 border border-white/15 backdrop-blur-[2px] max-w-[calc(100vw-350px)] sm:max-w-[calc(100vw-370px)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {TANKPVP_WEAPON_ORDER.map((wId) => {
                 const w = TANKPVP_WEAPONS[wId];
                 const active = me.activeWeapon === wId;

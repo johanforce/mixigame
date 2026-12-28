@@ -26,6 +26,8 @@
   body,
   #root {
     min-height: 100%;
+    min-height: 100dvh;
+    overflow-x: clip;
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
   }

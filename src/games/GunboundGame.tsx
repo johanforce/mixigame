@@ -1462,7 +1462,7 @@ export function GunboundGame({
                   sendInput(0, aimHoldRef.current, localAngleRef.current);
                 }
               }}
-              className="h-9 w-9 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-white/15 flex items-center justify-center text-white touch-none"
+              className="h-10 w-10 sm:h-9 sm:w-9 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-white/15 flex items-center justify-center text-white touch-none"
               aria-label="Di chuyển trái"
             >
               <ChevronLeft className="w-5 h-5" />
@@ -1485,7 +1485,7 @@ export function GunboundGame({
                   sendInput(0, aimHoldRef.current, localAngleRef.current);
                 }
               }}
-              className="h-9 w-9 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-white/15 flex items-center justify-center text-white touch-none"
+              className="h-10 w-10 sm:h-9 sm:w-9 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-white/15 flex items-center justify-center text-white touch-none"
               aria-label="Di chuyển phải"
             >
               <ChevronRight className="w-5 h-5" />
@@ -1513,7 +1513,7 @@ export function GunboundGame({
                 setLocalAngle(next);
                 sendInput(0, 0, next);
               }}
-              className="h-8 w-6 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-white/10 text-white"
+              className="h-9 w-9 sm:h-8 sm:w-6 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-white/10 text-white"
             >
               -
             </button>
@@ -1527,7 +1527,7 @@ export function GunboundGame({
                 setLocalAngle(next);
                 sendInput(0, 0, next);
               }}
-              className="h-8 w-6 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-white/10 text-white"
+              className="h-9 w-9 sm:h-8 sm:w-6 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-white/10 text-white"
             >
               +
             </button>
@@ -1561,7 +1561,7 @@ export function GunboundGame({
         </div>
 
         {/* Center: Classic Power Charge Bar + Hold-to-Fire */}
-        <div className="flex items-center gap-2 flex-1 min-w-[240px]">
+        <div className="flex items-center gap-2 w-full sm:w-auto sm:flex-1 sm:min-w-[240px]">
           <div className="relative flex-1 h-8 rounded-lg bg-slate-900 border border-white/20 overflow-hidden">
             {/* Previous shot marker */}
             {me && me.lastPower > 0 && (

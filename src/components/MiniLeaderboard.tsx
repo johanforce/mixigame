@@ -153,7 +153,7 @@ export const MiniLeaderboard = memo(function MiniLeaderboard({
           />
         )}
         <div
-          className={`relative pointer-events-auto mx-auto max-w-2xl rounded-t-3xl bg-[#132E21] border-t border-x border-[#F5C451]/30 shadow-2xl transition-transform duration-200 ${
+          className={`relative pointer-events-auto mx-auto max-w-2xl rounded-t-3xl bg-[#132E21] border-t border-x border-[#F5C451]/30 shadow-2xl pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ${
             mobileOpen ? 'translate-y-0' : 'translate-y-0'
           }`}
         >

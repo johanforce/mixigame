@@ -217,7 +217,7 @@ export function TankzorsProModal({ open, onClose }: TankzorsProModalProps) {
       aria-label="Tankzors Pro Web"
     >
       {/* Top command bar */}
-      <header className="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#23110e] border-b border-[#b88635]/40">
+      <header className="shrink-0 flex flex-wrap items-center justify-between gap-2 px-2.5 sm:px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 bg-[#23110e] border-b border-[#b88635]/40">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
@@ -257,7 +257,7 @@ export function TankzorsProModal({ open, onClose }: TankzorsProModalProps) {
         </div>
 
         {/* Status telemetry chips */}
-        <div className="flex items-center gap-2 text-xs font-semibold">
+        <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-semibold max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div className="hidden md:flex items-center gap-1.5 px-2 py-1 rounded bg-black/35 border border-white/10">
             <Heart className="w-3.5 h-3.5 text-emerald-400" />
             <div className="w-16 h-2 bg-black/70 rounded overflow-hidden">
@@ -354,16 +354,19 @@ export function TankzorsProModal({ open, onClose }: TankzorsProModalProps) {
 
         {/* Mobile touch controls */}
         {hud.phase === 'playing' && (
-          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between md:hidden">
-            <div className="pointer-events-auto grid grid-cols-3 gap-1 w-32 h-32">
+          <div className="pointer-events-none absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex items-end justify-between md:hidden">
+            <div className="pointer-events-auto grid grid-cols-3 gap-1 w-32 h-32 touch-none">
               <div />
               <button
                 type="button"
-                onPointerDown={() => handleTouchDir('up')}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleTouchDir('up');
+                }}
                 onPointerUp={() => handleTouchDir(null)}
                 onPointerCancel={() => handleTouchDir(null)}
                 onPointerLeave={() => handleTouchDir(null)}
-                className="flex items-center justify-center rounded-lg bg-black/55 border border-amber-300/40 text-amber-100 active:bg-amber-700/70"
+                className="flex items-center justify-center rounded-lg bg-black/55 border border-amber-300/40 text-amber-100 active:bg-amber-700/70 touch-none"
                 aria-label="Lên"
               >
                 <ArrowUp className="w-5 h-5" />
@@ -371,11 +374,14 @@ export function TankzorsProModal({ open, onClose }: TankzorsProModalProps) {
               <div />
               <button
                 type="button"
-                onPointerDown={() => handleTouchDir('left')}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleTouchDir('left');
+                }}
                 onPointerUp={() => handleTouchDir(null)}
                 onPointerCancel={() => handleTouchDir(null)}
                 onPointerLeave={() => handleTouchDir(null)}
-                className="flex items-center justify-center rounded-lg bg-black/55 border border-amber-300/40 text-amber-100 active:bg-amber-700/70"
+                className="flex items-center justify-center rounded-lg bg-black/55 border border-amber-300/40 text-amber-100 active:bg-amber-700/70 touch-none"
                 aria-label="Trái"
               >
                 <ArrowLeft className="w-5 h-5" />
@@ -383,11 +389,14 @@ export function TankzorsProModal({ open, onClose }: TankzorsProModalProps) {
               <div />
               <button
                 type="button"
-                onPointerDown={() => handleTouchDir('right')}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleTouchDir('right');
+                }}
                 onPointerUp={() => handleTouchDir(null)}
                 onPointerCancel={() => handleTouchDir(null)}
                 onPointerLeave={() => handleTouchDir(null)}
-                className="flex items-center justify-center rounded-lg bg-black/55 border border-amber-300/40 text-amber-100 active:bg-amber-700/70"
+                className="flex items-center justify-center rounded-lg bg-black/55 border border-amber-300/40 text-amber-100 active:bg-amber-700/70 touch-none"
                 aria-label="Phải"
               >
                 <ArrowRight className="w-5 h-5" />
@@ -395,11 +404,14 @@ export function TankzorsProModal({ open, onClose }: TankzorsProModalProps) {
               <div />
               <button
                 type="button"
-                onPointerDown={() => handleTouchDir('down')}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleTouchDir('down');
+                }}
                 onPointerUp={() => handleTouchDir(null)}
                 onPointerCancel={() => handleTouchDir(null)}
                 onPointerLeave={() => handleTouchDir(null)}
-                className="flex items-center justify-center rounded-lg bg-black/55 border border-amber-300/40 text-amber-100 active:bg-amber-700/70"
+                className="flex items-center justify-center rounded-lg bg-black/55 border border-amber-300/40 text-amber-100 active:bg-amber-700/70 touch-none"
                 aria-label="Xuống"
               >
                 <ArrowDown className="w-5 h-5" />
@@ -409,11 +421,14 @@ export function TankzorsProModal({ open, onClose }: TankzorsProModalProps) {
 
             <button
               type="button"
-              onPointerDown={() => engine?.setTouchFire(true)}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                engine?.setTouchFire(true);
+              }}
               onPointerUp={() => engine?.setTouchFire(false)}
               onPointerCancel={() => engine?.setTouchFire(false)}
               onPointerLeave={() => engine?.setTouchFire(false)}
-              className="pointer-events-auto w-16 h-16 rounded-full bg-[#b91c1c]/85 border-2 border-[#f6d27d] text-white flex items-center justify-center shadow-lg active:scale-95"
+              className="pointer-events-auto w-16 h-16 rounded-full bg-[#b91c1c]/85 border-2 border-[#f6d27d] text-white flex items-center justify-center shadow-lg active:scale-95 touch-none"
               aria-label="Bắn"
             >
               <Crosshair className="w-7 h-7" />

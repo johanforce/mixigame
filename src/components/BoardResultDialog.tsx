@@ -1243,12 +1243,12 @@ export function RoundBoardResultPreview({
           aria-labelledby="board-result-dialog-title"
         >
           <div
-            className="w-full max-w-xl max-h-[92vh] flex flex-col rounded-3xl bg-[#132E21] border border-[#F5C451]/30 shadow-2xl overflow-hidden"
+            className="w-full max-w-xl max-h-[92dvh] flex flex-col rounded-3xl bg-[#132E21] border border-[#F5C451]/30 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="santa-ribbon-strip h-1.5 w-full shrink-0" aria-hidden="true" />
             {/* Header */}
-            <div className="px-5 py-4 border-b border-[#F5C451]/15 flex items-center justify-between gap-3 bg-[#0F261B]">
+            <div className="px-3.5 sm:px-5 py-3.5 sm:py-4 border-b border-[#F5C451]/15 flex items-center justify-between gap-2.5 sm:gap-3 bg-[#0F261B]">
               <div className="min-w-0">
                 <h2
                   id="board-result-dialog-title"
@@ -1315,8 +1315,8 @@ export function RoundBoardResultPreview({
             )}
 
             {isMazePreview && boardData.fogmaze?.snapshot && (
-              <div className="px-5 pt-4 flex justify-center">
-                <div className="inline-grid grid-cols-3 p-1 rounded-2xl bg-[#0A1C13] border border-[#F5C451]/20 gap-1">
+              <div className="px-3.5 sm:px-5 pt-3 sm:pt-4 flex justify-center">
+                <div className="w-full sm:w-auto inline-grid grid-cols-3 p-1 rounded-2xl bg-[#0A1C13] border border-[#F5C451]/20 gap-1">
                   {(
                     [
                       { id: 'both', label: 'Cả hai' },
@@ -1331,7 +1331,7 @@ export function RoundBoardResultPreview({
                         sound.playClick();
                         setMazeLayerMode(tab.id);
                       }}
-                      className={`min-h-[40px] px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-colors whitespace-nowrap ${
+                      className={`min-h-[40px] px-2 sm:px-4 rounded-xl text-[11px] sm:text-sm font-bold transition-colors whitespace-nowrap ${
                         mazeLayerMode === tab.id
                           ? 'bg-[#D92B3A] text-white'
                           : 'text-amber-100/75 hover:text-white'

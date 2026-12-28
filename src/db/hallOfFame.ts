@@ -1,5 +1,5 @@
 import { count, desc, sql } from 'drizzle-orm';
-import { db } from './index.ts';
+import { db, isDatabaseConfigured } from './index.ts';
 import { hallOfFame, type NewHallOfFameRow } from './schema.ts';
 
 export interface HallOfFameMatchEntry {
@@ -81,7 +81,219 @@ export interface HallOfFameSummary {
   entries: HallOfFameMatchEntry[];
 }
 
+const memoryHallOfFame: Array<NewHallOfFameRow & { id: number; playedAt: Date }> = [];
+let nextMemoryHofId = 1;
+
+function buildMemoryHallOfFameSummary(limit: number): HallOfFameSummary {
+  const totalMatches = memoryHallOfFame.length;
+  if (totalMatches === 0) {
+    return {
+      totalMatches: 0,
+      legend: null,
+      goat: null,
+      tagLeaderboard: [],
+      entries: [],
+    };
+  }
+
+  const ordered = [...memoryHallOfFame].sort((a, b) => {
+    const diff = b.playedAt.getTime() - a.playedAt.getTime();
+    return diff !== 0 ? diff : b.id - a.id;
+  });
+
+  const entries: HallOfFameMatchEntry[] = ordered.slice(0, limit).map((r) => ({
+    id: r.id,
+    roomId: r.roomId,
+    topic: r.topic,
+    playerCount: r.playerCount,
+    champion: {
+      playerId: r.championPlayerId,
+      name: r.championName,
+      tagName: r.championTagName ? r.championTagName.trim().toLowerCase() : null,
+      avatarId: r.championAvatarId ?? 0,
+      avatarUrl: r.championAvatarUrl ?? null,
+      score: r.championScore,
+      correct: r.championCorrect,
+      totalQuestions: r.championTotalQuestions,
+    },
+    runnerUp: r.runnerUpPlayerId
+      ? {
+          playerId: r.runnerUpPlayerId,
+          name: r.runnerUpName ?? 'Á quân',
+          tagName: r.runnerUpTagName ? r.runnerUpTagName.trim().toLowerCase() : null,
+          avatarId: r.runnerUpAvatarId ?? 0,
+          avatarUrl: r.runnerUpAvatarUrl ?? null,
+          score: r.runnerUpScore ?? 0,
+          correct: r.runnerUpCorrect ?? 0,
+          totalQuestions: r.runnerUpTotalQuestions ?? 0,
+        }
+      : null,
+    winReason: r.winReason ?? null,
+    playedAt: r.playedAt.toISOString(),
+  }));
+
+  let legend: HallOfFameLegend | null = null;
+  for (const r of ordered) {
+    const candidates: HallOfFameLegend[] = [
+      {
+        playerId: r.championPlayerId,
+        name: r.championName,
+        tagName: r.championTagName ? r.championTagName.trim().toLowerCase() : null,
+        avatarId: r.championAvatarId ?? 0,
+        avatarUrl: r.championAvatarUrl ?? null,
+        score: r.championScore,
+        correct: r.championCorrect,
+        totalQuestions: r.championTotalQuestions,
+        topic: r.topic,
+        role: 'champion',
+        playedAt: r.playedAt.toISOString(),
+      },
+    ];
+    if (r.runnerUpPlayerId && r.runnerUpScore != null) {
+      candidates.push({
+        playerId: r.runnerUpPlayerId,
+        name: r.runnerUpName ?? 'Á quân',
+        tagName: r.runnerUpTagName ? r.runnerUpTagName.trim().toLowerCase() : null,
+        avatarId: r.runnerUpAvatarId ?? 0,
+        avatarUrl: r.runnerUpAvatarUrl ?? null,
+        score: r.runnerUpScore,
+        correct: r.runnerUpCorrect ?? 0,
+        totalQuestions: r.runnerUpTotalQuestions ?? 0,
+        topic: r.topic,
+        role: 'runner_up',
+        playedAt: r.playedAt.toISOString(),
+      });
+    }
+    for (const c of candidates) {
+      if (
+        !legend ||
+        c.score > legend.score ||
+        (c.score === legend.score && c.correct > legend.correct)
+      ) {
+        legend = c;
+      }
+    }
+  }
+
+  const tagMap = new Map<string, HallOfFameTagEntry & { _aliasSet: Set<string> }>();
+  const champScoreMap = new Map<string, number>();
+
+  for (const r of ordered) {
+    const playedAtIso = r.playedAt.toISOString();
+    const touch = (opts: {
+      playerId: string;
+      name: string;
+      tagName: string | null;
+      avatarId: number;
+      avatarUrl: string | null;
+      score: number;
+      correct: number;
+      totalQuestions: number;
+      isChampion: boolean;
+    }) => {
+      const cleanTag = opts.tagName ? opts.tagName.trim().toLowerCase() : null;
+      const groupKey = cleanTag && cleanTag.length > 0 ? cleanTag : opts.playerId;
+      let acc = tagMap.get(groupKey);
+      if (!acc) {
+        acc = {
+          groupKey,
+          tagName: cleanTag,
+          displayName: opts.name,
+          aliasNames: [],
+          _aliasSet: new Set<string>([opts.name]),
+          avatarId: opts.avatarId,
+          avatarUrl: opts.avatarUrl,
+          titles: 0,
+          runnerUps: 0,
+          bestScore: opts.score,
+          totalScore: 0,
+          totalCorrect: 0,
+          totalQuestions: 0,
+          lastPlayedAt: playedAtIso,
+        };
+        tagMap.set(groupKey, acc);
+      } else {
+        acc._aliasSet.add(opts.name);
+        if (cleanTag && !acc.tagName) acc.tagName = cleanTag;
+      }
+      if (opts.isChampion) {
+        acc.titles += 1;
+        champScoreMap.set(groupKey, (champScoreMap.get(groupKey) ?? 0) + opts.score);
+      } else {
+        acc.runnerUps += 1;
+      }
+      if (opts.score > acc.bestScore) acc.bestScore = opts.score;
+      acc.totalScore += opts.score;
+      acc.totalCorrect += opts.correct;
+      acc.totalQuestions += opts.totalQuestions;
+    };
+
+    touch({
+      playerId: r.championPlayerId,
+      name: r.championName,
+      tagName: r.championTagName ?? null,
+      avatarId: r.championAvatarId ?? 0,
+      avatarUrl: r.championAvatarUrl ?? null,
+      score: r.championScore,
+      correct: r.championCorrect,
+      totalQuestions: r.championTotalQuestions,
+      isChampion: true,
+    });
+    if (r.runnerUpPlayerId) {
+      touch({
+        playerId: r.runnerUpPlayerId,
+        name: r.runnerUpName ?? 'Á quân',
+        tagName: r.runnerUpTagName ?? null,
+        avatarId: r.runnerUpAvatarId ?? 0,
+        avatarUrl: r.runnerUpAvatarUrl ?? null,
+        score: r.runnerUpScore ?? 0,
+        correct: r.runnerUpCorrect ?? 0,
+        totalQuestions: r.runnerUpTotalQuestions ?? 0,
+        isChampion: false,
+      });
+    }
+  }
+
+  const tagLeaderboard: HallOfFameTagEntry[] = Array.from(tagMap.values())
+    .map(({ _aliasSet, ...entry }) => ({
+      ...entry,
+      aliasNames: Array.from(_aliasSet).filter((n) => n !== entry.displayName),
+    }))
+    .sort((a, b) => {
+      if (b.titles !== a.titles) return b.titles - a.titles;
+      if (b.runnerUps !== a.runnerUps) return b.runnerUps - a.runnerUps;
+      if (b.bestScore !== a.bestScore) return b.bestScore - a.bestScore;
+      return (a.tagName ?? a.displayName).localeCompare(b.tagName ?? b.displayName, 'vi');
+    });
+
+  const topChamp = tagLeaderboard.find((t) => t.titles > 0) ?? null;
+  const goat: HallOfFameGoat | null = topChamp
+    ? {
+        playerId: topChamp.groupKey,
+        groupKey: topChamp.groupKey,
+        name: topChamp.displayName,
+        tagName: topChamp.tagName,
+        avatarId: topChamp.avatarId,
+        avatarUrl: topChamp.avatarUrl,
+        titles: topChamp.titles,
+        bestScore: topChamp.bestScore,
+        totalChampionScore: champScoreMap.get(topChamp.groupKey) ?? topChamp.bestScore,
+      }
+    : null;
+
+  return { totalMatches, legend, goat, tagLeaderboard, entries };
+}
+
 export async function recordHallOfFameMatch(row: NewHallOfFameRow): Promise<void> {
+  if (!isDatabaseConfigured) {
+    memoryHallOfFame.push({
+      ...row,
+      id: nextMemoryHofId++,
+      playedAt: row.playedAt instanceof Date ? row.playedAt : new Date(),
+    });
+    return;
+  }
+
   try {
     await db.insert(hallOfFame).values(row);
   } catch (error) {
@@ -91,9 +303,12 @@ export async function recordHallOfFameMatch(row: NewHallOfFameRow): Promise<void
 }
 
 export async function getHallOfFameSummary(limit = 30): Promise<HallOfFameSummary> {
-  try {
-    const safeLimit = Math.max(1, Math.min(100, limit));
+  const safeLimit = Math.max(1, Math.min(100, limit));
+  if (!isDatabaseConfigured) {
+    return buildMemoryHallOfFameSummary(safeLimit);
+  }
 
+  try {
     const totalRows = await db.select({ value: count() }).from(hallOfFame);
     const totalMatches = Number(totalRows[0]?.value ?? 0);
 

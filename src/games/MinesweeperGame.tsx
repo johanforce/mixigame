@@ -547,7 +547,11 @@ export const MinesweeperGame = memo(function MinesweeperGame({
       )}
 
       {/* 16x16 Scroll-Safe Square Board */}
-      <div className="w-full max-w-[608px] overflow-x-auto pb-1">
+      <div className="w-full max-w-[608px] flex flex-col gap-1">
+        <p className="sm:hidden text-[11px] text-center text-amber-100/65">
+          Vuốt ngang để xem đủ 16 cột · Nhấn giữ để cắm cờ nhanh
+        </p>
+        <div className="w-full overflow-x-auto pb-1">
         <div
           className="min-w-[448px] w-full aspect-square rounded-2xl sm:rounded-3xl bg-[#0B1428] border-2 border-slate-400/20 p-1.5 sm:p-2.5 shadow-2xl grid gap-[2px]"
           style={{
@@ -621,6 +625,7 @@ export const MinesweeperGame = memo(function MinesweeperGame({
               </button>
             );
           })}
+        </div>
         </div>
       </div>
     </div>

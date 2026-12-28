@@ -55,7 +55,7 @@ export function ConfirmModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="santa-ribbon-strip h-1.5 w-full" aria-hidden="true" />
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <div className="flex items-start justify-between gap-4 mb-3">
             <div className="flex items-center gap-3">
               <span
@@ -84,12 +84,12 @@ export function ConfirmModal({
 
           <p className="text-sm text-amber-100/80 leading-relaxed mb-6">{description}</p>
 
-          <div className="flex items-center justify-end gap-3">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={onCancel}
               disabled={loading}
-              className="min-h-[44px] px-5 rounded-xl bg-[#1A3D2C] hover:bg-[#234F3A] text-amber-50 text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="min-h-[44px] w-full sm:w-auto px-5 rounded-xl bg-[#1A3D2C] hover:bg-[#234F3A] text-amber-50 text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
             >
               {cancelLabel}
             </button>
@@ -97,7 +97,7 @@ export function ConfirmModal({
               type="button"
               onClick={onConfirm}
               disabled={loading}
-              className={`min-h-[44px] px-5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap shrink-0 disabled:opacity-60 ${confirmStyle}`}
+              className={`min-h-[44px] w-full sm:w-auto px-5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap shrink-0 disabled:opacity-60 ${confirmStyle}`}
             >
               {loading ? 'Đang xử lý...' : confirmLabel}
             </button>
