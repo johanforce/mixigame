@@ -41,6 +41,8 @@ export function BomberGame({ initialState, myPlayerId }: BomberGameProps) {
   const localPredRef = useRef<{ x: number; y: number; round: number; alive: boolean } | null>(null);
   const lastStateAtRef = useRef<number>(performance.now());
   const shakeRef = useRef<number>(0);
+  const feedSeenAtRef = useRef<Map<string, number>>(new Map());
+  const [feedNow, setFeedNow] = useState<number>(() => Date.now());
 
   // Input tracking (MRU order so turning corners while holding another key responds instantly)
   const pressedOrderRef = useRef<('up' | 'down' | 'left' | 'right')[]>([]);
@@ -75,6 +77,26 @@ export function BomberGame({ initialState, myPlayerId }: BomberGameProps) {
     lastStateAtRef.current = performance.now();
     setHudState(initialState);
   }, [initialState]);
+
+  useEffect(() => {
+    const now = Date.now();
+    let minRemaining = Infinity;
+    for (const kf of hudState.killFeed) {
+      if (!feedSeenAtRef.current.has(kf.id)) {
+        feedSeenAtRef.current.set(kf.id, now);
+      }
+      const seenAt = feedSeenAtRef.current.get(kf.id) ?? now;
+      const rem = 5000 - (now - seenAt);
+      if (rem > 0 && rem < minRemaining) {
+        minRemaining = rem;
+      }
+    }
+    if (!Number.isFinite(minRemaining)) return;
+    const timer = window.setTimeout(() => {
+      setFeedNow(Date.now());
+    }, Math.max(50, minRemaining + 20));
+    return () => window.clearTimeout(timer);
+  }, [hudState.killFeed, feedNow]);
 
   useEffect(() => {
     const socket = getSocket();
@@ -732,7 +754,7 @@ export function BomberGame({ initialState, myPlayerId }: BomberGameProps) {
             Ván {hudState.bo3CurrentRound} · BO3
           </span>
           <span className="text-xs font-bold text-amber-100/85">
-            {hudState.matchMode === 'team' ? '2vs2 Noel (Đỏ vs Xanh)' : '1vs1vs1vs1 Noel'}
+            {hudState.matchMode === 'team' ? '2vs2 Hội Xuân (Đỏ vs Xanh)' : '1vs1vs1vs1 Hội Xuân'}
           </span>
         </div>
 
@@ -803,19 +825,36 @@ export function BomberGame({ initialState, myPlayerId }: BomberGameProps) {
             className="w-full aspect-[15/13] block touch-none"
           />
 
-          {/* Kill Feed Top-Right Overlay (non-blocking) */}
-          {hudState.killFeed.length > 0 && (
-            <div className="pointer-events-none absolute top-2.5 right-2.5 flex flex-col items-end gap-1 max-w-[65%]">
-              {hudState.killFeed.slice(0, 3).map((kf) => (
-                <div
-                  key={kf.id}
-                  className="px-2.5 py-1 rounded-lg bg-[#0A1C13]/88 border border-[#F5C451]/25 text-[11px] font-semibold text-amber-50 truncate max-w-full"
-                >
-                  {kf.text}
-                </div>
-              ))}
-            </div>
-          )}
+          {/* Kill Feed Top-Right Overlay (non-blocking, auto-dismisses after 5s) */}
+          {(() => {
+            const now = Math.max(Date.now(), feedNow);
+            const activeIds = new Set<string>();
+            for (const kf of hudState.killFeed) {
+              activeIds.add(kf.id);
+              if (!feedSeenAtRef.current.has(kf.id)) {
+                feedSeenAtRef.current.set(kf.id, now);
+              }
+            }
+            for (const existingId of feedSeenAtRef.current.keys()) {
+              if (!activeIds.has(existingId)) feedSeenAtRef.current.delete(existingId);
+            }
+            const visibleFeed = hudState.killFeed
+              .filter((kf) => now - (feedSeenAtRef.current.get(kf.id) ?? now) < 5000)
+              .slice(0, 3);
+            if (visibleFeed.length === 0) return null;
+            return (
+              <div className="pointer-events-none absolute top-2.5 right-2.5 flex flex-col items-end gap-1 max-w-[65%]">
+                {visibleFeed.map((kf) => (
+                  <div
+                    key={kf.id}
+                    className="px-2.5 py-1 rounded-lg bg-[#0A1C13]/88 border border-[#F5C451]/25 text-[11px] font-semibold text-amber-50 truncate max-w-full"
+                  >
+                    {kf.text}
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
 
           {/* Inter-round BO3 Break Card */}
           {hudState.phase === 'round_break' && (

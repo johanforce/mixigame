@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import {
   ArrowDown,
   ArrowLeft,
@@ -8,9 +9,11 @@ import {
   Crown,
   FileJson,
   Image as ImageIcon,
+  Loader2,
   Lock,
   Play,
   Shuffle,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   Upload,
@@ -22,9 +25,10 @@ import {
 } from 'lucide-react';
 import {
   GAME_BY_ID,
-  GAME_CATALOG,
   JIGSAW_IMAGE_OPTIONS,
   MILLIONAIRE_DEFAULT_DECK_LIST,
+  SUPERMIND_MODE_OPTIONS,
+  SUPERMIND_TOPIC_OPTIONS,
 } from '../shared/types';
 import type {
   BomberConfig,
@@ -36,44 +40,88 @@ import type {
   MillionaireConfig,
   PlayerPublic,
   RoomPublicState,
+  SupermindConfig,
+  SupermindMode,
+  SupermindTopic,
+  TankPvpConfig,
+  TankPvpTeam,
+  GunboundBotDifficulty,
+  GunboundConfig,
+  GunboundMapChoice,
+  GunboundMobileId,
+  GunboundTeam,
+  GunboundTurnOrderMode,
 } from '../shared/types';
 import { normalizeBomberTeams } from '../games/bomberEngine';
+import {
+  normalizeTankPvpTeams,
+  TANKPVP_MAPS,
+  TANKPVP_MAP_ORDER,
+} from '../games/tankPvpConfig';
+import type { TankPvpMapChoice } from '../games/tankPvpConfig';
+import {
+  GB_MAPS,
+  GB_MAP_ORDER,
+  GB_MAX_PER_TEAM,
+  GB_MOBILE_ORDER,
+  GB_MOBILES,
+  normalizeGunboundBotCounts,
+  normalizeGunboundMobiles,
+  normalizeGunboundTeams,
+} from '../games/gunboundConfig';
 import {
   parseCustomMillionaireDecks,
   SAMPLE_MILLIONAIRE_DECK_JSON,
 } from '../utils/millionaireDeck';
 import { AvatarBadge } from './AvatarBadge';
 import { ConfirmModal } from './ConfirmModal';
-import { ChristmasTreeSvg, ColorModeToggleButton, HolidayGarland, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
+import { ColorModeToggleButton, SantaHatSvg, SnowToggleButton } from './FestiveDecor';
 import type { ColorMode } from './FestiveDecor';
 import { sound } from '../utils/sound';
 
-const REINDEER_EMBLEM_URL = '/src/assets/images/noel_reindeer_emblem_1797578371846.jpg';
+type GameCategoryFilter = 'all' | 'versus' | 'speed' | 'logic' | 'visual';
+type WaitingPanelTab = 'catalog' | 'settings' | 'order';
 
-type GameCategoryFilter = 'all' | 'action' | 'logic' | 'visual';
-
-const GAME_CATEGORY_GROUPS: {
-  id: GameCategoryFilter;
+interface CategoryMeta {
+  id: Exclude<GameCategoryFilter, 'all'>;
   label: string;
-  ids?: GameType[];
-}[] = [
-  { id: 'all', label: 'Tất cả (18)' },
+  desc: string;
+  ids: GameType[];
+}
+
+const GAME_CATEGORIES: CategoryMeta[] = [
   {
-    id: 'action',
-    label: 'Đối kháng & Tốc độ',
-    ids: ['bomber', 'fogmaze3d', 'fogmaze', 'sprint1024', 'pikachu', 'memory', 'millionaire'],
+    id: 'versus',
+    label: 'Đối kháng',
+    desc: 'Đấu trực tiếp & mê cung',
+    ids: ['gunbound', 'tankpvp', 'bomber', 'fogmaze3d', 'fogmaze'],
+  },
+  {
+    id: 'speed',
+    label: 'Tốc độ & Đố vui',
+    desc: 'Phản xạ, Siêu Trí Tuệ & Triệu phú',
+    ids: ['supermind', 'millionaire', 'sprint1024', 'pikachu', 'memory'],
   },
   {
     id: 'logic',
     label: 'Logic & Số',
+    desc: 'Suy luận & chiến thuật',
     ids: ['sudoku', 'minesweeper', 'yinyang', 'tents', 'shingoki', 'hanoi', 'klotski'],
   },
   {
     id: 'visual',
-    label: 'Hình & Từ vựng',
+    label: 'Hình & Chữ',
+    desc: 'Ghép hình & từ vựng',
     ids: ['sliding', 'watersort', 'jigsaw', 'wordsearch'],
   },
 ];
+
+const CATEGORY_BY_GAME = new Map<GameType, CategoryMeta>();
+for (const cat of GAME_CATEGORIES) {
+  for (const id of cat.ids) {
+    CATEGORY_BY_GAME.set(id, cat);
+  }
+}
 
 interface WaitingRoomScreenProps {
   room: RoomPublicState;
@@ -94,9 +142,19 @@ interface WaitingRoomScreenProps {
     jigsawImageId?: JigsawImageId,
     millionaireConfig?: MillionaireConfig,
     bomberConfig?: BomberConfig,
+    supermindConfig?: SupermindConfig,
+    tankpvpConfig?: TankPvpConfig,
+    gunboundConfig?: GunboundConfig,
   ) => void;
+  onPrepareSupermind?: (topic: SupermindTopic, mode: SupermindMode) => Promise<string | null>;
   onSetBomberTeam: (team: BomberTeam, targetPlayerId?: string) => void;
+  onSetTankPvpTeam: (team: TankPvpTeam, targetPlayerId?: string) => void;
+  onSetGunboundTeam: (team: GunboundTeam, targetPlayerId?: string) => void;
+  onSetGunboundMobile: (mobile: GunboundMobileId, targetPlayerId?: string) => void;
+  onSetGunboundMap: (mapId: GunboundMapChoice) => void;
   onStartGame: () => void;
+  onOpenScienceImport?: () => void;
+  onOpenHallOfFame?: () => void;
 }
 
 export function WaitingRoomScreen({
@@ -113,14 +171,24 @@ export function WaitingRoomScreen({
   onTransferHost,
   onKick,
   onSetConfig,
+  onPrepareSupermind,
   onSetBomberTeam,
+  onSetTankPvpTeam,
+  onSetGunboundTeam,
+  onSetGunboundMobile,
+  onSetGunboundMap,
   onStartGame,
+  onOpenScienceImport,
+  onOpenHallOfFame,
 }: WaitingRoomScreenProps) {
   const isHost = room.hostId === myPlayerId;
   const me = room.players.find((p) => p.id === myPlayerId);
   const [copied, setCopied] = useState(false);
-  const [categoryFilter, setCategoryFilter] = useState<GameCategoryFilter>('all');
-  const [emblemImgFailed, setEmblemImgFailed] = useState(false);
+  const [panelTab, setPanelTab] = useState<WaitingPanelTab>('catalog');
+  const [categoryFilter, setCategoryFilter] = useState<GameCategoryFilter>(() => {
+    const first = room.config.games[0];
+    return (first && CATEGORY_BY_GAME.get(first)?.id) || 'versus';
+  });
 
   const [confirmAction, setConfirmAction] = useState<{
     type: 'transfer' | 'kick';
@@ -138,26 +206,143 @@ export function WaitingRoomScreen({
     matchMode: 'ffa',
     teams: {},
   };
+  const tankpvpConfig: TankPvpConfig = room.config.tankpvpConfig ?? {
+    teams: {},
+    mapId: 'random',
+  };
+  const gunboundConfig: GunboundConfig = room.config.gunboundConfig ?? {
+    teams: {},
+    mobiles: {},
+    mapId: 'random',
+  };
+  const supermindConfig: SupermindConfig = {
+    topic: room.config.supermindConfig?.topic ?? 'science',
+    mode: room.config.supermindConfig?.mode ?? 'olympic',
+  };
   const hasJigsaw = games.includes('jigsaw');
   const hasMillionaire = games.includes('millionaire');
   const hasBomber = games.includes('bomber');
+  const hasTankPvp = games.includes('tankpvp');
+  const hasGunbound = games.includes('gunbound');
+  const hasSupermind = games.includes('supermind');
+  const hasSettings =
+    hasGunbound || hasTankPvp || hasBomber || hasJigsaw || hasMillionaire || hasSupermind;
+
+  useEffect(() => {
+    if (!hasTankPvp) return;
+    void import('../games/TankPvpGame');
+    void import('../games/tankzors/sprites').then((m) => m.preloadTankzorsAssets());
+  }, [hasTankPvp]);
+
+  useEffect(() => {
+    if (!hasGunbound) return;
+    void import('../games/GunboundGame');
+  }, [hasGunbound]);
+
+  const activeSettingsCount = [
+    hasGunbound,
+    hasTankPvp,
+    hasBomber,
+    hasJigsaw,
+    hasMillionaire,
+    hasSupermind,
+  ].filter(Boolean).length;
+  const effectivePanelTab: WaitingPanelTab =
+    panelTab === 'settings' && !hasSettings
+      ? 'catalog'
+      : panelTab === 'order' && mode !== 'series'
+        ? 'catalog'
+        : panelTab;
   const normalizedBomberTeams = normalizeBomberTeams(
     room.players.map((p) => p.id),
     bomberConfig.matchMode,
     bomberConfig.teams,
   );
+  const normalizedTankPvpTeams = normalizeTankPvpTeams(
+    room.players.map((p) => p.id),
+    tankpvpConfig.teams,
+  );
+  const normalizedGunboundTeams = normalizeGunboundTeams(
+    room.players.map((p) => p.id),
+    gunboundConfig.teams,
+  );
+  const normalizedGunboundMobiles = normalizeGunboundMobiles(
+    room.players.map((p) => p.id),
+    gunboundConfig.mobiles,
+  );
+  const humanRedCount = room.players.filter((p) => normalizedGunboundTeams[p.id] === 'red').length;
+  const humanBlueCount = room.players.filter((p) => normalizedGunboundTeams[p.id] === 'blue').length;
+  const maxRedBots = Math.max(0, GB_MAX_PER_TEAM - humanRedCount);
+  const maxBlueBots = Math.max(0, GB_MAX_PER_TEAM - humanBlueCount);
+  const { botRedCount, botBlueCount } = normalizeGunboundBotCounts(
+    humanRedCount,
+    humanBlueCount,
+    gunboundConfig.botRedCount,
+    gunboundConfig.botBlueCount,
+  );
+  const gunboundBotDifficulty: GunboundBotDifficulty = gunboundConfig.botDifficulty ?? 'medium';
+  const gunboundTurnOrderMode: GunboundTurnOrderMode =
+    gunboundConfig.turnOrderMode ?? 'team_alternate';
+  const [gbStartBtnPhase, setGbStartBtnPhase] = useState<'normal' | 'ride' | 'click'>('normal');
+
+  const updateGunboundSettings = (patch: Partial<GunboundConfig>) => {
+    const nextTeams = patch.teams ?? normalizedGunboundTeams;
+    const hRed = room.players.filter((p) => nextTeams[p.id] === 'red').length;
+    const hBlue = room.players.filter((p) => nextTeams[p.id] === 'blue').length;
+    const { botRedCount: nextBotRed, botBlueCount: nextBotBlue } = normalizeGunboundBotCounts(
+      hRed,
+      hBlue,
+      patch.botRedCount !== undefined ? patch.botRedCount : botRedCount,
+      patch.botBlueCount !== undefined ? patch.botBlueCount : botBlueCount,
+    );
+    onSetConfig(
+      mode,
+      games,
+      jigsawImageId,
+      millionaireConfig,
+      bomberConfig,
+      supermindConfig,
+      tankpvpConfig,
+      {
+        ...gunboundConfig,
+        teams: nextTeams,
+        mobiles: patch.mobiles ?? normalizedGunboundMobiles,
+        mapId: patch.mapId ?? gunboundConfig.mapId ?? 'random',
+        botRedCount: nextBotRed,
+        botBlueCount: nextBotBlue,
+        botDifficulty: patch.botDifficulty ?? gunboundBotDifficulty,
+        turnOrderMode: patch.turnOrderMode ?? gunboundTurnOrderMode,
+      },
+    );
+  };
 
   const [customJsonInput, setCustomJsonInput] = useState('');
   const [customInputError, setCustomInputError] = useState<string | null>(null);
   const [showCustomEditor, setShowCustomEditor] = useState(
     () => millionaireConfig.source === 'custom',
   );
-  const [aiApiKeyInput, setAiApiKeyInput] = useState(() => localStorage.getItem('vibe_gemini_api_key') || '');
+  const [aiApiKeyInput, setAiApiKeyInput] = useState(() => {
+    try {
+      return localStorage.getItem('vibe_gemini_api_key') || '';
+    } catch {
+      return '';
+    }
+  });
   const [isGeneratingAiDeck, setIsGeneratingAiDeck] = useState(false);
   const [aiGenError, setAiGenError] = useState<string | null>(null);
   const [aiGenSuccess, setAiGenSuccess] = useState<string | null>(null);
   const [aiDeckReady, setAiDeckReady] = useState(false);
   const [useAiGenMode, setUseAiGenMode] = useState(false);
+  const [supermindLoadingLocal, setSupermindLoadingLocal] = useState(false);
+  const [supermindPrepError, setSupermindPrepError] = useState<string | null>(null);
+
+  const isSupermindLoading =
+    supermindLoadingLocal || room.supermindPrepStatus?.status === 'loading';
+  const isSupermindDeckReady =
+    !isSupermindLoading &&
+    room.supermindPrepStatus?.status === 'ready' &&
+    room.supermindPrepStatus.topic === supermindConfig.topic &&
+    room.supermindPrepStatus.mode === supermindConfig.mode;
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const requiredGames = mode === 'single' ? 1 : 3;
@@ -168,11 +353,13 @@ export function WaitingRoomScreen({
     startDisabledReason =
       mode === 'single'
         ? 'Hãy chọn 1 trò chơi để bắt đầu.'
-        : `Chế độ Series cần chọn đủ 3 trò (đã chọn ${games.length}/3).`;
+        : `Chế độ Series cần chọn đủ 3 trò (${games.length}/3).`;
+  } else if (hasSupermind && isSupermindLoading) {
+    startDisabledReason = 'Đang nạp bộ câu hỏi...';
   } else if (hasMillionaire && useAiGenMode && !aiDeckReady) {
-    startDisabledReason = 'Vui lòng bấm Tạo bộ đề bằng AI và đợi sinh thành công.';
+    startDisabledReason = 'Vui lòng tạo bộ đề bằng AI trước khi bắt đầu.';
   } else if (unreadyGuests.length > 0) {
-    startDisabledReason = `Còn ${unreadyGuests.length} người chơi chưa nhấn Sẵn sàng.`;
+    startDisabledReason = `Còn ${unreadyGuests.length} người chơi chưa sẵn sàng.`;
   }
 
   const canStart = isHost && startDisabledReason === '';
@@ -183,7 +370,11 @@ export function WaitingRoomScreen({
       setAiGenError('Vui lòng nhập Gemini API Key để tạo đề.');
       return;
     }
-    localStorage.setItem('vibe_gemini_api_key', key);
+    try {
+      localStorage.setItem('vibe_gemini_api_key', key);
+    } catch {
+      // Ignore storage errors
+    }
     setIsGeneratingAiDeck(true);
     setAiDeckReady(false);
     setAiGenError(null);
@@ -220,11 +411,13 @@ export function WaitingRoomScreen({
       setShowCustomEditor(false);
       setAiDeckReady(true);
       setUseAiGenMode(true);
-      setAiGenSuccess(`Tạo thành công bộ đề: "${validDeck.ten}" (15 câu). Nội dung đã được ẩn và sẵn sàng vào game!`);
+      setAiGenSuccess(
+        `Đã tạo bộ đề "${validDeck.ten}" (15 câu). Nội dung đã được ẩn và sẵn sàng vào game!`,
+      );
       sound.playFinish();
-    } catch (err: any) {
+    } catch (err: unknown) {
       setAiDeckReady(false);
-      setAiGenError(err?.message || 'Không thể tạo bộ đề bằng AI.');
+      setAiGenError(err instanceof Error ? err.message : 'Không thể tạo bộ đề bằng AI.');
       sound.playError();
     } finally {
       setIsGeneratingAiDeck(false);
@@ -247,7 +440,7 @@ export function WaitingRoomScreen({
     sound.playSelect();
     if (nextMode === 'single') {
       const nextGames: GameType[] = games.length > 0 ? [games[0]] : ['sliding'];
-      onSetConfig('single', nextGames, jigsawImageId, millionaireConfig);
+      onSetConfig('single', nextGames, jigsawImageId, millionaireConfig, bomberConfig, supermindConfig);
     } else {
       const defaults: GameType[] = ['sliding', 'watersort', 'pikachu'];
       const merged = [...games];
@@ -255,7 +448,7 @@ export function WaitingRoomScreen({
         if (merged.length >= 3) break;
         if (!merged.includes(d)) merged.push(d);
       }
-      onSetConfig('series', merged.slice(0, 3), jigsawImageId, millionaireConfig);
+      onSetConfig('series', merged.slice(0, 3), jigsawImageId, millionaireConfig, bomberConfig, supermindConfig);
     }
   };
 
@@ -263,7 +456,7 @@ export function WaitingRoomScreen({
     if (!isHost) return;
     sound.playSelect();
     if (mode === 'single') {
-      onSetConfig('single', [gameId], jigsawImageId, millionaireConfig);
+      onSetConfig('single', [gameId], jigsawImageId, millionaireConfig, bomberConfig, supermindConfig);
       return;
     }
     if (games.includes(gameId)) {
@@ -272,18 +465,55 @@ export function WaitingRoomScreen({
         games.filter((g) => g !== gameId),
         jigsawImageId,
         millionaireConfig,
+        bomberConfig,
+        supermindConfig,
       );
     } else if (games.length < 3) {
-      onSetConfig('series', [...games, gameId], jigsawImageId, millionaireConfig);
+      onSetConfig('series', [...games, gameId], jigsawImageId, millionaireConfig, bomberConfig, supermindConfig);
     } else {
       sound.playError();
+    }
+  };
+
+  const handleSelectSupermindTopic = (topic: SupermindTopic) => {
+    if (!isHost || topic === supermindConfig.topic || isSupermindLoading) return;
+    sound.playSelect();
+    setSupermindPrepError(null);
+    onSetConfig(mode, games, jigsawImageId, millionaireConfig, bomberConfig, {
+      ...supermindConfig,
+      topic,
+    });
+  };
+
+  const handleSelectSupermindMode = (smMode: SupermindMode) => {
+    if (!isHost || smMode === supermindConfig.mode || isSupermindLoading) return;
+    sound.playSelect();
+    setSupermindPrepError(null);
+    onSetConfig(mode, games, jigsawImageId, millionaireConfig, bomberConfig, {
+      ...supermindConfig,
+      mode: smMode,
+    });
+  };
+
+  const handleConfirmSupermind = async () => {
+    if (!isHost || !onPrepareSupermind || isSupermindLoading) return;
+    sound.playSelect();
+    setSupermindPrepError(null);
+    setSupermindLoadingLocal(true);
+    const err = await onPrepareSupermind(supermindConfig.topic, supermindConfig.mode);
+    setSupermindLoadingLocal(false);
+    if (err) {
+      setSupermindPrepError(err);
+      sound.playError();
+    } else {
+      sound.playMatch();
     }
   };
 
   const handleSelectJigsawImage = (nextImg: JigsawImageId) => {
     if (!isHost || nextImg === jigsawImageId) return;
     sound.playSelect();
-    onSetConfig(mode, games, nextImg, millionaireConfig);
+    onSetConfig(mode, games, nextImg, millionaireConfig, bomberConfig, supermindConfig);
   };
 
   const customDeckNames = millionaireConfig.customDeckNames ?? [];
@@ -335,7 +565,6 @@ export function WaitingRoomScreen({
     if (!isHost) return;
     const text = (rawOverride ?? customJsonInput).trim();
     if (!text) {
-      // Empty bar falls back to random from the 10 built-in sets
       setCustomInputError(null);
       sound.playSelect();
       onSetConfig(mode, games, jigsawImageId, {
@@ -396,133 +625,201 @@ export function WaitingRoomScreen({
     onSetConfig('series', copy, jigsawImageId, millionaireConfig);
   };
 
-  const activeCategoryGroup = GAME_CATEGORY_GROUPS.find((c) => c.id === categoryFilter);
-  const visibleCatalog =
-    activeCategoryGroup?.ids
-      ? GAME_CATALOG.filter((g) => activeCategoryGroup.ids!.includes(g.id))
-      : GAME_CATALOG;
+  const selectedSingleGame = games.length > 0 ? GAME_BY_ID[games[0]] : null;
+  const activeCategory =
+    categoryFilter === 'all'
+      ? null
+      : GAME_CATEGORIES.find((c) => c.id === categoryFilter) ?? GAME_CATEGORIES[0];
+  const visibleGameIds: GameType[] = activeCategory
+    ? activeCategory.ids
+    : GAME_CATEGORIES.flatMap((c) => c.ids);
+
+  const renderGameCard = (gameId: GameType, idx: number) => {
+    const game = GAME_BY_ID[gameId];
+    if (!game) return null;
+    const orderIdx = games.indexOf(game.id);
+    const selected = orderIdx !== -1;
+    const lockedOut = isHost && mode === 'series' && !selected && games.length >= 3;
+    const cardTitle = game.id === 'millionaire' ? game.name : game.shortName;
+
+    return (
+      <button
+        key={game.id}
+        type="button"
+        disabled={!isHost || lockedOut}
+        onClick={() => handleToggleGame(game.id)}
+        aria-pressed={selected}
+        title={`${game.name} — ${game.tagline}`}
+        className={`noel-wr-game-card ${selected ? 'is-selected' : ''} ${lockedOut ? 'is-locked' : ''}`}
+        style={{ '--m3-stagger': Math.min(idx, 10) } as CSSProperties}
+      >
+        <span className="noel-wr-game-emoji" aria-hidden="true">
+          {game.emoji}
+        </span>
+        <div className="noel-wr-game-info">
+          <div className="noel-wr-game-name">{cardTitle}</div>
+          <div className="noel-wr-game-size">{game.sizeLabel}</div>
+        </div>
+        {selected && (
+          <span className="noel-wr-game-badge">
+            {mode === 'series' ? orderIdx + 1 : <Check className="w-3 h-3 stroke-[3]" />}
+          </span>
+        )}
+      </button>
+    );
+  };
 
   return (
-    <div className="min-h-screen arena-backdrop m3-waiting-room flex flex-col relative">
-      {/* Top Bar */}
-      <header className="border-b border-[#F5C451]/18 bg-[#0A1C13]/90 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+    <div className="noel-wr">
+      {/* Clean Single-Row Tết Nguyên Đán Header */}
+      <header className="noel-wr-header">
+        <div className="noel-wr-header-inner">
           <button
             type="button"
             onClick={() => {
               sound.playClick();
               onLeave();
             }}
-            className="min-h-[44px] px-3 -ml-2 rounded-xl hover:bg-white/10 text-amber-50 hover:text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+            className="noel-wr-back"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Rời phòng</span>
           </button>
 
-          <div className="min-w-0 text-center">
-            <h1 className="font-display text-base sm:text-lg font-bold text-white truncate flex items-center justify-center gap-1.5">
-              <SantaHatSvg className="w-5 h-5 shrink-0" />
-              <span className="truncate">{room.name}</span>
-              {room.hasPassword && <Lock className="w-3.5 h-3.5 text-[#F5C451] shrink-0" />}
-            </h1>
+          <div className="noel-wr-room-title">
+            <SantaHatSvg className="w-5 h-5 shrink-0" />
+            <h1>{room.name}</h1>
+            {room.hasPassword && <Lock className="w-3.5 h-3.5 shrink-0 text-[var(--nr-gold)]" />}
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="noel-wr-header-actions">
             <button
               type="button"
               onClick={() => void handleCopyCode()}
-              className="min-h-[44px] px-3 rounded-xl bg-[#132E21] hover:bg-[#1A3D2C] border border-[#F5C451]/25 text-xs font-mono font-semibold text-amber-50 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              className="noel-wr-code-btn"
               title="Sao chép mã phòng"
+              aria-label="Sao chép mã phòng"
             >
               <span>#{room.id}</span>
-              {copied ? <Check className="w-3.5 h-3.5 text-[#22C55E]" /> : <Copy className="w-3.5 h-3.5 text-amber-100/60" />}
+              {copied ? (
+                <Check className="w-3.5 h-3.5 text-[var(--nr-green)]" />
+              ) : (
+                <Copy className="w-3.5 h-3.5 opacity-60" />
+              )}
             </button>
             <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
             <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
             <button
               type="button"
               onClick={onToggleSound}
-              className="w-11 h-11 rounded-xl hover:bg-white/10 text-amber-100/80 hover:text-white inline-flex items-center justify-center transition-colors shrink-0"
+              className="noel-wr-icon-btn"
               aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+              title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             >
-              {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5 text-slate-500" />}
+              {soundEnabled ? (
+                <Volume2 className="w-[18px] h-[18px]" />
+              ) : (
+                <VolumeX className="w-[18px] h-[18px]" />
+              )}
             </button>
           </div>
         </div>
-        <HolidayGarland />
+        <div className="noel-wr-accent-bar" aria-hidden="true" />
       </header>
 
-      <main className="relative z-20 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left: Players List */}
-        <section className="lg:col-span-5 rounded-3xl bg-[#132E21] border border-[#F5C451]/25 overflow-hidden shadow-xl">
-          <div className="santa-ribbon-strip h-1.5 w-full" aria-hidden="true" />
-          <div className="p-4 sm:p-5 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#F5C451]/50 bg-[#0A1C13] shrink-0">
-                {!emblemImgFailed ? (
-                  <img
-                    src={REINDEER_EMBLEM_URL}
-                    alt="Tuần lộc Giáng Sinh"
-                    referrerPolicy="no-referrer"
-                    onError={() => setEmblemImgFailed(true)}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <ChristmasTreeSvg className="w-full h-full p-0.5" />
-                )}
-              </div>
-              <div className="min-w-0">
-                <h2 className="font-display text-lg font-bold text-white leading-tight">Người chơi</h2>
-                <p className="text-xs text-amber-100/70 font-mono tabular-nums">
-                  {room.players.length}/{room.maxPlayers} thành viên
-                </p>
-              </div>
+      {/* Main 2-Column Content */}
+      <main className="noel-wr-main">
+        {/* Left Sticky Sidebar: Players + Primary CTA */}
+        <aside className="noel-wr-panel noel-wr-sidebar">
+          <div className="noel-wr-sidebar-head">
+            <div>
+              <div className="noel-wr-kicker">Phòng hội xuân</div>
+              <h2>Thành viên</h2>
             </div>
-            <span className="text-xs font-semibold text-[#F5C451]">Phòng chờ</span>
+            <div className="noel-wr-count">
+              {room.players.length}/{room.maxPlayers} người
+            </div>
           </div>
 
-          <div className="divide-y divide-[#F5C451]/12">
+          <div className="noel-wr-roster">
             {room.players.map((p) => {
               const pIsHost = p.id === room.hostId;
               const pIsMe = p.id === myPlayerId;
               return (
-                <div
-                  key={p.id}
-                  className="py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3"
-                >
+                <div key={p.id} className="noel-wr-player">
                   <div className="flex items-center gap-3 min-w-0">
-                    <AvatarBadge avatarId={p.avatarId} size="md" dimmed={!p.connected} />
+                    <AvatarBadge avatarId={p.avatarId} avatarUrl={p.avatarUrl} size="md" dimmed={!p.connected} />
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-sm font-bold text-white">
+                      <div className="noel-wr-player-name">
                         <span className="truncate">{p.name}</span>
-                        {pIsMe && <span className="text-xs font-normal text-emerald-100/60">(Bạn)</span>}
+                        {p.tagName && (
+                          <span className="text-[11px] font-mono font-semibold text-[var(--nr-text-subtle)] shrink-0">
+                            @{p.tagName}
+                          </span>
+                        )}
+                        {pIsMe && (
+                          <span className="text-xs font-normal text-[var(--nr-text-subtle)] shrink-0">
+                            (Bạn)
+                          </span>
+                        )}
                         {pIsHost && (
-                          <Crown className="w-4 h-4 text-[#F5C451] shrink-0" aria-label="Chủ phòng" />
+                          <Crown
+                            className="w-3.5 h-3.5 text-[var(--nr-gold)] shrink-0"
+                            aria-label="Chủ phòng"
+                          />
                         )}
                       </div>
-                      <div className="text-xs mt-0.5 flex flex-wrap items-center gap-1.5">
+                      <div className="noel-wr-player-meta">
                         {!p.connected ? (
-                          <span className="inline-flex items-center gap-1 text-[#F59E0B] font-medium">
+                          <span className="inline-flex items-center gap-1 is-offline">
                             <WifiOff className="w-3 h-3" />
-                            <span>Mất kết nối (chờ 90s)</span>
+                            <span>Mất kết nối</span>
                           </span>
                         ) : pIsHost ? (
-                          <span className="text-[#F5C451] font-semibold">Chủ phòng · Sẵn sàng</span>
+                          <span className="is-host">Chủ phòng · Sẵn sàng</span>
                         ) : p.ready ? (
-                          <span className="text-[#34D399] font-semibold">Đã sẵn sàng</span>
+                          <span className="is-ready">Đã sẵn sàng</span>
                         ) : (
-                          <span className="text-emerald-100/55">Chưa sẵn sàng</span>
+                          <span>Đang chờ...</span>
                         )}
                         {hasBomber && bomberConfig.matchMode === 'team' && (
                           <span
-                            className={`text-[11px] font-bold ${
-                              normalizedBomberTeams[p.id] === 'red'
-                                ? 'text-[#FB7185]'
-                                : 'text-[#38BDF8]'
-                            }`}
+                            className="font-semibold"
+                            style={{
+                              color:
+                                normalizedBomberTeams[p.id] === 'red'
+                                  ? 'var(--nr-red)'
+                                  : 'var(--nr-blue)',
+                            }}
                           >
                             · {normalizedBomberTeams[p.id] === 'red' ? 'Đội Đỏ' : 'Đội Xanh'}
+                          </span>
+                        )}
+                        {hasTankPvp && (
+                          <span
+                            className="font-semibold"
+                            style={{
+                              color:
+                                normalizedTankPvpTeams[p.id] === 'red'
+                                  ? 'var(--nr-red)'
+                                  : 'var(--nr-blue)',
+                            }}
+                          >
+                            · {normalizedTankPvpTeams[p.id] === 'red' ? 'Đội Đỏ' : 'Đội Xanh'}
+                          </span>
+                        )}
+                        {hasGunbound && (
+                          <span
+                            className="font-semibold"
+                            style={{
+                              color:
+                                normalizedGunboundTeams[p.id] === 'red'
+                                  ? 'var(--nr-red)'
+                                  : 'var(--nr-blue)',
+                            }}
+                          >
+                            · {normalizedGunboundTeams[p.id] === 'red' ? 'Đội Đỏ' : 'Đội Xanh'} (
+                            {GB_MOBILES[normalizedGunboundMobiles[p.id]]?.name})
                           </span>
                         )}
                       </div>
@@ -531,18 +828,14 @@ export function WaitingRoomScreen({
 
                   <div className="flex items-center gap-1 shrink-0">
                     {hasBomber && bomberConfig.matchMode === 'team' && (pIsMe || isHost) && (
-                      <div className="inline-flex rounded-lg bg-[#0C1B17] border border-emerald-200/15 p-0.5 mr-1">
+                      <div className="noel-wr-team-switch">
                         <button
                           type="button"
                           onClick={() => {
                             sound.playSelect();
                             onSetBomberTeam('red', isHost ? p.id : undefined);
                           }}
-                          className={`min-h-[32px] px-2 rounded-md text-[11px] font-bold transition-colors ${
-                            normalizedBomberTeams[p.id] === 'red'
-                              ? 'bg-[#E11D48] text-white'
-                              : 'text-emerald-100/60 hover:text-white'
-                          }`}
+                          className={normalizedBomberTeams[p.id] === 'red' ? 'is-red' : ''}
                           title="Chuyển sang Đội Đỏ"
                         >
                           Đỏ
@@ -553,12 +846,62 @@ export function WaitingRoomScreen({
                             sound.playSelect();
                             onSetBomberTeam('blue', isHost ? p.id : undefined);
                           }}
-                          className={`min-h-[32px] px-2 rounded-md text-[11px] font-bold transition-colors ${
-                            normalizedBomberTeams[p.id] === 'blue'
-                              ? 'bg-[#0284C7] text-white'
-                              : 'text-emerald-100/60 hover:text-white'
-                          }`}
+                          className={normalizedBomberTeams[p.id] === 'blue' ? 'is-blue' : ''}
                           title="Chuyển sang Đội Xanh"
+                        >
+                          Xanh
+                        </button>
+                      </div>
+                    )}
+
+                    {hasTankPvp && (pIsMe || isHost) && (
+                      <div className="noel-wr-team-switch">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sound.playSelect();
+                            onSetTankPvpTeam('red', isHost ? p.id : undefined);
+                          }}
+                          className={normalizedTankPvpTeams[p.id] === 'red' ? 'is-red' : ''}
+                          title="Chuyển sang Đội Đỏ (tối đa 4 người)"
+                        >
+                          Đỏ
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sound.playSelect();
+                            onSetTankPvpTeam('blue', isHost ? p.id : undefined);
+                          }}
+                          className={normalizedTankPvpTeams[p.id] === 'blue' ? 'is-blue' : ''}
+                          title="Chuyển sang Đội Xanh (tối đa 4 người)"
+                        >
+                          Xanh
+                        </button>
+                      </div>
+                    )}
+
+                    {hasGunbound && (pIsMe || isHost) && (
+                      <div className="noel-wr-team-switch">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sound.playSelect();
+                            onSetGunboundTeam('red', isHost ? p.id : undefined);
+                          }}
+                          className={normalizedGunboundTeams[p.id] === 'red' ? 'is-red' : ''}
+                          title="Chuyển sang Đội Đỏ (tối đa 4 người)"
+                        >
+                          Đỏ
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sound.playSelect();
+                            onSetGunboundTeam('blue', isHost ? p.id : undefined);
+                          }}
+                          className={normalizedGunboundTeams[p.id] === 'blue' ? 'is-blue' : ''}
+                          title="Chuyển sang Đội Xanh (tối đa 4 người)"
                         >
                           Xanh
                         </button>
@@ -573,7 +916,7 @@ export function WaitingRoomScreen({
                             sound.playClick();
                             setConfirmAction({ type: 'transfer', target: p });
                           }}
-                          className="w-11 h-11 rounded-xl hover:bg-[#F5C451]/15 text-emerald-100/75 hover:text-[#F5C451] inline-flex items-center justify-center transition-colors"
+                          className="noel-wr-host-btn is-transfer"
                           title={`Trao quyền chủ phòng cho ${p.name}`}
                           aria-label={`Trao quyền chủ phòng cho ${p.name}`}
                         >
@@ -585,7 +928,7 @@ export function WaitingRoomScreen({
                             sound.playClick();
                             setConfirmAction({ type: 'kick', target: p });
                           }}
-                          className="w-11 h-11 rounded-xl hover:bg-[#EF4444]/15 text-emerald-100/75 hover:text-[#EF4444] inline-flex items-center justify-center transition-colors"
+                          className="noel-wr-host-btn is-kick"
                           title={`Mời ${p.name} ra khỏi phòng`}
                           aria-label={`Mời ${p.name} ra khỏi phòng`}
                         >
@@ -599,8 +942,7 @@ export function WaitingRoomScreen({
             })}
           </div>
 
-          {/* Primary action box */}
-          <div className="pt-4 border-t border-[#F5C451]/15 space-y-2.5">
+          <div className="noel-wr-cta-box">
             {isHost ? (
               <>
                 <button
@@ -610,23 +952,28 @@ export function WaitingRoomScreen({
                     sound.playClick();
                     onStartGame();
                   }}
-                  className="w-full min-h-[52px] px-6 rounded-2xl bg-[#D92B3A] hover:bg-[#B91C2B] disabled:bg-[#0F261B] disabled:text-amber-100/40 disabled:border disabled:border-amber-100/10 border border-[#F5C451]/45 text-white font-display font-bold text-base inline-flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#D92B3A]/25 whitespace-nowrap"
+                  className="noel-wr-cta"
                 >
-                  <Play className="w-5 h-5 fill-current text-[#F5C451]" />
-                  <span>Bắt đầu trận đấu</span>
+                  {hasSupermind && isSupermindLoading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Đang nạp câu hỏi...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-4 h-4 fill-current" />
+                      <span>Bắt đầu trận đấu</span>
+                    </>
+                  )}
                 </button>
                 {startDisabledReason ? (
-                  <p className="text-xs font-medium text-[#F5C451] text-center leading-snug">
-                    {startDisabledReason}
-                  </p>
+                  <p className="noel-wr-cta-hint is-warn">{startDisabledReason}</p>
                 ) : room.players.length === 1 ? (
-                  <p className="text-xs text-amber-100/70 text-center leading-snug">
-                    Đang có 1 người — bạn có thể bấm bắt đầu ngay để chơi thử hoặc đợi bạn bè vào phòng.
+                  <p className="noel-wr-cta-hint">
+                    Có thể bấm bắt đầu ngay để chơi thử hoặc đợi bạn bè vào phòng.
                   </p>
                 ) : (
-                  <p className="text-xs text-[#34D399] text-center font-medium">
-                    Tất cả thành viên đã sẵn sàng!
-                  </p>
+                  <p className="noel-wr-cta-hint is-ok">Tất cả thành viên đã sẵn sàng!</p>
                 )}
               </>
             ) : (
@@ -637,63 +984,49 @@ export function WaitingRoomScreen({
                     sound.playSelect();
                     onSetReady(!me?.ready);
                   }}
-                  className={`w-full min-h-[52px] px-6 rounded-2xl font-display font-bold text-base inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap ${
-                    me?.ready
-                      ? 'bg-[#1A3D2C] hover:bg-[#234F3A] text-amber-50 border border-[#F5C451]/25'
-                      : 'bg-[#22C55E] hover:bg-[#16A34A] text-[#051B0D] shadow-lg shadow-[#22C55E]/15'
-                  }`}
+                  className={`noel-wr-cta ${me?.ready ? 'is-cancel-ready' : 'is-ready-btn'}`}
                 >
                   {me?.ready ? (
                     <>
-                      <X className="w-5 h-5" />
+                      <X className="w-4 h-4" />
                       <span>Hủy sẵn sàng</span>
                     </>
                   ) : (
                     <>
-                      <Check className="w-5 h-5 stroke-[2.5]" />
+                      <Check className="w-4 h-4 stroke-[2.75]" />
                       <span>Sẵn sàng</span>
                     </>
                   )}
                 </button>
-                <p className="text-xs text-amber-100/70 text-center">
+                <p className="noel-wr-cta-hint">
                   {me?.ready
-                    ? 'Đang chờ chủ phòng bấm bắt đầu...'
+                    ? 'Đang chờ chủ phòng bắt đầu trận đấu...'
                     : 'Nhấn Sẵn sàng để chủ phòng có thể bắt đầu.'}
                 </p>
               </>
             )}
           </div>
-          </div>
-        </section>
+        </aside>
 
-        {/* Right: Mode & Game Selector */}
-        <section className="lg:col-span-7 rounded-3xl bg-[#132E21] border border-[#F5C451]/25 overflow-hidden shadow-xl">
-          <div className="santa-ribbon-strip h-1.5 w-full" aria-hidden="true" />
-          <div className="p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2.5">
-              <ChristmasTreeSvg className="w-7 h-7 shrink-0" />
-              <div>
-                <h2 className="font-display text-lg font-bold text-white leading-tight">Cấu hình trận đấu</h2>
-                <p className="text-xs text-amber-100/70">
-                  {isHost
-                    ? 'Chọn chế độ và trò chơi — đồng bộ trực tiếp với cả phòng'
-                    : 'Chỉ chủ phòng được thay đổi cấu hình'}
-                </p>
-              </div>
+        {/* Right Main Column: Mode, Spotlight, Categories & Game Grid */}
+        <section className="noel-wr-panel noel-wr-catalog-panel">
+          <div className="noel-wr-catalog-head">
+            <div>
+              <div className="noel-wr-kicker">Thiết lập trận đấu</div>
+              <h2>Chọn trò chơi</h2>
+              <p>
+                {isHost
+                  ? 'Chọn chế độ và trò chơi — đồng bộ tức thì với cả phòng.'
+                  : 'Chỉ chủ phòng được thay đổi cấu hình trận đấu.'}
+              </p>
             </div>
 
-            {/* Segmented Mode Control */}
-            <div className="inline-flex p-1 rounded-xl bg-[#0F261B] border border-[#F5C451]/20 self-start sm:self-auto">
+            <div className="noel-wr-segmented" role="group" aria-label="Chế độ chơi">
               <button
                 type="button"
                 disabled={!isHost}
                 onClick={() => handleModeChange('single')}
-                className={`min-h-[38px] px-3.5 rounded-lg text-xs sm:text-sm font-bold transition-colors whitespace-nowrap ${
-                  mode === 'single'
-                    ? 'bg-[#F5C451] text-[#0A1C13]'
-                    : 'text-amber-100/75 hover:text-white disabled:hover:text-amber-100/75'
-                }`}
+                className={mode === 'single' ? 'is-active' : ''}
               >
                 Game lẻ
               </button>
@@ -701,134 +1034,965 @@ export function WaitingRoomScreen({
                 type="button"
                 disabled={!isHost}
                 onClick={() => handleModeChange('series')}
-                className={`min-h-[38px] px-3.5 rounded-lg text-xs sm:text-sm font-bold transition-colors whitespace-nowrap ${
-                  mode === 'series'
-                    ? 'bg-[#D92B3A] text-white'
-                    : 'text-amber-100/75 hover:text-white disabled:hover:text-amber-100/75'
-                }`}
+                className={mode === 'series' ? 'is-active' : ''}
               >
-                Series (3 màn)
+                Series 3 màn
               </button>
             </div>
           </div>
 
-          <p className="text-xs text-amber-50/85 leading-relaxed bg-[#0F261B]/85 rounded-xl px-3.5 py-2 border border-[#F5C451]/15">
-            {mode === 'single'
-              ? 'Đua 1 trò duy nhất (tối đa 10 phút) — xong sớm hơn thắng, hết giờ xếp theo tiến độ.'
-              : 'Đua 3 trò liên tiếp, cộng dồn thời gian. Bỏ cuộc hoặc sai 3 lần (Dò mìn / Sudoku) tính +10:00 và vẫn đi tiếp.'}
-          </p>
-
-          {/* Categorized 3-Column Game Catalog */}
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-100/70">
-              <span className="font-semibold text-white text-sm">
-                {mode === 'single' ? 'Chọn 1 trò chơi' : 'Chọn đúng 3 trò chơi'}
-              </span>
-              <span className="font-mono tabular-nums">
-                Đã chọn {games.length}/{requiredGames}
-              </span>
-            </div>
-
-            {/* Category filter tabs */}
-            <div
-              className="flex items-center gap-1 p-1 rounded-xl bg-[#0F261B] border border-[#F5C451]/15 overflow-x-auto"
-              role="tablist"
-              aria-label="Phân loại trò chơi"
+          {/* Smart Top-Level Tab Bar */}
+          <div className="noel-wr-panel-tabs" role="tablist" aria-label="Cấu hình phòng chơi">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={effectivePanelTab === 'catalog'}
+              onClick={() => {
+                sound.playClick();
+                setPanelTab('catalog');
+              }}
+              className={`noel-wr-panel-tab ${effectivePanelTab === 'catalog' ? 'is-active' : ''}`}
             >
-              {GAME_CATEGORY_GROUPS.map((cat) => {
-                const active = categoryFilter === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => {
-                      sound.playClick();
-                      setCategoryFilter(cat.id);
-                    }}
-                    className={`min-h-[34px] px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'bg-[#D92B3A] text-white font-bold shadow-sm'
-                        : 'text-amber-100/75 hover:text-white'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
+              <span>Chọn trò chơi</span>
+              <span className="noel-wr-panel-tab-count">
+                {games.length}/{requiredGames}
+              </span>
+            </button>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {visibleCatalog.map((game) => {
-                const orderIdx = games.indexOf(game.id);
-                const selected = orderIdx !== -1;
-                const lockedOut = isHost && mode === 'series' && !selected && games.length >= 3;
+            {mode === 'series' && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={effectivePanelTab === 'order'}
+                onClick={() => {
+                  sound.playClick();
+                  setPanelTab('order');
+                }}
+                className={`noel-wr-panel-tab ${effectivePanelTab === 'order' ? 'is-active' : ''}`}
+              >
+                <span>Thứ tự Series</span>
+                <span className="noel-wr-panel-tab-count">{games.length}/3</span>
+              </button>
+            )}
 
-                return (
-                  <button
-                    key={game.id}
-                    type="button"
-                    disabled={!isHost || lockedOut}
-                    onClick={() => handleToggleGame(game.id)}
-                    aria-pressed={selected}
-                    title={`${game.name} — ${game.tagline}`}
-                    className={`text-left min-h-[54px] px-2.5 py-2 rounded-xl border transition-all flex items-center gap-2.5 ${
-                      selected
-                        ? mode === 'series'
-                          ? 'bg-[#D92B3A]/20 border-[#D92B3A] shadow-sm'
-                          : 'bg-[#F5C451]/15 border-[#F5C451] shadow-sm'
-                        : 'bg-[#0F261B]/85 border-[#F5C451]/15 hover:border-[#F5C451]/45 disabled:hover:border-[#F5C451]/15'
-                    } ${lockedOut ? 'opacity-45' : ''}`}
-                  >
-                    <span className="text-xl leading-none shrink-0" aria-hidden="true">
-                      {game.emoji}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs sm:text-[13px] font-bold text-white leading-tight truncate">
-                        {game.shortName}
-                      </div>
-                      <div className="text-[11px] text-amber-100/65 mt-0.5 leading-tight truncate">
-                        {game.sizeLabel}
-                      </div>
-                    </div>
-                    {selected && (
-                      <span
-                        className={`w-5 h-5 rounded-md font-mono text-[11px] font-bold flex items-center justify-center shrink-0 ${
-                          mode === 'series'
-                            ? 'bg-[#D92B3A] text-white'
-                            : 'bg-[#F5C451] text-[#0A1C13]'
-                        }`}
-                      >
-                        {mode === 'series' ? orderIdx + 1 : <Check className="w-3 h-3 stroke-[3]" />}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {mode === 'single' && games.length > 0 && (
-              <div className="text-xs text-amber-100/80 px-1 pt-0.5 flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-[#F5C451]">{GAME_BY_ID[games[0]].name}:</span>
-                <span className="text-amber-100/70">{GAME_BY_ID[games[0]].tagline}</span>
-              </div>
+            {hasSettings && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={effectivePanelTab === 'settings'}
+                onClick={() => {
+                  sound.playClick();
+                  setPanelTab('settings');
+                }}
+                className={`noel-wr-panel-tab ${effectivePanelTab === 'settings' ? 'is-active' : ''}`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Tùy chỉnh</span>
+                <span className="noel-wr-panel-tab-count">{activeSettingsCount}</span>
+              </button>
             )}
           </div>
 
-          {/* Jigsaw Image Picker */}
-          {hasJigsaw && (
-            <div className="pt-4 border-t border-emerald-200/15 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <ImageIcon className="w-4 h-4 text-[#E11D48] shrink-0" />
-                  <h3 className="text-sm font-bold text-white">Chọn ảnh ghép Jigsaw</h3>
+          {/* Tab 1: Smart Game Catalog */}
+          {effectivePanelTab === 'catalog' && (
+            <div key="tab-catalog" className="noel-wr-tab-pane">
+              {mode === 'single' && selectedSingleGame ? (
+                <div className="noel-wr-spotlight">
+                  <div className="noel-wr-spotlight-emoji" aria-hidden="true">
+                    {selectedSingleGame.emoji}
+                  </div>
+                  <div className="noel-wr-spotlight-copy">
+                    <div className="noel-wr-spotlight-eyebrow">
+                      <span>Đang chọn</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{CATEGORY_BY_GAME.get(selectedSingleGame.id)?.label}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{selectedSingleGame.sizeLabel}</span>
+                    </div>
+                    <div className="noel-wr-spotlight-title">{selectedSingleGame.name}</div>
+                    <p className="noel-wr-spotlight-desc">{selectedSingleGame.tagline}</p>
+                  </div>
+                  {hasSettings && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        setPanelTab('settings');
+                      }}
+                      className="noel-wr-spotlight-cta"
+                    >
+                      <SlidersHorizontal className="w-3.5 h-3.5" />
+                      <span>{selectedSingleGame.id === 'millionaire' ? 'Chọn bộ đề' : 'Tùy chỉnh'}</span>
+                    </button>
+                  )}
                 </div>
-                <span className="text-xs text-emerald-100/60">
-                  {isHost ? 'Cắt 8×8 theo cùng seed' : 'Ảnh chủ phòng chọn'}
+              ) : (
+                <div className="noel-wr-series-track">
+                  {[0, 1, 2].map((slotIdx) => {
+                    const gId = games[slotIdx];
+                    const g = gId ? GAME_BY_ID[gId] : null;
+                    if (!g) {
+                      return (
+                        <div key={`empty-${slotIdx}`} className="noel-wr-series-slot">
+                          <span className="noel-wr-slot-num">{slotIdx + 1}</span>
+                          <span className="text-xs text-[var(--nr-text-subtle)] truncate">
+                            Chọn thêm trò...
+                          </span>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div key={gId} className="noel-wr-series-slot is-filled">
+                        <span className="noel-wr-slot-num">{slotIdx + 1}</span>
+                        <span className="text-lg leading-none shrink-0" aria-hidden="true">
+                          {g.emoji}
+                        </span>
+                        <span className="text-xs font-bold text-[var(--nr-text)] truncate">
+                          {g.shortName}
+                        </span>
+                        {isHost && (
+                          <div className="noel-wr-slot-actions">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleGame(gId)}
+                              aria-label={`Bỏ chọn ${g.name}`}
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Focused Category Tabs (No giant 18-card wall!) */}
+              <div className="space-y-3">
+                <div className="noel-wr-tabs-row">
+                  <div className="noel-wr-tabs" role="tablist" aria-label="Phân loại trò chơi">
+                    {GAME_CATEGORIES.map((cat) => {
+                      const active = categoryFilter === cat.id;
+                      const pickedInCat = cat.ids.filter((id) => games.includes(id)).length;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => {
+                            sound.playClick();
+                            setCategoryFilter(cat.id);
+                          }}
+                          className={`noel-wr-tab ${active ? 'is-active' : ''}`}
+                        >
+                          <span>{cat.label}</span>
+                          <span className="noel-wr-tab-count">
+                            {pickedInCat > 0 ? `${pickedInCat}/${cat.ids.length}` : cat.ids.length}
+                          </span>
+                        </button>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={categoryFilter === 'all'}
+                      onClick={() => {
+                        sound.playClick();
+                        setCategoryFilter('all');
+                      }}
+                      className={`noel-wr-tab ${categoryFilter === 'all' ? 'is-active' : ''}`}
+                    >
+                      <span>Tất cả</span>
+                      <span className="noel-wr-tab-count">20</span>
+                    </button>
+                  </div>
+                  <span className="text-xs text-[var(--nr-text-subtle)]">
+                    {activeCategory ? activeCategory.desc : 'Toàn bộ 20 trò chơi'}
+                  </span>
+                </div>
+
+                <div key={categoryFilter} className="noel-wr-game-grid">
+                  {visibleGameIds.map((gameId, idx) => renderGameCard(gameId, idx))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Tab 2: Series Order */}
+          {effectivePanelTab === 'order' && mode === 'series' && (
+            <div key="tab-order" className="noel-wr-tab-pane">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--nr-text-muted)]">
+                <span>
+                  {isHost
+                    ? 'Sắp xếp thứ tự 3 màn thi đấu liên tiếp hoặc bỏ chọn để thay trò khác.'
+                    : 'Thứ tự 3 màn thi đấu do chủ phòng thiết lập.'}
+                </span>
+                <span className="font-mono font-semibold text-[var(--nr-text)]">
+                  {games.length}/3 màn
                 </span>
               </div>
 
+              <div className="space-y-2.5">
+                {[0, 1, 2].map((slotIdx) => {
+                  const gId = games[slotIdx];
+                  const g = gId ? GAME_BY_ID[gId] : null;
+                  if (!g) {
+                    return (
+                      <div key={`order-empty-${slotIdx}`} className="noel-wr-order-card">
+                        <span className="noel-wr-slot-num">{slotIdx + 1}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-semibold text-[var(--nr-text-muted)]">
+                            Màn {slotIdx + 1} chưa chọn
+                          </div>
+                          <p className="text-xs text-[var(--nr-text-subtle)]">
+                            Chuyển sang tab Chọn trò chơi để thêm màn đấu.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sound.playClick();
+                            setPanelTab('catalog');
+                          }}
+                          className="noel-wr-pill-btn shrink-0"
+                        >
+                          Chọn trò
+                        </button>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div key={`order-${gId}`} className="noel-wr-order-card is-filled">
+                      <span
+                        className="noel-wr-slot-num"
+                        style={{ background: 'var(--nr-red)', color: '#fff' }}
+                      >
+                        {slotIdx + 1}
+                      </span>
+                      <span className="text-2xl leading-none shrink-0" aria-hidden="true">
+                        {g.emoji}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-bold text-[var(--nr-text)] truncate">
+                          {g.name}
+                        </div>
+                        <p className="text-xs text-[var(--nr-text-muted)] truncate mt-0.5">
+                          {CATEGORY_BY_GAME.get(g.id)?.label} · {g.sizeLabel} · {g.tagline}
+                        </p>
+                      </div>
+                      {isHost && (
+                        <div className="noel-wr-slot-actions">
+                          <button
+                            type="button"
+                            disabled={slotIdx === 0}
+                            onClick={() => handleMoveGame(slotIdx, -1)}
+                            aria-label="Đưa lên trước"
+                          >
+                            <ArrowUp className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={slotIdx === games.length - 1}
+                            onClick={() => handleMoveGame(slotIdx, 1)}
+                            aria-label="Đưa xuống sau"
+                          >
+                            <ArrowDown className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleGame(gId)}
+                            aria-label={`Bỏ chọn ${g.name}`}
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Tab 3: Contextual Game Settings (Bomber / Jigsaw / Millionaire) */}
+          {effectivePanelTab === 'settings' && hasSettings && (
+            <div key="tab-settings" className="noel-wr-tab-pane">
+          {hasGunbound && (
+            <div className="noel-wr-subpanel" style={{ paddingTop: 0, borderTop: 'none' }}>
+              {/* Classic GunBound Thor's Hammer Launcher Banner */}
+              <div className="rounded-xl overflow-hidden border border-[#93A7C4]/45 bg-gradient-to-b from-[#28395C] to-[#1D2B48] shadow-md mb-3.5">
+                <div className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-[#93A7C4]/25">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img
+                      src="/assets/gunbound-ui/vc_anim_0.png"
+                      alt="Gunbound Raon Launcher"
+                      className="w-8 h-11 object-contain shrink-0 drop-shadow"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-extrabold text-[#F8FAFC] tracking-tight truncate">
+                        Gunbound Thor’s Hammer
+                      </div>
+                      <div className="text-[11px] text-[#B8C5D8] truncate">
+                        2 bên Đỏ ↔ Xanh · Tự động thêm Bot khi chơi một mình · Tối đa 4v4
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {isHost ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playClick();
+                          onStartGame();
+                        }}
+                        onMouseEnter={() => setGbStartBtnPhase('ride')}
+                        onMouseLeave={() => setGbStartBtnPhase('normal')}
+                        onMouseDown={() => setGbStartBtnPhase('click')}
+                        onMouseUp={() => setGbStartBtnPhase('ride')}
+                        className="relative rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer shrink-0"
+                        aria-label="Bắt đầu Gunbound"
+                        title="Vào trận Gunbound ngay"
+                      >
+                        <img
+                          src={`/assets/gunbound-ui/start_game_${gbStartBtnPhase}.png`}
+                          alt="Start Game"
+                          className="h-[28px] w-auto block select-none pointer-events-none"
+                          draggable={false}
+                        />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playClick();
+                          onSetReady(!me?.ready);
+                        }}
+                        className="h-8 px-3 rounded-lg bg-[#3C547D] hover:bg-[#4B6899] border border-[#B8C5D8]/45 text-white text-xs font-bold whitespace-nowrap"
+                      >
+                        {me?.ready ? 'Đã sẵn sàng' : 'Sẵn sàng'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div
+                  className="h-2 w-full bg-repeat-x opacity-85"
+                  style={{ backgroundImage: 'url(/assets/gunbound-ui/progress.png)', backgroundSize: 'auto 100%' }}
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div className="space-y-3.5">
+                {/* Team + Bot Controls */}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[var(--nr-text-muted)]">
+                    Đội hình hiện tại: <strong className="text-[var(--nr-text)]">{humanRedCount + botRedCount} Đỏ</strong> vs{' '}
+                    <strong className="text-[var(--nr-text)]">{humanBlueCount + botBlueCount} Xanh</strong>
+                  </span>
+                  {isHost && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playSelect();
+                          const myTeam = normalizedGunboundTeams[myPlayerId] ?? 'red';
+                          updateGunboundSettings({
+                            botRedCount: myTeam === 'red' ? 0 : 1,
+                            botBlueCount: myTeam === 'blue' ? 0 : 1,
+                          });
+                        }}
+                        className="noel-wr-pill-btn"
+                      >
+                        <span>1v1 Bot</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playSelect();
+                          updateGunboundSettings({
+                            botRedCount: Math.max(0, 2 - humanRedCount),
+                            botBlueCount: Math.max(0, 2 - humanBlueCount),
+                          });
+                        }}
+                        className="noel-wr-pill-btn"
+                      >
+                        <span>2v2 Có Bot</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playSelect();
+                          updateGunboundSettings({
+                            botRedCount: maxRedBots,
+                            botBlueCount: maxBlueBots,
+                          });
+                        }}
+                        className="noel-wr-pill-btn"
+                      >
+                        <span>4v4 Full</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playSelect();
+                          updateGunboundSettings({ botRedCount: 0, botBlueCount: 0 });
+                        }}
+                        className="noel-wr-pill-btn"
+                      >
+                        <span>0 Bot</span>
+                      </button>
+                      {room.players.length >= 2 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sound.playSelect();
+                            const balanced: Record<string, GunboundTeam> = {};
+                            room.players.forEach((pl, idx) => {
+                              balanced[pl.id] = idx % 2 === 0 ? 'red' : 'blue';
+                            });
+                            updateGunboundSettings({ teams: balanced });
+                          }}
+                          className="noel-wr-pill-btn"
+                        >
+                          <Shuffle className="w-3.5 h-3.5" />
+                          <span>Chia đều người</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Red & Blue Team Cards with Bot Steppers */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div className="noel-wr-team-card is-red">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-bold text-[var(--nr-red)]">
+                        Đội Đỏ ({humanRedCount + botRedCount}/4)
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] text-[var(--nr-text-muted)]">Bot:</span>
+                        {isHost ? (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={botRedCount <= 0}
+                              onClick={() => {
+                                sound.playSelect();
+                                updateGunboundSettings({ botRedCount: botRedCount - 1 });
+                              }}
+                              className="w-7 h-7 rounded-md border border-[var(--nr-border)] bg-[var(--nr-surface-2)] font-bold disabled:opacity-40"
+                              aria-label="Giảm Bot đội Đỏ"
+                            >
+                              -
+                            </button>
+                            <span className="min-w-[2ch] text-center font-mono font-bold text-[var(--nr-text)]">
+                              {botRedCount}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={botRedCount >= maxRedBots}
+                              onClick={() => {
+                                sound.playSelect();
+                                updateGunboundSettings({ botRedCount: botRedCount + 1 });
+                              }}
+                              className="w-7 h-7 rounded-md border border-[var(--nr-border)] bg-[var(--nr-surface-2)] font-bold disabled:opacity-40"
+                              aria-label="Tăng Bot đội Đỏ"
+                            >
+                              +
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="font-mono font-bold text-[var(--nr-text)]">{botRedCount}</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="text-[var(--nr-text-muted)] truncate mt-1">
+                      {[
+                        ...room.players
+                          .filter((p) => normalizedGunboundTeams[p.id] === 'red')
+                          .map((p) => p.name),
+                        ...Array.from({ length: botRedCount }, (_, i) => `Bot Đỏ ${i + 1}`),
+                      ].join(', ') || 'Chưa có'}
+                    </div>
+                  </div>
+
+                  <div className="noel-wr-team-card is-blue">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-bold text-[var(--nr-blue)]">
+                        Đội Xanh ({humanBlueCount + botBlueCount}/4)
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] text-[var(--nr-text-muted)]">Bot:</span>
+                        {isHost ? (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={botBlueCount <= 0}
+                              onClick={() => {
+                                sound.playSelect();
+                                updateGunboundSettings({ botBlueCount: botBlueCount - 1 });
+                              }}
+                              className="w-7 h-7 rounded-md border border-[var(--nr-border)] bg-[var(--nr-surface-2)] font-bold disabled:opacity-40"
+                              aria-label="Giảm Bot đội Xanh"
+                            >
+                              -
+                            </button>
+                            <span className="min-w-[2ch] text-center font-mono font-bold text-[var(--nr-text)]">
+                              {botBlueCount}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={botBlueCount >= maxBlueBots}
+                              onClick={() => {
+                                sound.playSelect();
+                                updateGunboundSettings({ botBlueCount: botBlueCount + 1 });
+                              }}
+                              className="w-7 h-7 rounded-md border border-[var(--nr-border)] bg-[var(--nr-surface-2)] font-bold disabled:opacity-40"
+                              aria-label="Tăng Bot đội Xanh"
+                            >
+                              +
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="font-mono font-bold text-[var(--nr-text)]">{botBlueCount}</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="text-[var(--nr-text-muted)] truncate mt-1">
+                      {[
+                        ...room.players
+                          .filter((p) => normalizedGunboundTeams[p.id] === 'blue')
+                          .map((p) => p.name),
+                        ...Array.from({ length: botBlueCount }, (_, i) => `Bot Xanh ${i + 1}`),
+                      ].join(', ') || 'Chưa có'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bot Difficulty & Two-Team Turn Mode */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between font-bold">
+                      <span>Trình độ Bot AI</span>
+                      <span className="text-[11px] font-normal text-[var(--nr-text-muted)]">
+                        Tính gió, địa hình & chọn góc
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {(
+                        [
+                          { id: 'easy', label: 'Dễ' },
+                          { id: 'medium', label: 'Vừa' },
+                          { id: 'hard', label: 'Cao thủ' },
+                        ] as { id: GunboundBotDifficulty; label: string }[]
+                      ).map((opt) => {
+                        const active = gunboundBotDifficulty === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            disabled={!isHost}
+                            onClick={() => {
+                              sound.playSelect();
+                              updateGunboundSettings({ botDifficulty: opt.id });
+                            }}
+                            className={`rounded-lg px-2.5 py-2 font-bold border transition-colors disabled:opacity-60 whitespace-nowrap ${
+                              active
+                                ? 'border-[#38BDF8] bg-[#38BDF8]/18 text-[var(--nr-text)]'
+                                : 'border-[var(--nr-border)] bg-[var(--nr-surface-2)] text-[var(--nr-text-muted)] hover:border-[#38BDF8]/50'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between font-bold">
+                      <span>Nhịp bắn theo lượt</span>
+                      <span className="text-[11px] font-normal text-[var(--nr-text-muted)]">
+                        Luân phiên Đỏ ↔ Xanh
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {(
+                        [
+                          { id: 'team_alternate', label: '2 bên qua lại' },
+                          { id: 'classic_delay', label: 'Delay cổ điển' },
+                        ] as { id: GunboundTurnOrderMode; label: string }[]
+                      ).map((opt) => {
+                        const active = gunboundTurnOrderMode === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            disabled={!isHost}
+                            onClick={() => {
+                              sound.playSelect();
+                              updateGunboundSettings({ turnOrderMode: opt.id });
+                            }}
+                            className={`rounded-lg px-2.5 py-2 font-bold border transition-colors disabled:opacity-60 whitespace-nowrap ${
+                              active
+                                ? 'border-[#38BDF8] bg-[#38BDF8]/18 text-[var(--nr-text)]'
+                                : 'border-[var(--nr-border)] bg-[var(--nr-surface-2)] text-[var(--nr-text-muted)] hover:border-[#38BDF8]/50'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-bold">
+                    <span>Chọn xe chiến của bạn</span>
+                    <span className="text-[var(--nr-text-muted)] font-normal">
+                      Đang chọn: {GB_MOBILES[normalizedGunboundMobiles[myPlayerId] ?? 'armor'].name}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {GB_MOBILE_ORDER.map((mId) => {
+                      const spec = GB_MOBILES[mId];
+                      const active = (normalizedGunboundMobiles[myPlayerId] ?? 'armor') === mId;
+                      return (
+                        <button
+                          key={mId}
+                          type="button"
+                          onClick={() => {
+                            sound.playSelect();
+                            onSetGunboundMobile(mId);
+                          }}
+                          className={`text-left rounded-xl px-3 py-2 border transition-colors ${
+                            active
+                              ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[var(--nr-text)]'
+                              : 'border-[var(--nr-border)] bg-[var(--nr-surface-2)] text-[var(--nr-text-muted)] hover:border-[#38BDF8]/50'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="font-bold text-xs text-[var(--nr-text)]">
+                              {spec.name}
+                            </span>
+                            <span
+                              className="w-2.5 h-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: spec.primaryColor }}
+                            />
+                          </div>
+                          <div className="text-[10px] opacity-80 mt-0.5">
+                            HP {spec.maxHp}
+                            {spec.maxShield > 0 ? ` + Giáp ${spec.maxShield}` : ''} · Gió{' '}
+                            {Math.round(spec.windFactor * 100)}%
+                          </div>
+                          <div className="text-[10px] leading-snug opacity-75 mt-1 line-clamp-2">
+                            {spec.summary}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-bold">
+                    <span>Bản đồ thi đấu</span>
+                    <span className="text-[var(--nr-text-muted)] font-normal">
+                      {isHost ? 'Chủ phòng chọn bản đồ' : 'Chỉ chủ phòng đổi bản đồ'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                    {(['random', ...GB_MAP_ORDER] as GunboundMapChoice[]).map((mapKey) => {
+                      const active = gunboundConfig.mapId === mapKey;
+                      const label = mapKey === 'random' ? 'Ngẫu nhiên' : GB_MAPS[mapKey].name;
+                      return (
+                        <button
+                          key={mapKey}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => {
+                            sound.playSelect();
+                            onSetGunboundMap(mapKey);
+                          }}
+                          className={`rounded-lg px-2.5 py-2 text-xs font-bold border transition-colors disabled:opacity-60 ${
+                            active
+                              ? 'border-[#38BDF8] bg-[#38BDF8]/18 text-[var(--nr-text)]'
+                              : 'border-[var(--nr-border)] bg-[var(--nr-surface-2)] text-[var(--nr-text-muted)] hover:border-[#38BDF8]/50'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {hasTankPvp && (
+            <div className="noel-wr-subpanel" style={hasGunbound ? undefined : { paddingTop: 0, borderTop: 'none' }}>
+              <div className="noel-wr-subhead">
+                <h3>
+                  <span aria-hidden="true">🪖</span>
+                  <span>Tankzors Đối Kháng (4v4)</span>
+                </h3>
+                <span>3 bản đồ 36×22 · Bảo vệ 2 Lò HN & 1 Radar</span>
+              </div>
+
+              <div className="space-y-3">
+                {/* Map Selector */}
+                <div className="rounded-xl border border-[var(--nr-border)] bg-[var(--nr-surface-2)]/70 p-2.5 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[var(--nr-text)]">Bản đồ thi đấu</span>
+                    <span className="text-[var(--nr-text-muted)]">
+                      {tankpvpConfig.mapId && tankpvpConfig.mapId !== 'random' && tankpvpConfig.mapId in TANKPVP_MAPS
+                        ? TANKPVP_MAPS[tankpvpConfig.mapId].subtitle
+                        : 'Chọn ngẫu nhiên 1 trong 3 chiến trường'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {(['random', ...TANKPVP_MAP_ORDER] as TankPvpMapChoice[]).map((mapKey) => {
+                      const active = (tankpvpConfig.mapId ?? 'random') === mapKey;
+                      const label = mapKey === 'random' ? '🎲 Ngẫu nhiên' : TANKPVP_MAPS[mapKey].name;
+                      const sub = mapKey === 'random' ? '3 chiến trường' : TANKPVP_MAPS[mapKey].subtitle;
+                      return (
+                        <button
+                          key={mapKey}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => {
+                            if (!isHost || active) return;
+                            sound.playSelect();
+                            onSetConfig(
+                              mode,
+                              games,
+                              jigsawImageId,
+                              millionaireConfig,
+                              bomberConfig,
+                              supermindConfig,
+                              {
+                                teams: normalizedTankPvpTeams,
+                                mapId: mapKey,
+                              },
+                            );
+                          }}
+                          className={`rounded-lg px-2.5 py-2 text-left border transition-colors disabled:opacity-60 ${
+                            active
+                              ? 'border-[#F5C451] bg-[#F5C451]/16 text-[var(--nr-text)]'
+                              : 'border-[var(--nr-border)] bg-[var(--nr-surface)] text-[var(--nr-text-muted)] hover:border-[#F5C451]/50'
+                          }`}
+                        >
+                          <div className="text-xs font-bold whitespace-nowrap truncate">{label}</div>
+                          <div className="text-[11px] opacity-80 truncate">{sub}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[var(--nr-text-muted)]">
+                    Chọn Đỏ/Xanh ở danh sách thành viên bên trái (tối đa 4 người mỗi bên)
+                  </span>
+                  {isHost && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playSelect();
+                        const balanced: Record<string, TankPvpTeam> = {};
+                        room.players.forEach((pl, idx) => {
+                          balanced[pl.id] = idx % 2 === 0 ? 'red' : 'blue';
+                        });
+                        onSetConfig(
+                          mode,
+                          games,
+                          jigsawImageId,
+                          millionaireConfig,
+                          bomberConfig,
+                          supermindConfig,
+                          {
+                            teams: balanced,
+                            mapId: tankpvpConfig.mapId ?? 'random',
+                          },
+                        );
+                      }}
+                      className="noel-wr-pill-btn"
+                    >
+                      <Shuffle className="w-3.5 h-3.5" />
+                      <span>Chia đều 2 đội</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="noel-wr-team-card is-red">
+                    <div className="font-bold text-[var(--nr-red)]">
+                      Đội Đỏ (
+                      {room.players.filter((p) => normalizedTankPvpTeams[p.id] === 'red').length}/4)
+                    </div>
+                    <div className="text-[var(--nr-text-muted)] truncate mt-0.5">
+                      {room.players
+                        .filter((p) => normalizedTankPvpTeams[p.id] === 'red')
+                        .map((p) => p.name)
+                        .join(', ') || 'Chưa có'}
+                    </div>
+                  </div>
+                  <div className="noel-wr-team-card is-blue">
+                    <div className="font-bold text-[var(--nr-blue)]">
+                      Đội Xanh (
+                      {room.players.filter((p) => normalizedTankPvpTeams[p.id] === 'blue').length}/4)
+                    </div>
+                    <div className="text-[var(--nr-text-muted)] truncate mt-0.5">
+                      {room.players
+                        .filter((p) => normalizedTankPvpTeams[p.id] === 'blue')
+                        .map((p) => p.name)
+                        .join(', ') || 'Chưa có'}
+                    </div>
+                  </div>
+                </div>
+
+                <ul className="text-xs text-[var(--nr-text-muted)] space-y-1 pl-4 list-disc">
+                  <li>Mỗi bên có 4 xưởng xe lính (tối đa 4 lính sống, hồi sinh sau 10s).</li>
+                  <li>
+                    <strong className="text-[var(--nr-text)]">Tiến hóa xe lính:</strong> Hạ tổng{' '}
+                    <strong className="text-[var(--nr-text)]">20 xe địch</strong> giúp lính hồi sinh sau nâng lên{' '}
+                    <strong className="text-[var(--nr-text)]">khung gầm Hiện đại</strong>; thêm{' '}
+                    <strong className="text-[var(--nr-text)]">20 xe (tổng 40)</strong> toàn bộ lính bắn{' '}
+                    <strong className="text-[var(--nr-text)]">đạn Plasma đơn vô hạn</strong>!
+                  </li>
+                  <li>Khởi đầu 65 xu; về vùng xuất phát (KHO) mới mở được kho đồ.</li>
+                  <li>Hạ xe lính +15 xu; hạ người chơi +45 xu & 1 Sao (dùng nâng cấp).</li>
+                  <li>Mất 1 Lò hạt nhân tắt 2 xưởng; mất Radar khóa vĩnh viễn Kho vũ khí.</li>
+                  <li>Sau 10:00 máy bay ném bom mỗi 5s, tất cả còn 1 mạng duy nhất!</li>
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {hasBomber && (
+            <div className="noel-wr-subpanel" style={hasTankPvp || hasGunbound ? undefined : { paddingTop: 0, borderTop: 'none' }}>
+              <div className="noel-wr-subhead">
+                <h3>
+                  <span aria-hidden="true">💣</span>
+                  <span>Chế độ Đặt Bom 2D (BO3)</span>
+                </h3>
+                <span>Thắng 2 ván · Trúng bom loại ngay</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {(
+                  [
+                    {
+                      id: 'ffa' as BomberMatchMode,
+                      title: '1vs1vs1vs1 (Sinh tồn)',
+                      desc: 'Mỗi người tự chiến đấu, người sống cuối cùng thắng ván.',
+                    },
+                    {
+                      id: 'team' as BomberMatchMode,
+                      title: '2vs2 (Đội Đỏ vs Đội Xanh)',
+                      desc: 'Bom đồng đội không gây sát thương nhau.',
+                    },
+                  ] as const
+                ).map((opt) => {
+                  const active = bomberConfig.matchMode === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={!isHost}
+                      onClick={() => {
+                        if (!isHost || active) return;
+                        sound.playSelect();
+                        onSetConfig(mode, games, jigsawImageId, millionaireConfig, {
+                          matchMode: opt.id,
+                          teams: normalizeBomberTeams(
+                            room.players.map((p) => p.id),
+                            opt.id,
+                            bomberConfig.teams,
+                          ),
+                        });
+                      }}
+                      className={`noel-wr-choice-card ${active ? 'is-active' : ''}`}
+                    >
+                      <div className="noel-wr-choice-title">
+                        <span>{opt.title}</span>
+                        {active && <Check className="w-4 h-4 text-[var(--nr-red)] shrink-0" />}
+                      </div>
+                      <p className="noel-wr-choice-desc">{opt.desc}</p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {bomberConfig.matchMode === 'team' && (
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="text-[var(--nr-text-muted)]">
+                      Chọn Đỏ/Xanh ở danh sách thành viên bên trái
+                    </span>
+                    {isHost && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playSelect();
+                          const balanced: Record<string, BomberTeam> = {};
+                          room.players.forEach((pl, idx) => {
+                            balanced[pl.id] = idx % 2 === 0 ? 'red' : 'blue';
+                          });
+                          onSetConfig(mode, games, jigsawImageId, millionaireConfig, {
+                            matchMode: 'team',
+                            teams: balanced,
+                          });
+                        }}
+                        className="noel-wr-pill-btn"
+                      >
+                        <Shuffle className="w-3.5 h-3.5" />
+                        <span>Chia đều 2 đội</span>
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    <div className="noel-wr-team-card is-red">
+                      <div className="font-bold text-[var(--nr-red)]">
+                        Đội Đỏ (
+                        {room.players.filter((p) => normalizedBomberTeams[p.id] === 'red').length})
+                      </div>
+                      <div className="text-[var(--nr-text-muted)] truncate mt-0.5">
+                        {room.players
+                          .filter((p) => normalizedBomberTeams[p.id] === 'red')
+                          .map((p) => p.name)
+                          .join(', ') || 'Chưa có'}
+                      </div>
+                    </div>
+                    <div className="noel-wr-team-card is-blue">
+                      <div className="font-bold text-[var(--nr-blue)]">
+                        Đội Xanh (
+                        {room.players.filter((p) => normalizedBomberTeams[p.id] === 'blue').length})
+                      </div>
+                      <div className="text-[var(--nr-text-muted)] truncate mt-0.5">
+                        {room.players
+                          .filter((p) => normalizedBomberTeams[p.id] === 'blue')
+                          .map((p) => p.name)
+                          .join(', ') || 'Chưa có'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {hasJigsaw && (
+            <div className="noel-wr-subpanel">
+              <div className="noel-wr-subhead">
+                <h3>
+                  <ImageIcon className="w-4 h-4 text-[var(--nr-red)]" />
+                  <span>Chọn ảnh ghép Jigsaw</span>
+                </h3>
+                <span>{isHost ? 'Cắt 8×8 cùng seed' : 'Ảnh chủ phòng chọn'}</span>
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {JIGSAW_IMAGE_OPTIONS.map((opt) => {
                   const active = jigsawImageId === opt.id;
@@ -839,37 +2003,31 @@ export function WaitingRoomScreen({
                       disabled={!isHost}
                       onClick={() => handleSelectJigsawImage(opt.id)}
                       aria-pressed={active}
-                      className={`group relative rounded-2xl overflow-hidden border transition-all text-left min-h-[44px] focus-visible:outline-none ${
-                        active
-                          ? 'border-[#E11D48] ring-2 ring-[#E11D48]/60 bg-[#E11D48]/10'
-                          : 'border-emerald-200/15 bg-[#0C1B17] hover:border-emerald-200/40 disabled:hover:border-emerald-200/15 opacity-85 hover:opacity-100'
-                      }`}
+                      className={`noel-wr-jigsaw-card ${active ? 'is-active' : ''}`}
                     >
-                      <div className="aspect-square w-full overflow-hidden bg-[#071310] relative">
+                      <div className="aspect-square w-full overflow-hidden relative bg-[var(--nr-surface-muted)]">
                         {opt.url ? (
                           <img
                             src={opt.url}
                             alt={opt.label}
                             loading="lazy"
-                            className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.04]"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
                             style={{ objectPosition: `50% ${Math.round(opt.cropBiasY * 100)}%` }}
                           />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-[#E11D48]/35 via-[#10241F] to-[#2DD4BF]/35 flex flex-col items-center justify-center gap-1.5 text-emerald-50">
-                            <Sparkles className="w-6 h-6 text-[#F5C451]" />
-                            <span className="text-[10px] font-semibold tracking-wide text-emerald-100/90">
-                              Theo seed
-                            </span>
+                          <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-[var(--nr-red)] bg-[var(--nr-surface-red)]">
+                            <Sparkles className="w-6 h-6" />
+                            <span className="text-[11px] font-semibold">Theo seed</span>
                           </div>
                         )}
-
                         {active && (
-                          <span className="absolute top-2 right-2 w-6 h-6 rounded-lg bg-[#E11D48] text-white flex items-center justify-center shadow-md">
-                            <Check className="w-3.5 h-3.5 stroke-[3]" />
+                          <span className="noel-wr-game-badge">
+                            <Check className="w-3 h-3 stroke-[3]" />
                           </span>
                         )}
                       </div>
-                      <div className="px-2.5 py-2 text-xs font-semibold text-white truncate text-center">
+                      <div className="px-2 py-1.5 text-xs font-semibold text-[var(--nr-text)] truncate">
                         {opt.label}
                       </div>
                     </button>
@@ -879,175 +2037,132 @@ export function WaitingRoomScreen({
             </div>
           )}
 
-          {/* Millionaire Deck Selector & Custom Deck Input Bar */}
           {hasMillionaire && (
-            <div className="pt-4 border-t border-emerald-200/15 space-y-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-lg" aria-hidden="true">
-                    💎
-                  </span>
-                  <h3 className="text-sm font-bold text-white">Bộ đề Ai là triệu phú (15 câu)</h3>
-                </div>
-                <span className="text-xs text-emerald-100/65">
+            <div className="noel-wr-subpanel">
+              <div className="noel-wr-subhead">
+                <h3>
+                  <span aria-hidden="true">💎</span>
+                  <span>Bộ đề Ai là triệu phú</span>
+                </h3>
+                <span>
                   {millionaireConfig.source === 'custom' && millionaireConfig.customDeckName
                     ? `Đề riêng: ${millionaireConfig.customDeckName}`
                     : millionaireConfig.source === 'preset'
-                      ? `Đã chọn: Bộ đề ${millionaireConfig.presetId ?? 1}`
-                      : 'Mặc định: Ngẫu nhiên từ 10 bộ đề'}
+                      ? `Bộ đề ${millionaireConfig.presetId ?? 1}`
+                      : 'Ngẫu nhiên từ 10 bộ đề'}
                 </span>
               </div>
 
               {isHost ? (
                 <>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <button
                       type="button"
                       onClick={() => handleSelectMillionaireSource('random')}
-                      className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors ${
-                        !useAiGenMode && millionaireConfig.source === 'random'
-                          ? 'bg-[#F5C451]/15 border-[#F5C451] text-[#F5C451]'
-                          : 'bg-[#0C1B17] border-emerald-200/15 text-emerald-100/80 hover:border-emerald-200/40'
+                      className={`noel-wr-pill-btn ${
+                        !useAiGenMode && millionaireConfig.source === 'random' ? 'is-active' : ''
                       }`}
                     >
-                      <Shuffle className="w-3.5 h-3.5 shrink-0" />
-                      <span>Ngẫu nhiên (10 bộ)</span>
+                      <Shuffle className="w-3.5 h-3.5" />
+                      <span>Ngẫu nhiên</span>
                     </button>
-
                     <button
                       type="button"
                       onClick={() =>
                         handleSelectMillionaireSource('preset', millionaireConfig.presetId ?? 1)
                       }
-                      className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors ${
-                        !useAiGenMode && millionaireConfig.source === 'preset'
-                          ? 'bg-[#2DD4BF]/15 border-[#2DD4BF] text-[#2DD4BF]'
-                          : 'bg-[#0C1B17] border-emerald-200/15 text-emerald-100/80 hover:border-emerald-200/40'
+                      className={`noel-wr-pill-btn ${
+                        !useAiGenMode && millionaireConfig.source === 'preset' ? 'is-active' : ''
                       }`}
                     >
-                      <FileJson className="w-3.5 h-3.5 shrink-0" />
-                      <span>Chọn bộ có sẵn</span>
+                      <FileJson className="w-3.5 h-3.5" />
+                      <span>Có sẵn</span>
                     </button>
-
                     <button
                       type="button"
                       onClick={() => handleSelectMillionaireSource('custom')}
-                      className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                      className={`noel-wr-pill-btn ${
                         !useAiGenMode && (millionaireConfig.source === 'custom' || showCustomEditor)
-                          ? 'bg-[#E11D48]/15 border-[#E11D48] text-[#FB7185]'
-                          : 'bg-[#0C1B17] border-emerald-200/15 text-emerald-100/80 hover:border-emerald-200/40'
+                          ? 'is-active'
+                          : ''
                       }`}
                     >
-                      <Upload className="w-3.5 h-3.5 shrink-0" />
-                      <span>Nhập đề mới</span>
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Nhập JSON</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playSelect();
+                        setUseAiGenMode((prev) => {
+                          const next = !prev;
+                          if (next) {
+                            setShowCustomEditor(false);
+                            setCustomInputError(null);
+                          }
+                          return next;
+                        });
+                      }}
+                      className={`noel-wr-pill-btn ${useAiGenMode ? 'is-active' : ''}`}
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Tạo bằng AI</span>
                     </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.playSelect();
-                      setUseAiGenMode((prev) => {
-                        const next = !prev;
-                        if (next) {
-                          setShowCustomEditor(false);
-                          setCustomInputError(null);
-                        }
-                        return next;
-                      });
-                    }}
-                    className={`w-full min-h-[44px] px-3 py-2 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors ${
-                      useAiGenMode
-                        ? 'bg-[#2DD4BF]/15 border-[#2DD4BF] text-[#2DD4BF]'
-                        : 'bg-[#0C1B17] border-emerald-200/15 text-emerald-100/80 hover:border-emerald-200/40'
-                    }`}
-                  >
-                    <span className="text-base" aria-hidden="true">✨</span>
-                    <span>Tạo đề bằng Gemini AI (Bác Lại Văn Sâm)</span>
-                  </button>
-
                   {useAiGenMode && (
-                    <div className="rounded-2xl bg-[#0C1B17] border border-[#2DD4BF]/30 p-3.5 space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-white inline-flex items-center gap-1.5">
-                          <span>🤖</span>
-                          <span>Tạo bộ đề 15 câu bằng Gemini AI (gemini-3.5-flash-lite)</span>
-                        </span>
+                    <div className="noel-wr-box-muted space-y-2.5">
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="password"
+                          value={aiApiKeyInput}
+                          onChange={(e) => setAiApiKeyInput(e.target.value)}
+                          placeholder="Dán Gemini API Key..."
+                          className="noel-wr-input font-mono"
+                        />
+                        <button
+                          type="button"
+                          disabled={isGeneratingAiDeck}
+                          onClick={() => void handleGenerateAiDeck()}
+                          className="noel-wr-pill-btn is-active shrink-0 px-4"
+                        >
+                          {isGeneratingAiDeck ? 'Đang tạo...' : 'Tạo bộ đề'}
+                        </button>
                       </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="password"
-                            value={aiApiKeyInput}
-                            onChange={(e) => setAiApiKeyInput(e.target.value)}
-                            placeholder="Dán Gemini API Key của bạn vào đây..."
-                            className="flex-1 min-h-[38px] rounded-xl bg-[#071310] border border-emerald-200/20 focus:border-[#2DD4BF] focus:outline-none px-3 py-1.5 text-xs font-mono text-emerald-50 placeholder:text-emerald-100/35"
-                          />
-                          <button
-                            type="button"
-                            disabled={isGeneratingAiDeck}
-                            onClick={handleGenerateAiDeck}
-                            className="min-h-[38px] px-4 rounded-xl bg-[#2DD4BF] hover:bg-[#14B8A6] disabled:opacity-50 text-[#071310] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition-colors shadow-sm"
-                          >
-                            {isGeneratingAiDeck ? (
-                              <>
-                                <span className="w-3.5 h-3.5 border-2 border-[#071310] border-t-transparent rounded-full animate-spin" />
-                                <span>Đang gen đề...</span>
-                              </>
-                            ) : (
-                              <>
-                                <span>✨ Bấm gen đề</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-
-                        {aiGenError && (
-                          <p className="text-xs text-[#FCA5A5] font-medium">{aiGenError}</p>
-                        )}
-
-                        {aiGenSuccess && (
-                          <p className="text-xs text-[#34D399] font-semibold flex items-center gap-1.5">
-                            <Check className="w-3.5 h-3.5" />
-                            <span>{aiGenSuccess}</span>
-                          </p>
-                        )}
-
-                        <p className="text-[11px] text-emerald-100/60 leading-relaxed">
-                          Đề do AI tạo sẽ được nạp và tự động ẩn nội dung với người chơi khác. Khi gen đề thành công và mọi người sẵn sàng hết, nút Vào game sẽ được enable.
+                      {aiGenError && (
+                        <p className="text-xs font-medium text-[var(--nr-red)]">{aiGenError}</p>
+                      )}
+                      {aiGenSuccess && (
+                        <p className="text-xs font-semibold text-[var(--nr-green)] flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 shrink-0" />
+                          <span>{aiGenSuccess}</span>
                         </p>
-                      </div>
+                      )}
                     </div>
                   )}
 
                   {!useAiGenMode && millionaireConfig.source === 'preset' && (
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                      {MILLIONAIRE_DEFAULT_DECK_LIST.map((deck) => {
-                        const active = (millionaireConfig.presetId ?? 1) === deck.id;
-                        return (
-                          <button
-                            key={deck.id}
-                            type="button"
-                            onClick={() => handleSelectMillionaireSource('preset', deck.id)}
-                            className={`min-h-[40px] px-2.5 py-2 rounded-xl border text-xs font-semibold transition-colors ${
-                              active
-                                ? 'bg-[#2DD4BF] text-[#071310] border-[#2DD4BF] font-bold'
-                                : 'bg-[#0C1B17] border-emerald-200/15 text-emerald-100/80 hover:border-emerald-200/40'
-                            }`}
-                          >
-                            {deck.ten}
-                          </button>
-                        );
-                      })}
+                      {MILLIONAIRE_DEFAULT_DECK_LIST.map((deck) => (
+                        <button
+                          key={deck.id}
+                          type="button"
+                          onClick={() => handleSelectMillionaireSource('preset', deck.id)}
+                          className={`noel-wr-pill-btn ${
+                            (millionaireConfig.presetId ?? 1) === deck.id ? 'is-active' : ''
+                          }`}
+                        >
+                          {deck.ten}
+                        </button>
+                      ))}
                     </div>
                   )}
 
-                  {/* Quick custom deck input bar (always reachable when Nhập đề mới clicked or already custom) */}
                   {!useAiGenMode && (showCustomEditor || millionaireConfig.source === 'custom') && (
-                    <div className="rounded-2xl bg-[#0C1B17] border border-emerald-200/15 p-3.5 space-y-3">
+                    <div className="noel-wr-box-muted space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-emerald-50">
-                          Dán JSON (1 bộ hoặc danh sách nhiều bộ đề) hay tải tệp .json
+                        <span className="text-xs font-semibold text-[var(--nr-text)]">
+                          Dán JSON hoặc tải tệp .json
                         </span>
                         <div className="flex items-center gap-1.5">
                           <input
@@ -1071,7 +2186,7 @@ export function WaitingRoomScreen({
                           <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
-                            className="min-h-[34px] px-2.5 rounded-lg bg-[#10241F] hover:bg-[#17332D] border border-emerald-200/15 text-[11px] font-semibold text-emerald-50 inline-flex items-center gap-1"
+                            className="noel-wr-pill-btn"
                           >
                             <Upload className="w-3 h-3" />
                             <span>Chọn tệp</span>
@@ -1083,7 +2198,7 @@ export function WaitingRoomScreen({
                               setCustomJsonInput(SAMPLE_MILLIONAIRE_DECK_JSON);
                               setCustomInputError(null);
                             }}
-                            className="min-h-[34px] px-2.5 rounded-lg bg-[#10241F] hover:bg-[#17332D] border border-emerald-200/15 text-[11px] font-semibold text-[#F5C451] inline-flex items-center gap-1"
+                            className="noel-wr-pill-btn"
                           >
                             <FileJson className="w-3 h-3" />
                             <span>Mẫu 15 câu</span>
@@ -1098,54 +2213,47 @@ export function WaitingRoomScreen({
                           setCustomJsonInput(e.target.value);
                           if (customInputError) setCustomInputError(null);
                         }}
-                        placeholder='Dán JSON dạng {"ten":"...","cau_hoi":[...]} hoặc danh sách [{"ten":"Bộ đề 2","cau_hoi":[...]}, ...] rồi bấm Áp dụng...'
-                        className="w-full rounded-xl bg-[#071310] border border-emerald-200/20 focus:border-[#F5C451] focus:outline-none px-3 py-2 text-xs font-mono text-emerald-50 placeholder:text-emerald-100/35"
+                        placeholder='{"ten":"...","cau_hoi":[...]} hoặc danh sách nhiều bộ đề'
+                        className="noel-wr-input font-mono"
                       />
 
                       {customInputError && (
-                        <p className="text-xs text-[#FCA5A5] font-medium">{customInputError}</p>
+                        <p className="text-xs font-medium text-[var(--nr-red)]">
+                          {customInputError}
+                        </p>
                       )}
 
                       {millionaireConfig.source === 'custom' && customDeckNames.length > 1 && (
-                        <div className="rounded-xl bg-[#071310]/90 border border-[#E11D48]/30 p-3 space-y-2.5">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-[#FB7185] inline-flex items-center gap-1.5">
-                              <Check className="w-3.5 h-3.5" />
-                              <span>Đã nạp {customDeckNames.length} bộ đề · Chọn bộ đề để chơi:</span>
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span className="font-semibold text-[var(--nr-red)]">
+                              Đã nạp {customDeckNames.length} bộ đề
                             </span>
                             <button
                               type="button"
                               onClick={() => handleSelectCustomDeckIndex(null)}
-                              className={`min-h-[32px] px-2.5 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 transition-colors ${
-                                customDeckIndex === null
-                                  ? 'bg-[#F5C451] text-[#071310] border-[#F5C451]'
-                                  : 'bg-[#10241F] border-emerald-200/20 text-emerald-100/80 hover:border-[#F5C451]/50'
+                              className={`noel-wr-pill-btn ${
+                                customDeckIndex === null ? 'is-active' : ''
                               }`}
                             >
                               <Shuffle className="w-3 h-3" />
-                              <span>Ngẫu nhiên trong list</span>
+                              <span>Ngẫu nhiên</span>
                             </button>
                           </div>
-
-                          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 max-h-48 overflow-y-auto pr-0.5">
-                            {customDeckNames.map((deckTitle, idx) => {
-                              const active = customDeckIndex === idx;
-                              return (
-                                <button
-                                  key={`${deckTitle}-${idx}`}
-                                  type="button"
-                                  onClick={() => handleSelectCustomDeckIndex(idx)}
-                                  title={deckTitle}
-                                  className={`min-h-[38px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold truncate transition-colors ${
-                                    active
-                                      ? 'bg-[#E11D48] text-white border-[#E11D48] font-bold shadow-sm'
-                                      : 'bg-[#10241F] border-emerald-200/15 text-emerald-100/85 hover:border-[#E11D48]/60'
-                                  }`}
-                                >
-                                  {deckTitle}
-                                </button>
-                              );
-                            })}
+                          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 max-h-44 overflow-y-auto">
+                            {customDeckNames.map((deckTitle, idx) => (
+                              <button
+                                key={`${deckTitle}-${idx}`}
+                                type="button"
+                                onClick={() => handleSelectCustomDeckIndex(idx)}
+                                title={deckTitle}
+                                className={`noel-wr-pill-btn truncate ${
+                                  customDeckIndex === idx ? 'is-active' : ''
+                                }`}
+                              >
+                                {deckTitle}
+                              </button>
+                            ))}
                           </div>
                         </div>
                       )}
@@ -1153,242 +2261,161 @@ export function WaitingRoomScreen({
                       {millionaireConfig.source === 'custom' &&
                         customDeckNames.length <= 1 &&
                         millionaireConfig.customDeckName && (
-                          <div className="text-xs text-[#34D399] font-semibold flex items-center gap-1.5">
+                          <p className="text-xs font-semibold text-[var(--nr-green)] flex items-center gap-1.5">
                             <Check className="w-3.5 h-3.5" />
-                            <span>
-                              Đã nạp bộ đề riêng: {millionaireConfig.customDeckName} (15 câu)
-                            </span>
-                          </div>
+                            <span>Đã nạp: {millionaireConfig.customDeckName} (15 câu)</span>
+                          </p>
                         )}
 
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={handleClearCustomDeck}
-                          className="min-h-[38px] px-3 rounded-xl bg-[#10241F] hover:bg-[#17332D] text-xs font-semibold text-emerald-100/80 inline-flex items-center gap-1.5"
+                          className="noel-wr-pill-btn"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                          <span>Dùng random mặc định</span>
+                          <span>Dùng mặc định</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => handleApplyCustomDeck()}
-                          className="min-h-[38px] px-4 rounded-xl bg-[#F5C451] hover:bg-[#E5B038] text-[#071310] text-xs font-bold inline-flex items-center gap-1.5"
+                          className="noel-wr-pill-btn is-active"
                         >
-                          <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                          <span>Áp dụng bộ đề</span>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Áp dụng</span>
                         </button>
                       </div>
                     </div>
                   )}
                 </>
               ) : (
-                <div className="rounded-2xl bg-[#0C1B17]/80 border border-emerald-200/10 px-4 py-3 text-xs text-emerald-100/80">
+                <div className="noel-wr-box-muted text-xs text-[var(--nr-text-muted)]">
                   {millionaireConfig.source === 'custom' && millionaireConfig.customDeckName
-                    ? `Chủ phòng đã chuẩn bị bộ đề riêng: ${millionaireConfig.customDeckName} (15 câu — nội dung được ẩn tới khi thi đấu).`
+                    ? `Bộ đề riêng: ${millionaireConfig.customDeckName} (15 câu — ẩn tới khi thi đấu).`
                     : millionaireConfig.source === 'preset'
-                      ? `Chủ phòng chọn: Bộ đề ${millionaireConfig.presetId ?? 1} (15 câu).`
-                      : 'Cả phòng sẽ chơi ngẫu nhiên 1 trong 10 bộ đề mặc định (15 câu, <60s/câu).'}
+                      ? `Chủ phòng chọn Bộ đề ${millionaireConfig.presetId ?? 1} (15 câu).`
+                      : 'Ngẫu nhiên 1 trong 10 bộ đề mặc định (15 câu).'}
                 </div>
               )}
             </div>
           )}
 
-          {/* Bomber 2D Mode & Team Config */}
-          {hasBomber && (
-            <div className="pt-4 border-t border-emerald-200/15 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-lg" aria-hidden="true">💣</span>
-                  <h3 className="text-sm font-bold text-white">Cấu hình Đặt Bom 2D Noel (BO3)</h3>
+          {hasSupermind && (
+            <div className="noel-wr-subpanel">
+              <div className="noel-wr-subhead">
+                <h3>
+                  <span aria-hidden="true">🧠</span>
+                  <span>Siêu Trí Tuệ</span>
+                </h3>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {onOpenHallOfFame && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        onOpenHallOfFame();
+                      }}
+                      className="noel-wr-pill-btn"
+                    >
+                      🏆 Hall of Fame
+                    </button>
+                  )}
+                  {onOpenScienceImport && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        onOpenScienceImport();
+                      }}
+                      className="noel-wr-pill-btn"
+                    >
+                      🧪 Nạp JSON
+                    </button>
+                  )}
                 </div>
-                <span className="text-xs font-semibold text-[#F5C451]">
-                  Thắng 2 ván · Trúng bom loại ngay
-                </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {(
-                  [
-                    {
-                      id: 'ffa' as BomberMatchMode,
-                      title: '1vs1vs1vs1 (Sinh tồn)',
-                      desc: 'Mỗi người tự chiến đấu · người cuối cùng sống sót thắng ván',
-                    },
-                    {
-                      id: 'team' as BomberMatchMode,
-                      title: '2vs2 (Đội Đỏ vs Đội Xanh)',
-                      desc: 'Bom đồng đội không sát thương nhau · đội còn người thắng ván',
-                    },
-                  ] as const
-                ).map((opt) => {
-                  const active = bomberConfig.matchMode === opt.id;
+              <div className="grid grid-cols-2 gap-2">
+                {SUPERMIND_MODE_OPTIONS.map((mOpt) => {
+                  const active = supermindConfig.mode === mOpt.id;
                   return (
                     <button
-                      key={opt.id}
+                      key={mOpt.id}
                       type="button"
-                      disabled={!isHost}
-                      onClick={() => {
-                        if (!isHost || active) return;
-                        sound.playSelect();
-                        onSetConfig(mode, games, jigsawImageId, millionaireConfig, {
-                          matchMode: opt.id,
-                          teams: normalizeBomberTeams(
-                            room.players.map((p) => p.id),
-                            opt.id,
-                            bomberConfig.teams,
-                          ),
-                        });
-                      }}
-                      className={`text-left p-3 rounded-xl border transition-colors min-h-[56px] ${
-                        active
-                          ? 'bg-[#E11D48]/15 border-[#E11D48] text-white'
-                          : 'bg-[#0C1B17] border-emerald-200/15 text-emerald-100/80 hover:border-emerald-200/40 disabled:hover:border-emerald-200/15'
-                      }`}
+                      disabled={!isHost || isSupermindLoading}
+                      onClick={() => handleSelectSupermindMode(mOpt.id)}
+                      className={`noel-wr-pill-btn justify-between px-3 py-2 ${active ? 'is-active' : ''}`}
                     >
-                      <div className="text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
-                        <span>{opt.title}</span>
-                        {active && <Check className="w-4 h-4 text-[#FB7185] shrink-0" />}
-                      </div>
-                      <p className="text-[11px] text-emerald-100/60 mt-0.5 leading-snug">{opt.desc}</p>
+                      <span className="inline-flex items-center gap-1.5 truncate">
+                        <span aria-hidden="true">{mOpt.emoji}</span>
+                        <span className="truncate">{mOpt.label}</span>
+                      </span>
+                      {active && <Check className="w-3.5 h-3.5 shrink-0" />}
                     </button>
                   );
                 })}
               </div>
 
-              {bomberConfig.matchMode === 'team' && (
-                <div className="rounded-2xl bg-[#0C1B17]/90 border border-emerald-200/15 p-3 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-emerald-50">
-                      Chia đội (bấm nút Đỏ/Xanh ở danh sách người chơi bên trái)
-                    </span>
-                    {isHost && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          sound.playSelect();
-                          const balanced: Record<string, BomberTeam> = {};
-                          room.players.forEach((pl, idx) => {
-                            balanced[pl.id] = idx % 2 === 0 ? 'red' : 'blue';
-                          });
-                          onSetConfig(mode, games, jigsawImageId, millionaireConfig, {
-                            matchMode: 'team',
-                            teams: balanced,
-                          });
-                        }}
-                        className="min-h-[32px] px-2.5 rounded-lg bg-[#10241F] hover:bg-[#17332D] border border-emerald-200/20 text-[11px] font-bold text-[#F5C451] inline-flex items-center gap-1"
-                      >
-                        <Shuffle className="w-3 h-3" />
-                        <span>Chia đều 2 đội</span>
-                      </button>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-xl bg-[#E11D48]/12 border border-[#E11D48]/35 px-3 py-2">
-                      <div className="font-bold text-[#FDA4AF]">
-                        Đội Đỏ ({room.players.filter((p) => normalizedBomberTeams[p.id] === 'red').length})
-                      </div>
-                      <div className="text-[11px] text-emerald-100/80 truncate mt-0.5">
-                        {room.players
-                          .filter((p) => normalizedBomberTeams[p.id] === 'red')
-                          .map((p) => p.name)
-                          .join(', ') || 'Chưa có'}
-                      </div>
-                    </div>
-                    <div className="rounded-xl bg-[#0284C7]/15 border border-[#38BDF8]/35 px-3 py-2">
-                      <div className="font-bold text-[#7DD3FC]">
-                        Đội Xanh ({room.players.filter((p) => normalizedBomberTeams[p.id] === 'blue').length})
-                      </div>
-                      <div className="text-[11px] text-emerald-100/80 truncate mt-0.5">
-                        {room.players
-                          .filter((p) => normalizedBomberTeams[p.id] === 'blue')
-                          .map((p) => p.name)
-                          .join(', ') || 'Chưa có'}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <p className="text-[11px] text-emerald-100/60 leading-relaxed">
-                Đấu trường Giáng Sinh: Phá hộp quà nhặt +Bom, +Tầm Lửa, Giày Tăng Tốc, Đá Bom, Max Lửa, Khiên Chắn. Hết giờ tường tuyết sẽ ép vào giữa!
-              </p>
-            </div>
-          )}
-
-          {/* Compact Series Order Panel */}
-          {mode === 'series' && (
-            <div className="pt-3 border-t border-emerald-200/15 space-y-2">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs sm:text-sm font-bold text-white">Thứ tự 3 màn Series</h3>
-                <span className="text-[11px] text-emerald-100/60">
-                  {isHost ? 'Đổi thứ tự hoặc bỏ chọn' : 'Thứ tự thi đấu'}
-                </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {SUPERMIND_TOPIC_OPTIONS.map((opt) => {
+                  const active = supermindConfig.topic === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={!isHost || isSupermindLoading}
+                      onClick={() => handleSelectSupermindTopic(opt.id)}
+                      className={`noel-wr-pill-btn justify-between px-3 py-2 ${active ? 'is-active' : ''}`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 truncate">
+                        <span aria-hidden="true">{opt.emoji}</span>
+                        <span className="truncate">{opt.label}</span>
+                      </span>
+                      {active && <Check className="w-3.5 h-3.5 shrink-0" />}
+                    </button>
+                  );
+                })}
               </div>
 
-              {games.length === 0 ? (
-                <p className="text-xs text-emerald-100/60 py-1.5">
-                  Chưa chọn trò nào. Hãy chọn 3 trò từ danh sách phía trên.
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {games.map((gId, idx) => {
-                    const g = GAME_BY_ID[gId];
-                    return (
-                      <div
-                        key={gId}
-                        className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0C1B17] border border-emerald-200/15"
-                      >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="font-mono text-[11px] font-bold text-[#FB7185] shrink-0">
-                            {idx + 1}.
-                          </span>
-                          <span aria-hidden="true" className="text-base shrink-0">
-                            {g.emoji}
-                          </span>
-                          <span className="text-xs font-semibold text-white truncate">
-                            {g.shortName}
-                          </span>
-                        </div>
-
-                        {isHost && (
-                          <div className="flex items-center shrink-0">
-                            <button
-                              type="button"
-                              disabled={idx === 0}
-                              onClick={() => handleMoveGame(idx, -1)}
-                              className="w-7 h-7 rounded-md hover:bg-white/10 disabled:opacity-30 text-emerald-100/75 inline-flex items-center justify-center"
-                              aria-label="Đưa lên trước"
-                            >
-                              <ArrowUp className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={idx === games.length - 1}
-                              onClick={() => handleMoveGame(idx, 1)}
-                              className="w-7 h-7 rounded-md hover:bg-white/10 disabled:opacity-30 text-emerald-100/75 inline-flex items-center justify-center"
-                              aria-label="Đưa xuống sau"
-                            >
-                              <ArrowDown className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleToggleGame(gId)}
-                              className="w-7 h-7 rounded-md hover:bg-[#EF4444]/15 text-emerald-100/60 hover:text-[#EF4444] inline-flex items-center justify-center"
-                              aria-label={`Bỏ chọn ${g.name}`}
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-semibold">
+                  {supermindPrepError ? (
+                    <span className="text-[var(--nr-red)]">{supermindPrepError}</span>
+                  ) : isSupermindLoading ? (
+                    <span className="text-amber-500">Đang nạp bộ câu hỏi...</span>
+                  ) : isSupermindDeckReady ? (
+                    <span className="text-[var(--nr-green)] inline-flex items-center gap-1">
+                      <Check className="w-3.5 h-3.5 stroke-[2.75]" />
+                      <span>Đã nạp {room.supermindPrepStatus?.questionCount ?? 0} câu</span>
+                    </span>
+                  ) : null}
                 </div>
-              )}
+
+                {isHost && (
+                  <button
+                    type="button"
+                    disabled={isSupermindLoading}
+                    onClick={() => void handleConfirmSupermind()}
+                    className="noel-wr-pill-btn is-active px-4 ml-auto"
+                  >
+                    {isSupermindLoading ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Đang nạp...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-3.5 h-3.5 stroke-[2.75]" />
+                        <span>Confirm</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
             </div>
           )}
-          </div>
+            </div>
+          )}
         </section>
       </main>
 

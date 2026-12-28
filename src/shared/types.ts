@@ -16,12 +16,75 @@ export type GameType =
   | 'tents'
   | 'shingoki'
   | 'fogmaze3d'
-  | 'bomber';
+  | 'bomber'
+  | 'supermind'
+  | 'tankpvp'
+  | 'gunbound';
+import type {
+  TankPvpConfig,
+  TankPvpMapChoice,
+  TankPvpMapId,
+  TankPvpPublicState,
+  TankPvpTeam,
+} from '../games/tankPvpConfig';
+export type {
+  TankPvpConfig,
+  TankPvpMapChoice,
+  TankPvpMapId,
+  TankPvpPublicState,
+  TankPvpTeam,
+};
+import type {
+  GunboundBotDifficulty,
+  GunboundConfig,
+  GunboundMapChoice,
+  GunboundMobileId,
+  GunboundPublicState,
+  GunboundTeam,
+  GunboundTurnOrderMode,
+} from '../games/gunboundConfig';
+export type {
+  GunboundBotDifficulty,
+  GunboundConfig,
+  GunboundMapChoice,
+  GunboundMobileId,
+  GunboundPublicState,
+  GunboundTeam,
+  GunboundTurnOrderMode,
+};
 export type JigsawImageId = 'meme_1' | 'meme_2' | 'meme_3' | 'procedural';
 export type MillionaireOptionKey = 'A' | 'B' | 'C' | 'D';
+export type SupermindOptionKey = 'A' | 'B' | 'C' | 'D';
+export type SupermindSubTopic = 'flags' | 'capitals' | 'math' | 'science';
+export type SupermindTopic = SupermindSubTopic;
+export type SupermindMode = 'olympic' | 'deathmatch';
 export type GameMode = 'single' | 'series';
 export type RoomStatus = 'waiting' | 'countdown' | 'playing' | 'round_end' | 'series_end';
 export type PlayerRoundStatus = 'playing' | 'finished' | 'failed' | 'spectating';
+
+/**
+ * Normalizes a player tagname for consistent Hall of Fame grouping across display name changes.
+ * Strips leading @/#, lowercases, replaces Vietnamese diacritics, and keeps [a-z0-9_.-] (2..24 chars).
+ */
+export function normalizeTagName(raw: string | null | undefined): string {
+  if (!raw || typeof raw !== 'string') return '';
+  const cleaned = raw
+    .trim()
+    .replace(/^[@#]+/, '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'd')
+    .toLowerCase()
+    .replace(/[^a-z0-9_.-]+/g, '')
+    .slice(0, 24);
+  return cleaned;
+}
+
+export function suggestTagNameFromDisplayName(displayName: string): string {
+  const base = normalizeTagName(displayName.replace(/\s+/g, ''));
+  return base.length >= 2 ? base : 'player';
+}
 
 export interface AvatarOption {
   id: number;
@@ -234,6 +297,36 @@ export const GAME_CATALOG: GameCatalogItem[] = [
     metricLabel: 'Ván thắng',
     emoji: '💣',
   },
+  {
+    id: 'supermind',
+    name: 'Siêu Trí Tuệ',
+    shortName: 'Siêu Trí Tuệ',
+    tagline: '2 chế độ: Olympic (loại dần từng vòng) hoặc Deathmatch (12 câu tính điểm → Top 2 Chung kết)',
+    sizeLabel: 'Olympic · Deathmatch',
+    accent: '#E11D48',
+    metricLabel: 'Tổng điểm',
+    emoji: '🧠',
+  },
+  {
+    id: 'tankpvp',
+    name: 'Tankzors Đối Kháng (4v4)',
+    shortName: 'Tank PvP',
+    tagline: '3 bản đồ chiến thuật · Bảo vệ 2 Lò HN & 1 Radar · Hạ 20/40 xe nâng cấp xe lính',
+    sizeLabel: '36×22 · 3 Bản đồ · Tối đa 4v4',
+    accent: '#EF4444',
+    metricLabel: 'Hạ gục',
+    emoji: '🛡️',
+  },
+  {
+    id: 'gunbound',
+    name: 'Gunbound Thor’s Hammer',
+    shortName: 'Gunbound',
+    tagline: 'Bắn tọa độ phá địa hình theo lượt qua lại 2 phe · PvP hoặc thêm Bot AI khi chơi một mình · 6 xe & Thor',
+    sizeLabel: '6 Xe · 4 Bản đồ · PvP / Bot AI',
+    accent: '#38BDF8',
+    metricLabel: 'Hạ gục',
+    emoji: '🎯',
+  },
 ];
 
 export const MILLIONAIRE_PRIZES: number[] = [
@@ -287,6 +380,86 @@ export const MILLIONAIRE_DEFAULT_DECK_LIST: { id: number; ten: string }[] = Arra
   { length: 10 },
   (_, i) => ({ id: i + 1, ten: `Bộ đề ${i + 1}` }),
 );
+
+export const SUPERMIND_QUESTIONS_PER_ROUND = 5;
+export const SUPERMIND_NEXT_ROUND_QUESTIONS = 3;
+export const SUPERMIND_OT_MAX_QUESTIONS = 3;
+export const SUPERMIND_DEATHMATCH_QUAL_QUESTIONS = 12;
+export const SUPERMIND_DEATHMATCH_FINAL_QUESTIONS = 3;
+export const SUPERMIND_DEATHMATCH_EASY_COUNT = 4;
+export const SUPERMIND_DEATHMATCH_MEDIUM_COUNT = 5;
+export const SUPERMIND_DEATHMATCH_HARD_COUNT = 3;
+export const SUPERMIND_QUESTION_MS = 20_000;
+export const SUPERMIND_REVEAL_MS = 3_200;
+export const SUPERMIND_ROUND_END_MS = 5_500;
+
+export interface SupermindConfig {
+  topic: SupermindTopic;
+  mode: SupermindMode;
+}
+
+export const SUPERMIND_MODE_OPTIONS: {
+  id: SupermindMode;
+  label: string;
+  shortLabel: string;
+  desc: string;
+  emoji: string;
+  badge: string;
+}[] = [
+  {
+    id: 'olympic',
+    label: 'Olympic',
+    shortLabel: 'Olympic',
+    desc: 'Loại dần sau mỗi vòng (V1: 5 câu, V2+: 3 câu). 2 người cuối vào Chung kết 5 câu + OT.',
+    emoji: '🏅',
+    badge: 'Loại dần',
+  },
+  {
+    id: 'deathmatch',
+    label: 'Deathmatch',
+    shortLabel: 'Deathmatch',
+    desc: '12 câu chung (4 dễ · 5 trung bình · 3 khó). Top 2 cao điểm nhất vào Chung kết 3 câu khó.',
+    emoji: '⚔️',
+    badge: '12 câu → Top 2',
+  },
+];
+
+export const SUPERMIND_TOPIC_OPTIONS: {
+  id: SupermindTopic;
+  label: string;
+  shortLabel: string;
+  desc: string;
+  emoji: string;
+}[] = [
+  {
+    id: 'science',
+    label: 'Khoa học thường thức',
+    shortLabel: 'Khoa học',
+    desc: 'Trộn ngẫu nhiên toàn bộ kho câu hỏi, không lặp chủ đề liền kề',
+    emoji: '🧪',
+  },
+  {
+    id: 'flags',
+    label: 'Quốc kỳ các nước',
+    shortLabel: 'Quốc kỳ',
+    desc: 'Nhận diện lá cờ của 230+ quốc gia & vùng lãnh thổ',
+    emoji: '🏳️',
+  },
+  {
+    id: 'capitals',
+    label: 'Thủ đô các nước',
+    shortLabel: 'Thủ đô',
+    desc: 'Ngân hàng 220+ câu hỏi thủ đô khắp 5 châu',
+    emoji: '🏛️',
+  },
+  {
+    id: 'math',
+    label: 'Tính nhẩm (+ − × ÷)',
+    shortLabel: 'Tính nhẩm',
+    desc: 'Phép tính ngẫu nhiên không lặp, tăng dần độ khó',
+    emoji: '🧮',
+  },
+];
 
 export type BomberMatchMode = 'ffa' | 'team';
 export type BomberTeam = 'red' | 'blue';
@@ -435,7 +608,9 @@ export const RECONNECT_GRACE_MS = 10 * 60 * 1000;
 export interface PlayerPublic {
   id: string;
   name: string;
+  tagName?: string;
   avatarId: number;
+  avatarUrl?: string | null;
   joinedAt: number;
   ready: boolean;
   connected: boolean;
@@ -449,6 +624,9 @@ export interface RoomConfig {
   jigsawImageId?: JigsawImageId;
   millionaireConfig?: MillionaireConfig;
   bomberConfig?: BomberConfig;
+  supermindConfig?: SupermindConfig;
+  tankpvpConfig?: TankPvpConfig;
+  gunboundConfig?: GunboundConfig;
 }
 
 export interface LobbyRoomSummary {
@@ -467,7 +645,9 @@ export interface LobbyRoomSummary {
 export interface RoundPlayerEntry {
   playerId: string;
   name: string;
+  tagName?: string;
   avatarId: number;
+  avatarUrl?: string | null;
   status: PlayerRoundStatus;
   progress: number;
   moves: number;
@@ -492,6 +672,27 @@ export interface RoundPlayerEntry {
   bomberTeam?: BomberTeam | null;
   bomberWins?: number;
   bomberKills?: number;
+  supermindScore?: number;
+  supermindCorrect?: number;
+  supermindEliminatedRound?: number | null;
+  supermindWonByOT?: boolean;
+  supermindIsWinner?: boolean;
+  tankpvpTeam?: TankPvpTeam | null;
+  tankpvpKills?: number;
+  tankpvpDeaths?: number;
+  tankpvpSoldierKills?: number;
+  tankpvpDamageDealt?: number;
+  tankpvpDamageTaken?: number;
+  tankpvpStars?: number;
+  tankpvpCoinsEarned?: number;
+  tankpvpStarsEarned?: number;
+  tankpvpWinner?: boolean;
+  gunboundTeam?: GunboundTeam | null;
+  gunboundMobile?: GunboundMobileId | null;
+  gunboundKills?: number;
+  gunboundBunges?: number;
+  gunboundDamageDealt?: number;
+  gunboundWinner?: boolean;
   meta?: {
     hintsUsed?: number;
     shufflesUsed?: number;
@@ -528,6 +729,7 @@ export interface MillionairePublicPlayerState {
   playerId: string;
   name: string;
   avatarId: number;
+  avatarUrl?: string | null;
   alive: boolean;
   stopped: boolean;
   eliminatedAtQ: number | null;
@@ -559,6 +761,69 @@ export interface MillionairePublicState {
   players: MillionairePublicPlayerState[];
 }
 
+export interface SupermindPublicQuestion {
+  id: string;
+  topic: SupermindSubTopic;
+  prompt: string;
+  flagCode?: string;
+  mathExpr?: string;
+  scienceCategory?: string;
+  scienceSubtopic?: string;
+  scienceDifficulty?: string;
+  explanation?: string | null;
+  options: Record<SupermindOptionKey, string>;
+  correctOption?: SupermindOptionKey;
+}
+
+export interface SupermindPublicPlayerState {
+  playerId: string;
+  name: string;
+  tagName?: string;
+  avatarId: number;
+  avatarUrl?: string | null;
+  alive: boolean;
+  eliminatedAtRound: number | null;
+  answeredCurrent: boolean;
+  selectedOption: SupermindOptionKey | null;
+  lastOutcome: 'correct' | 'wrong' | 'timeout' | null;
+  lastPointsEarned: number;
+  lastAnswerTimeMs: number | null;
+  roundScore: number;
+  roundCorrectCount: number;
+  totalScore: number;
+  totalCorrectCount: number;
+  totalTimeMs: number;
+  finalCorrectCount: number;
+  finalScore: number;
+  otCorrectCount: number;
+}
+
+export interface SupermindPublicState {
+  topic: SupermindTopic;
+  mode: SupermindMode;
+  roundNumber: number;
+  isFinal: boolean;
+  isOvertime: boolean;
+  otQuestionNumber: number; // 0 when not OT, 1..3 during OT
+  otMaxQuestions: number;
+  questionIndex: number; // 0..4 normal, 0..2 OT
+  questionsPerRound: number;
+  phase: 'question' | 'reveal' | 'round_end';
+  phaseStartedAt: number;
+  phaseEndsAt: number;
+  phaseDurationMs: number;
+  questionDurationMs: number;
+  question: SupermindPublicQuestion;
+  players: SupermindPublicPlayerState[];
+  lastEliminatedPlayerId: string | null;
+  lastEliminatedPlayerName: string | null;
+  roundEndBanner: string | null;
+  nextIsFinal: boolean;
+  nextIsOvertime: boolean;
+  winnerPlayerId: string | null;
+  winReason: 'last_standing' | 'final_correct' | 'ot_sudden_death' | 'ot_score' | null;
+}
+
 export interface RoundPublicState {
   index: number;
   totalRounds: number;
@@ -574,12 +839,16 @@ export interface RoundPublicState {
   endedReason?: 'all_done' | 'timeout' | null;
   millionaire?: MillionairePublicState | null;
   bomber?: BomberPublicState | null;
+  supermind?: SupermindPublicState | null;
+  tankpvp?: TankPvpPublicState | null;
+  gunbound?: GunboundPublicState | null;
 }
 
 export interface SeriesPlayerSummary {
   playerId: string;
   name: string;
   avatarId: number;
+  avatarUrl?: string | null;
   roundTimes: (number | null)[];
   roundMoves: (number | null)[];
   roundStatuses: ('finished' | 'forfeited' | 'failed' | 'pending' | 'eliminated')[];
@@ -600,6 +869,13 @@ export interface SeriesPublicState {
   standings: SeriesPlayerSummary[];
 }
 
+export interface SupermindPrepStatus {
+  status: 'idle' | 'loading' | 'ready' | 'error';
+  topic: SupermindTopic;
+  mode: SupermindMode;
+  questionCount: number;
+}
+
 export interface RoomPublicState {
   id: string;
   name: string;
@@ -608,6 +884,7 @@ export interface RoomPublicState {
   hostId: string;
   status: RoomStatus;
   config: RoomConfig;
+  supermindPrepStatus?: SupermindPrepStatus | null;
   players: PlayerPublic[];
   round: RoundPublicState | null;
   series: SeriesPublicState | null;

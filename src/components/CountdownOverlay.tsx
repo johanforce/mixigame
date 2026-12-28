@@ -21,15 +21,15 @@ export function CountdownOverlay({
   const label = value > 0 ? String(value) : 'BẮT ĐẦU!';
   const color =
     value === 3
-      ? 'text-[#D92B3A]'
+      ? 'text-[#B22229]'
       : value === 2
-        ? 'text-[#F5C451]'
+        ? 'text-[#E5B44B]'
         : value === 1
-          ? 'text-[#FB7185]'
-          : 'text-[#34D399]';
+          ? 'text-[#E58A93]'
+          : 'text-[#2E8B57]';
 
   return (
-    <div className="fixed inset-0 z-50 arena-backdrop flex flex-col items-center justify-center p-6 text-center select-none">
+    <div className="fixed inset-0 z-50 arena-backdrop m3-countdown flex flex-col items-center justify-center p-6 text-center select-none">
       <div className="fixed top-0 inset-x-0">
         <HolidayGarland />
       </div>
@@ -40,11 +40,11 @@ export function CountdownOverlay({
           </p>
         )}
         <div className="inline-flex items-center justify-center gap-3">
-          <ChristmasTreeSvg className="w-10 h-10" />
-          <span className="text-5xl" aria-hidden="true">
+          <ChristmasTreeSvg className="w-10 h-10 m3-sway-left" />
+          <span className="text-5xl m3-float-soft" aria-hidden="true">
             {game.emoji}
           </span>
-          <SantaHatSvg className="w-9 h-9" />
+          <SantaHatSvg className="w-9 h-9 m3-sway-right" />
         </div>
         <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-white">
           {game.name}
@@ -56,13 +56,20 @@ export function CountdownOverlay({
         </p>
       </div>
 
-      <div
-        key={value}
-        className={`animate-countdown-pop font-display font-extrabold leading-none tracking-tight tabular-nums ${color} ${
-          value > 0 ? 'text-[8rem] sm:text-[11rem]' : 'text-5xl sm:text-7xl'
-        }`}
-      >
-        {label}
+      <div className="relative inline-flex items-center justify-center">
+        <span
+          key={`ring-${value}`}
+          aria-hidden="true"
+          className={`m3-countdown-ring ${value === 0 ? 'is-go' : ''}`}
+        />
+        <div
+          key={value}
+          className={`relative animate-countdown-pop font-display font-extrabold leading-none tracking-tight tabular-nums ${color} ${
+            value > 0 ? 'text-[8rem] sm:text-[11rem]' : 'text-5xl sm:text-7xl'
+          }`}
+        >
+          {label}
+        </div>
       </div>
     </div>
   );

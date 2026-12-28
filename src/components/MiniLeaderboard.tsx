@@ -51,7 +51,7 @@ export const MiniLeaderboard = memo(function MiniLeaderboard({
               {entry.status === 'finished' ? `#${idx + 1}` : '·'}
             </span>
 
-            <AvatarBadge avatarId={entry.avatarId} size="xs" dimmed={!entry.connected || entry.status === 'failed' || entry.status === 'spectating'} />
+            <AvatarBadge avatarId={entry.avatarId} avatarUrl={entry.avatarUrl} size="xs" dimmed={!entry.connected || entry.status === 'failed' || entry.status === 'spectating'} />
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
@@ -109,7 +109,7 @@ export const MiniLeaderboard = memo(function MiniLeaderboard({
   return (
     <>
       {/* Desktop collapsible right sidebar */}
-      <aside className="hidden lg:flex flex-col shrink-0">
+      <aside className="m3-leaderboard hidden lg:flex flex-col shrink-0">
         {desktopOpen ? (
           <div className="w-72 rounded-3xl bg-[#132E21] border border-[#F5C451]/25 overflow-hidden flex flex-col max-h-[calc(100vh-120px)] shadow-xl">
             <div className="santa-ribbon-strip h-1 w-full" aria-hidden="true" />
@@ -145,7 +145,7 @@ export const MiniLeaderboard = memo(function MiniLeaderboard({
       </aside>
 
       {/* Mobile pull-up bottom sheet */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 pointer-events-none">
+      <div className="m3-leaderboard lg:hidden fixed bottom-0 left-0 right-0 z-30 pointer-events-none">
         {mobileOpen && (
           <div
             className="fixed inset-0 bg-black/50 pointer-events-auto"

@@ -18,6 +18,103 @@ import {
   type BomberMatchInternal,
 } from './server/bomberSim.ts';
 import { normalizeBomberTeams } from './src/games/bomberEngine.ts';
+import {
+  createTankPvpMatch,
+  handleTankPvpAction,
+  handleTankPvpBuy,
+  handleTankPvpDisconnect,
+  serializeTankPvpState,
+  setTankPvpInput,
+  stepTankPvpMatch,
+  type TankPvpMatchInternal,
+} from './server/tankPvpSim.ts';
+import {
+  normalizeTankPvpTeams,
+  TANKPVP_MAPS,
+  TANKPVP_MAX_MATCH_DURATION_MS,
+  type TankPvpConfig,
+  type TankPvpConsumableId,
+  type TankPvpMapChoice,
+  type TankPvpTeam,
+  type TankPvpWeaponId,
+} from './src/games/tankPvpConfig.ts';
+import type { Direction } from './src/games/tankzors/types.ts';
+import {
+  createGunboundMatch,
+  fireGunboundShot,
+  handleGunboundDisconnect,
+  passGunboundTurn,
+  selectGunboundShot,
+  serializeGunboundState,
+  setGunboundFacingAndAngle,
+  setGunboundInput,
+  stepGunboundMatch,
+  useGunboundItem,
+  type GunboundMatchInternal,
+} from './server/gunboundSim.ts';
+import {
+  GB_ITEMS,
+  GB_MAPS,
+  GB_MOBILES,
+  normalizeGunboundBotCounts,
+  normalizeGunboundMobiles,
+  normalizeGunboundTeams,
+  type GunboundBotDifficulty,
+  type GunboundConfig,
+  type GunboundItemId,
+  type GunboundMapChoice,
+  type GunboundMapId,
+  type GunboundMobileId,
+  type GunboundShotType,
+  type GunboundTeam,
+  type GunboundTurnOrderMode,
+} from './src/games/gunboundConfig.ts';
+import {
+  advanceSupermindQuestion,
+  computeMaxSupermindQuestions,
+  createSupermindMatch,
+  enterSupermindRoundEnd,
+  evaluateSupermindReveal,
+  getSortedSupermindPlayers,
+  restoreSupermindFromPersist,
+  sanitizeSupermindMode,
+  sanitizeSupermindTopic,
+  serializeSupermindForPersist,
+  serializeSupermindState,
+  startNextSupermindRound,
+  startSupermindOtQuestion,
+  SUPERMIND_MAX_DURATION_MS,
+  SUPERMIND_OPTION_KEYS,
+  SUPERMIND_QUESTION_MS,
+  type SupermindMatchInternal,
+  type SupermindPlayerInternal,
+} from './server/supermindSim.ts';
+import {
+  createSupermindGeneratorState,
+  generateDeathmatchQuestionBatch,
+  generateSupermindQuestionBatch,
+  type SupermindGeneratedQuestion,
+} from './src/shared/supermindGenerator.ts';
+import {
+  getHallOfFameSummary,
+  recordHallOfFameMatch,
+} from './src/db/hallOfFame.ts';
+import {
+  fetchDeathmatchScienceQuestions,
+  fetchOlympicScienceQuestions,
+  fetchRandomScienceQuestions,
+  getScienceQuestionStats,
+  insertScienceQuestionsBatch,
+} from './src/db/scienceQuestions.ts';
+import { getOrCreateUser } from './src/db/users.ts';
+import { requireAuth, type AuthRequest } from './src/middleware/auth.ts';
+import {
+  normalizeTagName,
+  type SupermindMode,
+  type SupermindOptionKey,
+  type SupermindPrepStatus,
+  type SupermindTopic,
+} from './src/shared/types.ts';
 
 type GameType =
   | 'sliding'
@@ -37,7 +134,10 @@ type GameType =
   | 'tents'
   | 'shingoki'
   | 'fogmaze3d'
-  | 'bomber';
+  | 'bomber'
+  | 'supermind'
+  | 'tankpvp'
+  | 'gunbound';
 type JigsawImageId = 'meme_1' | 'meme_2' | 'meme_3' | 'procedural';
 type MillionaireOptionKey = 'A' | 'B' | 'C' | 'D';
 type BomberMatchMode = 'ffa' | 'team';
@@ -54,7 +154,9 @@ interface PlayerInternal {
   id: string;
   socketId: string | null;
   name: string;
+  tagName?: string;
   avatarId: number;
+  avatarUrl?: string | null;
   joinedAt: number;
   ready: boolean;
   connected: boolean;
@@ -78,7 +180,9 @@ interface RoundMeta {
 interface RoundPlayerInternal {
   playerId: string;
   name: string;
+  tagName?: string;
   avatarId: number;
+  avatarUrl?: string | null;
   status: PlayerRoundStatus;
   progress: number;
   moves: number;
@@ -103,6 +207,27 @@ interface RoundPlayerInternal {
   bomberTeam?: BomberTeam | null;
   bomberWins?: number;
   bomberKills?: number;
+  supermindScore?: number;
+  supermindCorrect?: number;
+  supermindEliminatedRound?: number | null;
+  supermindWonByOT?: boolean;
+  supermindIsWinner?: boolean;
+  tankpvpTeam?: TankPvpTeam | null;
+  tankpvpKills?: number;
+  tankpvpDeaths?: number;
+  tankpvpSoldierKills?: number;
+  tankpvpDamageDealt?: number;
+  tankpvpDamageTaken?: number;
+  tankpvpStars?: number;
+  tankpvpCoinsEarned?: number;
+  tankpvpStarsEarned?: number;
+  tankpvpWinner?: boolean;
+  gunboundTeam?: GunboundTeam | null;
+  gunboundMobile?: GunboundMobileId | null;
+  gunboundKills?: number;
+  gunboundBunges?: number;
+  gunboundDamageDealt?: number;
+  gunboundWinner?: boolean;
   meta?: RoundMeta;
 }
 
@@ -126,6 +251,7 @@ interface MillionairePlayerInternal {
   playerId: string;
   name: string;
   avatarId: number;
+  avatarUrl?: string | null;
   alive: boolean;
   stopped: boolean;
   eliminatedAtQ: number | null;
@@ -172,12 +298,16 @@ interface RoundInternal {
   results: Map<string, RoundPlayerInternal>;
   millionaire?: MillionaireRoundInternal | null;
   bomber?: BomberMatchInternal | null;
+  supermind?: SupermindMatchInternal | null;
+  tankpvp?: TankPvpMatchInternal | null;
+  gunbound?: GunboundMatchInternal | null;
 }
 
 interface SeriesPlayerInternal {
   playerId: string;
   name: string;
   avatarId: number;
+  avatarUrl?: string | null;
   roundTimes: (number | null)[];
   roundMoves: (number | null)[];
   roundStatuses: ('finished' | 'forfeited' | 'failed' | 'pending' | 'eliminated')[];
@@ -205,6 +335,8 @@ interface RoomInternal {
   hostId: string;
   status: RoomStatus;
   createdAt: number;
+  lastActivityAt: number;
+  allDisconnectedAt: number | null;
   config: {
     mode: GameMode;
     games: GameType[];
@@ -217,9 +349,23 @@ interface RoomInternal {
       customDeckIndex?: number | null;
     };
     bomberConfig: BomberConfig;
+    supermindConfig: {
+      topic: SupermindTopic;
+      mode: SupermindMode;
+    };
+    tankpvpConfig: TankPvpConfig;
+    gunboundConfig: GunboundConfig;
   };
   customMillionaireDeck: MillionaireDeckInternal | null;
   customMillionaireDeckList: MillionaireDeckInternal[];
+  preloadedSupermind: {
+    topic: SupermindTopic;
+    mode: SupermindMode;
+    participantCapacity: number;
+    questions: SupermindGeneratedQuestion[];
+  } | null;
+  supermindPrepStatus: SupermindPrepStatus | null;
+  supermindPrepSeq: number;
   players: Map<string, PlayerInternal>;
   round: RoundInternal | null;
   series: SeriesInternal | null;
@@ -229,7 +375,10 @@ interface RoomInternal {
   progressFlushTimer: ReturnType<typeof setTimeout> | null;
   maze3dFlushTimer: ReturnType<typeof setTimeout> | null;
   millionairePhaseTimer: ReturnType<typeof setTimeout> | null;
+  supermindPhaseTimer: ReturnType<typeof setTimeout> | null;
   bomberTickTimer: ReturnType<typeof setInterval> | null;
+  tankpvpTickTimer: ReturnType<typeof setInterval> | null;
+  gunboundTickTimer: ReturnType<typeof setInterval> | null;
 }
 
 interface AckFn {
@@ -255,7 +404,11 @@ const VALID_GAMES: GameType[] = [
   'shingoki',
   'fogmaze3d',
   'bomber',
+  'supermind',
+  'tankpvp',
+  'gunbound',
 ];
+const GUNBOUND_MAX_MATCH_DURATION_MS = 15 * 60 * 1000;
 const BOMBER_ROUND_MAX_DURATION_MS = 15 * 60 * 1000;
 const VALID_JIGSAW_IMAGES: JigsawImageId[] = ['meme_1', 'meme_2', 'meme_3', 'procedural'];
 const MILLIONAIRE_OPTION_KEYS: MillionaireOptionKey[] = ['A', 'B', 'C', 'D'];
@@ -290,6 +443,11 @@ const ACTIVE_MATCH_RECONNECT_GRACE_MS = 10 * 60 * 1000;
 const PROGRESS_COALESCE_MS = 600;
 const ROOM_SNAPSHOT_FILE = path.join(os.tmpdir(), 'tocdo-rooms-snapshot-v1.json');
 const ROOM_SNAPSHOT_MAX_AGE_MS = 30 * 60 * 1000;
+const ROOM_CLEANUP_INTERVAL_MS = 30 * 1000;
+const ABANDONED_ALL_DISCONNECTED_MS = 2 * 60 * 1000;
+const IDLE_LOBBY_ROOM_TTL_MS = 20 * 60 * 1000;
+const IDLE_PLAYING_ROOM_TTL_MS = 20 * 60 * 1000;
+const HARD_MAX_MATCH_TTL_MS = 25 * 60 * 1000;
 
 function getReconnectGraceMs(room: Pick<RoomInternal, 'status'>): number {
   return room.status === 'waiting' ? WAITING_RECONNECT_GRACE_MS : ACTIVE_MATCH_RECONNECT_GRACE_MS;
@@ -318,6 +476,9 @@ const MIN_MOVES_BY_GAME: Record<GameType, number> = {
   tents: 12,
   shingoki: 4,
   bomber: 0,
+  supermind: 0,
+  tankpvp: 0,
+  gunbound: 0,
 };
 
 const MIN_TIME_MS_BY_GAME: Record<GameType, number> = {
@@ -339,6 +500,9 @@ const MIN_TIME_MS_BY_GAME: Record<GameType, number> = {
   tents: 4000,
   shingoki: 4000,
   bomber: 0,
+  supermind: 0,
+  tankpvp: 0,
+  gunbound: 0,
 };
 
 const __filename = fileURLToPath(import.meta.url);
@@ -424,7 +588,10 @@ const DEFAULT_MILLIONAIRE_DECKS = loadDefaultMillionaireDecks();
 
 const rooms = new Map<string, RoomInternal>();
 const playerToRoom = new Map<string, string>();
-const socketSessions = new Map<string, { playerId: string; name: string; avatarId: number }>();
+const socketSessions = new Map<
+  string,
+  { playerId: string; name: string; tagName?: string; avatarId: number; avatarUrl?: string | null }
+>();
 const socketRates = new Map<
   string,
   { count: number; resetAt: number; lastProgressAt: number; lastMazeMoveAt: number }
@@ -454,7 +621,7 @@ function checkRateLimit(socketId: string, maxPerWindow = 40, windowMs = 5000): b
 
 function sanitizeName(raw: unknown): string {
   if (typeof raw !== 'string') return '';
-  return raw.trim().replace(/\s+/g, ' ').slice(0, 16);
+  return raw.trim().replace(/\s+/g, ' ').slice(0, 50);
 }
 
 function sanitizeRoomName(raw: unknown): string {
@@ -466,6 +633,13 @@ function sanitizeAvatar(raw: unknown): number {
   const num = Number(raw);
   if (!Number.isInteger(num) || num < 0 || num > 7) return 0;
   return num;
+}
+
+const AVATAR_DATA_URL_REGEX = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
+function sanitizeAvatarUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  if (raw.length < 32 || raw.length > 60_000) return null;
+  return AVATAR_DATA_URL_REGEX.test(raw) ? raw : null;
 }
 
 function sanitizePlayerId(raw: unknown): string {
@@ -530,6 +704,77 @@ function sortRoundEntries(room: RoomInternal, round: RoundInternal) {
       const ka = a.bomberKills ?? 0;
       const kb = b.bomberKills ?? 0;
       if (kb !== ka) return kb - ka;
+      const ta = a.finishTimeMs ?? Number.MAX_SAFE_INTEGER;
+      const tb = b.finishTimeMs ?? Number.MAX_SAFE_INTEGER;
+      if (ta !== tb) return ta - tb;
+      return a.name.localeCompare(b.name, 'vi');
+    });
+    return list;
+  }
+
+  if (round.gameType === 'tankpvp') {
+    list.sort((a, b) => {
+      const aSpec = a.status === 'spectating' ? 1 : 0;
+      const bSpec = b.status === 'spectating' ? 1 : 0;
+      if (aSpec !== bSpec) return aSpec - bSpec;
+      const aWin = a.tankpvpWinner ? 1 : 0;
+      const bWin = b.tankpvpWinner ? 1 : 0;
+      if (bWin !== aWin) return bWin - aWin;
+      const ka = a.tankpvpKills ?? 0;
+      const kb = b.tankpvpKills ?? 0;
+      if (kb !== ka) return kb - ka;
+      const sa = a.tankpvpSoldierKills ?? 0;
+      const sb = b.tankpvpSoldierKills ?? 0;
+      if (sb !== sa) return sb - sa;
+      return a.name.localeCompare(b.name, 'vi');
+    });
+    return list;
+  }
+
+  if (round.gameType === 'gunbound') {
+    list.sort((a, b) => {
+      const aSpec = a.status === 'spectating' ? 1 : 0;
+      const bSpec = b.status === 'spectating' ? 1 : 0;
+      if (aSpec !== bSpec) return aSpec - bSpec;
+      const aWin = a.gunboundWinner ? 1 : 0;
+      const bWin = b.gunboundWinner ? 1 : 0;
+      if (bWin !== aWin) return bWin - aWin;
+      const ka = a.gunboundKills ?? 0;
+      const kb = b.gunboundKills ?? 0;
+      if (kb !== ka) return kb - ka;
+      const ba = a.gunboundBunges ?? 0;
+      const bb = b.gunboundBunges ?? 0;
+      if (bb !== ba) return bb - ba;
+      const da = a.gunboundDamageDealt ?? 0;
+      const db = b.gunboundDamageDealt ?? 0;
+      if (db !== da) return db - da;
+      return a.name.localeCompare(b.name, 'vi');
+    });
+    return list;
+  }
+
+  if (round.gameType === 'supermind') {
+    list.sort((a, b) => {
+      const aSpec = a.status === 'spectating' ? 1 : 0;
+      const bSpec = b.status === 'spectating' ? 1 : 0;
+      if (aSpec !== bSpec) return aSpec - bSpec;
+      const aWin = a.supermindIsWinner ? 1 : 0;
+      const bWin = b.supermindIsWinner ? 1 : 0;
+      if (bWin !== aWin) return bWin - aWin;
+      const aAlive = a.supermindEliminatedRound == null ? 1 : 0;
+      const bAlive = b.supermindEliminatedRound == null ? 1 : 0;
+      if (bAlive !== aAlive) return bAlive - aAlive;
+      if (aAlive === 0 && bAlive === 0) {
+        const ea = a.supermindEliminatedRound ?? 0;
+        const eb = b.supermindEliminatedRound ?? 0;
+        if (eb !== ea) return eb - ea;
+      }
+      const sa = a.supermindScore ?? 0;
+      const sb = b.supermindScore ?? 0;
+      if (sb !== sa) return sb - sa;
+      const ca = a.supermindCorrect ?? 0;
+      const cb = b.supermindCorrect ?? 0;
+      if (cb !== ca) return cb - ca;
       const ta = a.finishTimeMs ?? Number.MAX_SAFE_INTEGER;
       const tb = b.finishTimeMs ?? Number.MAX_SAFE_INTEGER;
       if (ta !== tb) return ta - tb;
@@ -625,7 +870,9 @@ function serializeRoom(room: RoomInternal) {
     .map((p) => ({
       id: p.id,
       name: p.name,
+      tagName: p.tagName || undefined,
       avatarId: p.avatarId,
+      avatarUrl: p.avatarUrl ?? null,
       joinedAt: p.joinedAt,
       ready: p.id === room.hostId ? true : p.ready,
       connected: p.connected,
@@ -690,6 +937,9 @@ function serializeRoom(room: RoomInternal) {
         endedReason: room.round.endedReason,
         millionaire: serializedMillionaire,
         bomber: room.round.bomber ? serializeBomberState(room.round.bomber) : null,
+        supermind: room.round.supermind ? serializeSupermindState(room.round.supermind) : null,
+        tankpvp: room.round.tankpvp ? serializeTankPvpState(room.round.tankpvp) : null,
+        gunbound: room.round.gunbound ? serializeGunboundState(room.round.gunbound, true) : null,
       }
     : null;
 
@@ -711,11 +961,18 @@ function serializeRoom(room: RoomInternal) {
     hostId: room.hostId,
     status: room.status,
     config: room.config,
+    supermindPrepStatus: room.supermindPrepStatus,
     players,
     round,
     series,
     serverNow: Date.now(),
   };
+}
+
+function invalidateSupermindPreload(room: RoomInternal) {
+  room.supermindPrepSeq += 1;
+  room.preloadedSupermind = null;
+  room.supermindPrepStatus = null;
 }
 
 function serializeLobby() {
@@ -768,9 +1025,21 @@ function clearRoomTimers(room: RoomInternal) {
     clearTimeout(room.millionairePhaseTimer);
     room.millionairePhaseTimer = null;
   }
+  if (room.supermindPhaseTimer) {
+    clearTimeout(room.supermindPhaseTimer);
+    room.supermindPhaseTimer = null;
+  }
   if (room.bomberTickTimer) {
     clearInterval(room.bomberTickTimer);
     room.bomberTickTimer = null;
+  }
+  if (room.tankpvpTickTimer) {
+    clearInterval(room.tankpvpTickTimer);
+    room.tankpvpTickTimer = null;
+  }
+  if (room.gunboundTickTimer) {
+    clearInterval(room.gunboundTickTimer);
+    room.gunboundTickTimer = null;
   }
 }
 
@@ -786,6 +1055,146 @@ async function startServer() {
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, rooms: rooms.size, serverNow: Date.now() });
   });
+
+  app.get('/api/hall-of-fame', async (_req, res) => {
+    try {
+      const summary = await getHallOfFameSummary(40);
+      res.json({ ok: true, ...summary });
+    } catch (err) {
+      console.error('[Hall of Fame API] error:', err);
+      res.status(500).json({ ok: false, error: 'Không thể tải bảng vàng Hall of Fame.' });
+    }
+  });
+
+  const configuredAdminEmails = (process.env.ADMIN_EMAIL ?? '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+
+  function isAuthorizedScienceAdmin(user: AuthRequest['user']): boolean {
+    if (!user?.uid || !user.email || user.email_verified !== true) return false;
+    if (configuredAdminEmails.length > 0) {
+      return configuredAdminEmails.includes(user.email.toLowerCase());
+    }
+    return true;
+  }
+
+  app.get('/api/science/stats', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      if (!isAuthorizedScienceAdmin(req.user)) {
+        res.status(403).json({
+          ok: false,
+          error: 'Tài khoản Google này không có quyền quản trị ngân hàng câu hỏi.',
+        });
+        return;
+      }
+      const uid = req.user!.uid;
+      const email = req.user!.email ?? '';
+      await getOrCreateUser(uid, email);
+      const stats = await getScienceQuestionStats('science');
+      res.json({ ok: true, stats });
+    } catch (err) {
+      console.error('[Science API] stats error:', err);
+      res.status(500).json({ ok: false, error: 'Không thể tải thống kê câu hỏi.' });
+    }
+  });
+
+  app.post(
+    '/api/science/questions/batch',
+    requireAuth,
+    express.json({ limit: '512kb' }),
+    async (req: AuthRequest, res) => {
+      try {
+        if (!isAuthorizedScienceAdmin(req.user)) {
+          res.status(403).json({
+            ok: false,
+            error: 'Tài khoản Google này không có quyền nạp câu hỏi.',
+          });
+          return;
+        }
+        const uid = req.user!.uid;
+        const email = req.user!.email ?? '';
+        await getOrCreateUser(uid, email);
+
+        const body = req.body as { questions?: unknown };
+        if (!Array.isArray(body?.questions) || body.questions.length === 0) {
+          res.status(400).json({ ok: false, error: 'Danh sách câu hỏi trống hoặc không hợp lệ.' });
+          return;
+        }
+        if (body.questions.length > 100) {
+          res.status(400).json({ ok: false, error: 'Mỗi lần chỉ được thêm tối đa 100 câu hỏi.' });
+          return;
+        }
+
+        const validCategories = new Set([
+          'chemistry',
+          'physics',
+          'biology',
+          'general',
+          'sports',
+          'football',
+          'literature',
+          'history',
+          'famous_people',
+          'develop',
+          'flags',
+          'capitals',
+        ]);
+        const validDifficulties = new Set(['easy', 'medium', 'hard']);
+        const validOptions = new Set(['A', 'B', 'C', 'D']);
+
+        const normalized = [];
+        for (const item of body.questions) {
+          if (!item || typeof item !== 'object') {
+            res.status(400).json({ ok: false, error: 'Định dạng câu hỏi không hợp lệ.' });
+            return;
+          }
+          const q = item as Record<string, unknown>;
+          const category = typeof q.category === 'string' && validCategories.has(q.category) ? q.category : 'chemistry';
+          const subtopic = typeof q.subtopic === 'string' && q.subtopic.trim() ? q.subtopic.trim().slice(0, 64) : 'tong_hop';
+          const difficulty = typeof q.difficulty === 'string' && validDifficulties.has(q.difficulty) ? q.difficulty : 'easy';
+          const question = typeof q.question === 'string' ? q.question.trim() : '';
+          const flagCode =
+            typeof q.flagCode === 'string' && q.flagCode.trim()
+              ? q.flagCode.trim().toUpperCase().slice(0, 8)
+              : null;
+          const optionA = typeof q.optionA === 'string' ? q.optionA.trim() : '';
+          const optionB = typeof q.optionB === 'string' ? q.optionB.trim() : '';
+          const optionC = typeof q.optionC === 'string' ? q.optionC.trim() : '';
+          const optionD = typeof q.optionD === 'string' ? q.optionD.trim() : '';
+          const correctOption = typeof q.correctOption === 'string' ? q.correctOption.trim().toUpperCase() : '';
+          const explanation = typeof q.explanation === 'string' && q.explanation.trim() ? q.explanation.trim().slice(0, 400) : null;
+
+          if (!question || !optionA || !optionB || !optionC || !optionD || !validOptions.has(correctOption)) {
+            res.status(400).json({ ok: false, error: 'Mỗi câu hỏi cần đủ nội dung, 4 đáp án A-D và đáp án đúng.' });
+            return;
+          }
+
+          normalized.push({
+            topic: 'science',
+            category,
+            subtopic,
+            difficulty,
+            question,
+            flagCode,
+            dedupeKey: flagCode ? `flag:${flagCode}` : `q:${question.toLowerCase()}`,
+            optionA,
+            optionB,
+            optionC,
+            optionD,
+            correctOption,
+            explanation,
+          });
+        }
+
+        const result = await insertScienceQuestionsBatch(normalized);
+        res.json({ ok: true, ...result });
+      } catch (err) {
+        console.error('[Science API] batch insert error:', err);
+        res.status(500).json({ ok: false, error: 'Không thể lưu câu hỏi vào cơ sở dữ liệu.' });
+      }
+    },
+  );
 
   app.post('/api/generate-millionaire-deck', express.json({ limit: '256kb' }), async (req, res) => {
     try {
@@ -1094,13 +1503,16 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
           hostId: room.hostId,
           status: room.status,
           createdAt: room.createdAt,
+          lastActivityAt: room.lastActivityAt,
           config: room.config,
           customMillionaireDeck: room.customMillionaireDeck,
           customMillionaireDeckList: room.customMillionaireDeckList,
           players: Array.from(room.players.values()).map((p) => ({
             id: p.id,
             name: p.name,
+            tagName: p.tagName || undefined,
             avatarId: p.avatarId,
+            avatarUrl: p.avatarUrl ?? null,
             joinedAt: p.joinedAt,
             ready: p.ready,
             eliminatedAtRound: p.eliminatedAtRound,
@@ -1134,6 +1546,9 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
                       isMilestoneBreak: room.round.millionaire.isMilestoneBreak,
                       players: Array.from(room.round.millionaire.players.entries()),
                     }
+                  : null,
+                supermind: room.round.supermind
+                  ? serializeSupermindForPersist(room.round.supermind)
                   : null,
               }
             : null,
@@ -1184,6 +1599,38 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
       room: serializeRoom(room),
       toast: toast ? { message: toast.message, tone: toast.tone ?? 'info' } : undefined,
     });
+  }
+
+  function hasConnectedSocket(room: RoomInternal): boolean {
+    for (const p of room.players.values()) {
+      if (p.socketId !== null) return true;
+    }
+    return false;
+  }
+
+  function touchRoomActivity(room: RoomInternal, now = Date.now()) {
+    room.lastActivityAt = now;
+  }
+
+  function destroyRoom(room: RoomInternal, kickReason?: string) {
+    clearRoomTimers(room);
+    if (kickReason) {
+      io.to(room.id).emit('room:kicked', { reason: kickReason });
+    }
+    for (const p of room.players.values()) {
+      clearPlayerDisconnectTimers(p);
+      if (playerToRoom.get(p.id) === room.id) {
+        playerToRoom.delete(p.id);
+      }
+      if (p.socketId) {
+        const sock = io.sockets.sockets.get(p.socketId);
+        sock?.leave(room.id);
+      }
+    }
+    room.players.clear();
+    rooms.delete(room.id);
+    broadcastLobby();
+    schedulePersistRooms();
   }
 
   function deleteRoomIfEmpty(room: RoomInternal): boolean {
@@ -1486,9 +1933,217 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
     }
   }
 
+  function syncSupermindEntry(round: RoundInternal, pState: SupermindPlayerInternal) {
+    const entry = round.results.get(pState.playerId);
+    if (!entry || entry.status === 'spectating') return;
+    const sm = round.supermind;
+    entry.score = pState.totalScore;
+    entry.supermindScore = pState.totalScore;
+    entry.supermindCorrect = pState.totalCorrectCount;
+    entry.supermindEliminatedRound = pState.eliminatedAtRound;
+    entry.supermindIsWinner = Boolean(sm?.winnerPlayerId && sm.winnerPlayerId === pState.playerId);
+    entry.supermindWonByOT = Boolean(
+      entry.supermindIsWinner &&
+        (sm?.winReason === 'ot_sudden_death' || sm?.winReason === 'ot_score'),
+    );
+    entry.correctCount = pState.totalCorrectCount;
+    entry.moves = pState.totalScore;
+    entry.finishTimeMs = pState.totalTimeMs;
+    entry.progressDetail = pState.alive
+      ? `${pState.totalScore} điểm · ${pState.totalCorrectCount} đúng`
+      : `Loại V${pState.eliminatedAtRound ?? '?'} · ${pState.totalScore} điểm`;
+    if (sm?.finished) {
+      entry.status = 'finished';
+      entry.progress = 100;
+    } else if (!pState.alive) {
+      entry.progress = 100;
+    } else {
+      entry.progress = Math.min(99, Math.round(((sm?.questionIndex ?? 0) / Math.max(1, sm?.questionsPerRound ?? 5)) * 100));
+    }
+  }
+
+  function mapScienceItemsToSupermind(
+    items: Awaited<ReturnType<typeof fetchRandomScienceQuestions>>,
+  ): SupermindGeneratedQuestion[] {
+    return items.map((item) => ({
+      id: `sci_${item.id}`,
+      topic:
+        item.category === 'flags' && item.flagCode
+          ? 'flags'
+          : item.category === 'capitals'
+            ? 'capitals'
+            : 'science',
+      prompt: item.question,
+      flagCode: item.flagCode ?? undefined,
+      scienceId: item.id,
+      scienceCategory: item.category,
+      scienceSubtopic: item.subtopic,
+      scienceDifficulty: item.difficulty,
+      explanation: item.explanation,
+      options: item.options,
+      correctOption: item.correctOption,
+    }));
+  }
+
+  async function loadOlympicQuestionsForSupermind(
+    participantCount: number,
+    categories?: string[],
+    noConsecutiveCategory = false,
+  ): Promise<SupermindGeneratedQuestion[]> {
+    try {
+      const items = await fetchOlympicScienceQuestions({
+        topic: 'science',
+        participantCount,
+        categories,
+        noConsecutiveCategory,
+      });
+      return mapScienceItemsToSupermind(items);
+    } catch (err) {
+      console.error('[Supermind] Failed to load Olympic questions from Cloud SQL:', err);
+      return [];
+    }
+  }
+
+  async function loadDeathmatchQuestionsForSupermind(
+    includeFinal: boolean,
+    categories?: string[],
+    noConsecutiveCategory = false,
+  ): Promise<SupermindGeneratedQuestion[]> {
+    try {
+      const items = await fetchDeathmatchScienceQuestions({
+        topic: 'science',
+        categories,
+        easyCount: 4,
+        mediumCount: 5,
+        hardCount: includeFinal ? 9 : 3,
+        noConsecutiveCategory,
+      });
+      return mapScienceItemsToSupermind(items);
+    } catch (err) {
+      console.error('[Supermind] Failed to load Deathmatch questions from Cloud SQL:', err);
+      return [];
+    }
+  }
+
+  function clearSupermindTimer(room: RoomInternal) {
+    if (room.supermindPhaseTimer) {
+      clearTimeout(room.supermindPhaseTimer);
+      room.supermindPhaseTimer = null;
+    }
+  }
+
+  function scheduleSupermindQuestionTimeout(room: RoomInternal, delayMs = SUPERMIND_QUESTION_MS) {
+    clearSupermindTimer(room);
+    room.supermindPhaseTimer = setTimeout(() => {
+      room.supermindPhaseTimer = null;
+      if (rooms.has(room.id) && room.status === 'playing' && room.round?.supermind) {
+        enterSupermindReveal(room);
+      }
+    }, Math.max(200, delayMs));
+  }
+
+  function enterSupermindReveal(room: RoomInternal) {
+    if (!room.round?.supermind || room.status !== 'playing') return;
+    clearSupermindTimer(room);
+    const round = room.round;
+    const sm = round.supermind;
+    if (!sm || sm.phase !== 'question') return;
+
+    const now = Date.now();
+    const { nextAction, breakMs } = evaluateSupermindReveal(sm, now);
+    for (const pState of sm.players.values()) {
+      syncSupermindEntry(round, pState);
+    }
+
+    broadcastRoom(room);
+    schedulePersistRooms();
+
+    room.supermindPhaseTimer = setTimeout(() => {
+      room.supermindPhaseTimer = null;
+      if (!rooms.has(room.id) || room.status !== 'playing' || !room.round?.supermind) return;
+      const cur = room.round.supermind;
+      if (nextAction.type === 'match_end') {
+        finishRound(room, 'all_done');
+      } else if (nextAction.type === 'next_question') {
+        advanceSupermindQuestion(cur, nextAction.nextQuestionIndex, Date.now());
+        broadcastRoom(room);
+        schedulePersistRooms();
+        scheduleSupermindQuestionTimeout(room);
+      } else if (nextAction.type === 'next_ot') {
+        startSupermindOtQuestion(cur, nextAction.nextOtQuestionNumber, Date.now());
+        broadcastRoom(room);
+        schedulePersistRooms();
+        scheduleSupermindQuestionTimeout(room);
+      } else if (nextAction.type === 'round_end_to_ot') {
+        enterSupermindRoundEnd(cur, 'to_ot', Date.now());
+        broadcastRoom(room, {
+          message: 'Hòa số câu đúng Chung kết! Bước vào Hiệp phụ OT (3 câu).',
+          tone: 'warning',
+        });
+        schedulePersistRooms();
+        room.supermindPhaseTimer = setTimeout(() => {
+          room.supermindPhaseTimer = null;
+          if (!rooms.has(room.id) || room.status !== 'playing' || !room.round?.supermind) return;
+          startSupermindOtQuestion(room.round.supermind, 1, Date.now());
+          broadcastRoom(room);
+          schedulePersistRooms();
+          scheduleSupermindQuestionTimeout(room);
+        }, Math.max(500, cur.phaseEndsAt - Date.now()));
+      } else {
+        const res = enterSupermindRoundEnd(cur, 'eliminate', Date.now());
+        for (const pState of cur.players.values()) {
+          syncSupermindEntry(room.round, pState);
+        }
+        broadcastRoom(
+          room,
+          cur.lastEliminatedPlayerName
+            ? {
+                message: `${cur.lastEliminatedPlayerName} bị loại ở Vòng ${cur.roundNumber}.`,
+                tone: 'warning',
+              }
+            : undefined,
+        );
+        schedulePersistRooms();
+        room.supermindPhaseTimer = setTimeout(() => {
+          room.supermindPhaseTimer = null;
+          if (!rooms.has(room.id) || room.status !== 'playing' || !room.round?.supermind) return;
+          if (res.finished) {
+            finishRound(room, 'all_done');
+          } else {
+            startNextSupermindRound(room.round.supermind, Date.now());
+            for (const pState of room.round.supermind.players.values()) {
+              syncSupermindEntry(room.round, pState);
+            }
+            broadcastRoom(room);
+            schedulePersistRooms();
+            scheduleSupermindQuestionTimeout(room);
+          }
+        }, Math.max(500, cur.phaseEndsAt - Date.now()));
+      }
+    }, Math.max(400, breakMs));
+  }
+
+  function checkSupermindAllAnswered(room: RoomInternal) {
+    const sm = room.round?.supermind;
+    if (!sm || room.status !== 'playing' || sm.phase !== 'question') return;
+    const alive = Array.from(sm.players.values()).filter((p) => p.alive);
+    if (alive.length <= 1 && sm.players.size > 1) {
+      enterSupermindReveal(room);
+      return;
+    }
+    if (alive.length === 0) {
+      finishRound(room, 'all_done');
+      return;
+    }
+    if (alive.every((p) => p.answeredCurrent)) {
+      enterSupermindReveal(room);
+    }
+  }
+
   function finishRound(room: RoomInternal, endedReason: 'all_done' | 'timeout') {
     if (!room.round || (room.status !== 'playing' && room.status !== 'countdown')) return;
     clearRoomTimers(room);
+    touchRoomActivity(room);
 
     const round = room.round;
     round.endedReason = endedReason;
@@ -1525,6 +2180,76 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
               rec.totalMoves += pState.correctCount;
             }
           }
+        }
+      }
+    } else if (round.gameType === 'supermind' && round.supermind) {
+      const sm = round.supermind;
+      sm.finished = true;
+      for (const pState of sm.players.values()) {
+        syncSupermindEntry(round, pState);
+        const entry = round.results.get(pState.playerId);
+        if (entry && entry.status !== 'spectating') {
+          entry.status = 'finished';
+          entry.progress = 100;
+          entry.score = pState.totalScore;
+          entry.supermindScore = pState.totalScore;
+          entry.supermindCorrect = pState.totalCorrectCount;
+          entry.supermindEliminatedRound = pState.eliminatedAtRound;
+          entry.supermindIsWinner = Boolean(sm.winnerPlayerId && sm.winnerPlayerId === pState.playerId);
+          entry.supermindWonByOT = Boolean(
+            entry.supermindIsWinner &&
+              (sm.winReason === 'ot_sudden_death' || sm.winReason === 'ot_score'),
+          );
+          entry.correctCount = pState.totalCorrectCount;
+          entry.moves = pState.totalScore;
+          entry.finishTimeMs = pState.totalTimeMs;
+          if (room.config.mode === 'series' && room.series) {
+            const rec = room.series.records.get(pState.playerId);
+            if (rec && rec.roundStatuses[round.index] === 'pending') {
+              rec.roundTimes[round.index] = pState.totalTimeMs;
+              rec.roundMoves[round.index] = pState.totalScore;
+              rec.roundStatuses[round.index] = 'finished';
+              rec.completedRounds += 1;
+              rec.totalTimeMs += pState.totalTimeMs;
+              rec.totalMoves += pState.totalScore;
+            }
+          }
+        }
+      }
+
+      // Hall of Fame requires at least 4 players in a match
+      if (!sm.hofRecorded && sm.players.size >= 4 && sm.winnerPlayerId) {
+        sm.hofRecorded = true;
+        const ranked = getSortedSupermindPlayers(sm);
+        const champ = ranked[0];
+        const runnerUp = ranked[1] ?? null;
+        if (champ) {
+          void recordHallOfFameMatch({
+            roomId: room.id,
+            topic: sm.topic,
+            playerCount: sm.players.size,
+            championPlayerId: champ.playerId,
+            championName: champ.name,
+            championTagName: normalizeTagName(champ.tagName) || null,
+            championAvatarId: champ.avatarId,
+            championAvatarUrl: champ.avatarUrl ?? null,
+            championScore: champ.totalScore,
+            championCorrect: champ.totalCorrectCount,
+            championTotalQuestions: Math.max(champ.totalCorrectCount, champ.totalQuestionsCount ?? 0),
+            runnerUpPlayerId: runnerUp?.playerId ?? null,
+            runnerUpName: runnerUp?.name ?? null,
+            runnerUpTagName: runnerUp ? normalizeTagName(runnerUp.tagName) || null : null,
+            runnerUpAvatarId: runnerUp ? runnerUp.avatarId : null,
+            runnerUpAvatarUrl: runnerUp?.avatarUrl ?? null,
+            runnerUpScore: runnerUp ? runnerUp.totalScore : null,
+            runnerUpCorrect: runnerUp ? runnerUp.totalCorrectCount : null,
+            runnerUpTotalQuestions: runnerUp
+              ? Math.max(runnerUp.totalCorrectCount, runnerUp.totalQuestionsCount ?? 0)
+              : null,
+            winReason: sm.winReason ?? null,
+          }).catch((err) => {
+            console.error('[Hall of Fame] Failed to persist match:', err);
+          });
         }
       }
     } else if (round.gameType === 'bomber' && round.bomber) {
@@ -1572,6 +2297,128 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
               rec.completedRounds += 1;
               rec.totalTimeMs += rankTimeMs;
               rec.totalMoves += wins;
+            }
+          }
+        }
+      });
+    } else if (round.gameType === 'gunbound' && round.gunbound) {
+      const gb = round.gunbound;
+      const now = Date.now();
+      const elapsedMs = Math.max(1000, now - (round.startedAt ?? now));
+      const ranked = Array.from(round.results.values())
+        .filter((e) => e.status !== 'spectating')
+        .map((e) => {
+          const pp = gb.players.get(e.playerId);
+          const team = pp?.team ?? e.gunboundTeam ?? null;
+          const isWinner =
+            gb.winnerTeam === 'red' || gb.winnerTeam === 'blue' ? team === gb.winnerTeam : false;
+          return {
+            entry: e,
+            team,
+            mobile: pp?.mobile ?? e.gunboundMobile ?? 'armor',
+            isWinner,
+            kills: pp?.kills ?? e.gunboundKills ?? 0,
+            bunges: pp?.bunges ?? e.gunboundBunges ?? 0,
+            damageDealt: Math.round(pp?.damageDealt ?? e.gunboundDamageDealt ?? 0),
+          };
+        })
+        .sort((a, b) => {
+          if (b.isWinner !== a.isWinner) return b.isWinner ? 1 : -1;
+          if (b.kills !== a.kills) return b.kills - a.kills;
+          if (b.bunges !== a.bunges) return b.bunges - a.bunges;
+          if (b.damageDealt !== a.damageDealt) return b.damageDealt - a.damageDealt;
+          return a.entry.name.localeCompare(b.entry.name, 'vi');
+        });
+
+      ranked.forEach(({ entry, team, mobile, isWinner, kills, bunges, damageDealt }, idx) => {
+        entry.gunboundTeam = team;
+        entry.gunboundMobile = mobile;
+        entry.gunboundWinner = isWinner;
+        entry.gunboundKills = kills;
+        entry.gunboundBunges = bunges;
+        entry.gunboundDamageDealt = damageDealt;
+        entry.moves = kills;
+        entry.score = kills * 300 + bunges * 200 + damageDealt;
+        entry.progress = 100;
+        entry.progressDetail = `${kills} hạ · ${bunges} Bunge · ${damageDealt} DMG`;
+        if (entry.status === 'playing') {
+          entry.status = 'finished';
+          entry.finishedOrder = idx + 1;
+          entry.finishTimeMs = elapsedMs + idx * 10_000;
+          if (room.config.mode === 'series' && room.series) {
+            const rec = room.series.records.get(entry.playerId);
+            if (rec && rec.roundStatuses[round.index] === 'pending') {
+              rec.roundTimes[round.index] = entry.finishTimeMs;
+              rec.roundMoves[round.index] = kills;
+              rec.roundStatuses[round.index] = 'finished';
+              rec.roundReasons[round.index] = null;
+              rec.totalTimeMs += entry.finishTimeMs;
+              rec.totalMoves += kills;
+              rec.completedRounds += 1;
+            }
+          }
+        }
+      });
+    } else if (round.gameType === 'tankpvp' && round.tankpvp) {
+      const tp = round.tankpvp;
+      const now = Date.now();
+      const elapsedMs = Math.max(1000, now - (round.startedAt ?? now));
+      const ranked = Array.from(round.results.values())
+        .filter((e) => e.status !== 'spectating')
+        .map((e) => {
+          const pp = tp.players.get(e.playerId);
+          const team = pp?.team ?? e.tankpvpTeam ?? null;
+          const isWinner = tp.winnerTeam === 'red' || tp.winnerTeam === 'blue' ? team === tp.winnerTeam : false;
+          return {
+            entry: e,
+            team,
+            isWinner,
+            kills: pp?.kills ?? e.tankpvpKills ?? 0,
+            deaths: pp?.deaths ?? e.tankpvpDeaths ?? 0,
+            soldierKills: pp?.soldierKills ?? e.tankpvpSoldierKills ?? 0,
+            damageDealt: pp?.damageDealt ?? e.tankpvpDamageDealt ?? 0,
+            damageTaken: pp?.damageTaken ?? e.tankpvpDamageTaken ?? 0,
+            stars: pp?.starsEarned ?? e.tankpvpStarsEarned ?? e.tankpvpStars ?? 0,
+            coinsEarned: pp?.coinsEarned ?? e.tankpvpCoinsEarned ?? 0,
+            starsEarned: pp?.starsEarned ?? e.tankpvpStarsEarned ?? e.tankpvpStars ?? 0,
+          };
+        })
+        .sort((a, b) => {
+          if (b.isWinner !== a.isWinner) return b.isWinner ? 1 : -1;
+          if (b.kills !== a.kills) return b.kills - a.kills;
+          if (b.damageDealt !== a.damageDealt) return b.damageDealt - a.damageDealt;
+          if (b.soldierKills !== a.soldierKills) return b.soldierKills - a.soldierKills;
+          return a.entry.name.localeCompare(b.entry.name, 'vi');
+        });
+
+      ranked.forEach(({ entry, team, isWinner, kills, deaths, soldierKills, damageDealt, damageTaken, stars, coinsEarned, starsEarned }, idx) => {
+        entry.tankpvpTeam = team;
+        entry.tankpvpWinner = isWinner;
+        entry.tankpvpKills = kills;
+        entry.tankpvpDeaths = deaths;
+        entry.tankpvpSoldierKills = soldierKills;
+        entry.tankpvpDamageDealt = damageDealt;
+        entry.tankpvpDamageTaken = damageTaken;
+        entry.tankpvpStars = starsEarned;
+        entry.tankpvpCoinsEarned = coinsEarned;
+        entry.tankpvpStarsEarned = starsEarned;
+        entry.moves = kills;
+        entry.score = kills * 100 + soldierKills * 15 + damageDealt;
+        entry.progress = 100;
+        entry.progressDetail = `${kills}/${deaths} · ${soldierKills} lính · ${damageDealt} DMG`;
+        if (entry.status === 'playing') {
+          entry.status = 'finished';
+          entry.finishedOrder = idx + 1;
+          entry.finishTimeMs = elapsedMs + idx * 10_000;
+          if (room.config.mode === 'series' && room.series) {
+            const rec = room.series.records.get(entry.playerId);
+            if (rec && rec.roundStatuses[round.index] === 'pending') {
+              rec.roundTimes[round.index] = entry.finishTimeMs;
+              rec.roundMoves[round.index] = kills;
+              rec.roundStatuses[round.index] = 'finished';
+              rec.completedRounds += 1;
+              rec.totalTimeMs += entry.finishTimeMs;
+              rec.totalMoves += kills;
             }
           }
         }
@@ -1657,6 +2504,7 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
 
   function beginRoundCountdown(room: RoomInternal, roundIndex: number) {
     clearRoomTimers(room);
+    touchRoomActivity(room);
     const games = room.config.games;
     const gameType = games[roundIndex];
     if (!gameType) return;
@@ -1669,7 +2517,9 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
       results.set(player.id, {
         playerId: player.id,
         name: player.name,
+        tagName: player.tagName || undefined,
         avatarId: player.avatarId,
+        avatarUrl: player.avatarUrl ?? null,
         status: isEliminated ? 'spectating' : 'playing',
         progress: 0,
         moves: 0,
@@ -1689,7 +2539,13 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         ? MILLIONAIRE_ROUND_MAX_DURATION_MS
         : gameType === 'bomber'
           ? BOMBER_ROUND_MAX_DURATION_MS
-          : ROUND_DURATION_MS;
+          : gameType === 'supermind'
+            ? SUPERMIND_MAX_DURATION_MS
+            : gameType === 'tankpvp'
+              ? TANKPVP_MAX_MATCH_DURATION_MS
+              : gameType === 'gunbound'
+                ? GUNBOUND_MAX_MATCH_DURATION_MS
+                : ROUND_DURATION_MS;
 
     room.status = 'countdown';
     room.round = {
@@ -1708,6 +2564,9 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
       results,
       millionaire: null,
       bomber: null,
+      supermind: null,
+      tankpvp: null,
+      gunbound: null,
     };
 
     broadcastLobby();
@@ -1747,115 +2606,264 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         });
       } else {
         clearRoomTimers(room);
-        const now = Date.now();
-        const roundDurationMs = room.round.durationMs;
-        room.status = 'playing';
-        room.round.countdownValue = 0;
-        room.round.startedAt = now;
-        room.round.endsAt = now + roundDurationMs;
+        const beginPlaying = (prefetchedSupermind?: SupermindGeneratedQuestion[], fallbackToMix = false) => {
+          if (!rooms.has(room.id) || !room.round) return;
+          const now = Date.now();
+          const roundDurationMs = room.round.durationMs;
+          room.status = 'playing';
+          room.round.countdownValue = 0;
+          room.round.startedAt = now;
+          room.round.endsAt = now + roundDurationMs;
 
-        if (room.round.gameType === 'millionaire') {
-          const deck = selectMillionaireDeck(room);
-          const mPlayers = new Map<string, MillionairePlayerInternal>();
-          for (const entry of room.round.results.values()) {
-            if (entry.status === 'playing') {
-              mPlayers.set(entry.playerId, {
-                playerId: entry.playerId,
-                name: entry.name,
-                avatarId: entry.avatarId,
-                alive: true,
-                stopped: false,
-                eliminatedAtQ: null,
-                stoppedAtQ: null,
-                answeredCurrent: false,
-                selectedOption: null,
-                lastOutcome: null,
-                lastAnswerTimeMs: null,
-                correctCount: 0,
-                totalTimeMs: 0,
-                prizeWon: 0,
-                used5050: false,
-                selfEliminateLeft: 2,
-                eliminatedOptions: [],
-              });
+          if (room.round.gameType === 'millionaire') {
+            const deck = selectMillionaireDeck(room);
+            const mPlayers = new Map<string, MillionairePlayerInternal>();
+            for (const entry of room.round.results.values()) {
+              if (entry.status === 'playing') {
+                mPlayers.set(entry.playerId, {
+                  playerId: entry.playerId,
+                  name: entry.name,
+                  avatarId: entry.avatarId,
+                  avatarUrl: entry.avatarUrl ?? null,
+                  alive: true,
+                  stopped: false,
+                  eliminatedAtQ: null,
+                  stoppedAtQ: null,
+                  answeredCurrent: false,
+                  selectedOption: null,
+                  lastOutcome: null,
+                  lastAnswerTimeMs: null,
+                  correctCount: 0,
+                  totalTimeMs: 0,
+                  prizeWon: 0,
+                  used5050: false,
+                  selfEliminateLeft: 2,
+                  eliminatedOptions: [],
+                });
+              }
+            }
+            room.round.millionaire = {
+              deckId: deck.id,
+              deckName: deck.ten,
+              questions: deck.cau_hoi,
+              questionIndex: 0,
+              phase: 'question',
+              phaseStartedAt: now,
+              phaseEndsAt: now + MILLIONAIRE_QUESTION_MS,
+              phaseDurationMs: MILLIONAIRE_QUESTION_MS,
+              questionDurationMs: MILLIONAIRE_QUESTION_MS,
+              isMilestoneBreak: false,
+              players: mPlayers,
+            };
+            for (const pState of mPlayers.values()) {
+              syncMillionaireEntry(room.round, pState);
+            }
+          } else if (room.round.gameType === 'bomber') {
+            const participants = Array.from(room.round.results.values())
+              .filter((e) => e.status === 'playing')
+              .map((e) => ({ playerId: e.playerId, name: e.name, avatarId: e.avatarId }));
+            const bomberMatch = createBomberMatch(
+              room.round.seed,
+              participants,
+              room.config.bomberConfig,
+            );
+            room.round.bomber = bomberMatch;
+            for (const entry of room.round.results.values()) {
+              const bp = bomberMatch.players.get(entry.playerId);
+              if (bp) {
+                entry.bomberTeam = bp.team;
+                entry.bomberWins = bp.roundWins;
+                entry.bomberKills = bp.kills;
+                entry.progressDetail = `${bp.roundWins}/${bomberMatch.bo3TargetWins} ván`;
+              }
+            }
+          } else if (room.round.gameType === 'supermind') {
+            const participants = Array.from(room.round.results.values())
+              .filter((e) => e.status === 'playing')
+              .map((e) => ({
+                playerId: e.playerId,
+                name: e.name,
+                tagName: e.tagName || undefined,
+                avatarId: e.avatarId,
+                avatarUrl: e.avatarUrl ?? null,
+              }));
+            const sm = createSupermindMatch(
+              sanitizeSupermindTopic(room.config.supermindConfig?.topic),
+              participants,
+              now,
+              prefetchedSupermind,
+              sanitizeSupermindMode(room.config.supermindConfig?.mode),
+            );
+            room.round.supermind = sm;
+            for (const pState of sm.players.values()) {
+              syncSupermindEntry(room.round, pState);
+            }
+          } else if (room.round.gameType === 'tankpvp') {
+            const participants = Array.from(room.round.results.values())
+              .filter((e) => e.status === 'playing')
+              .map((e) => ({ playerId: e.playerId, name: e.name, avatarId: e.avatarId }));
+            const tpMatch = createTankPvpMatch(
+              room.round.seed,
+              participants,
+              room.config.tankpvpConfig,
+            );
+            room.round.tankpvp = tpMatch;
+            for (const entry of room.round.results.values()) {
+              const pp = tpMatch.players.get(entry.playerId);
+              if (pp) {
+                entry.tankpvpTeam = pp.team;
+                entry.tankpvpKills = 0;
+                entry.tankpvpDeaths = 0;
+                entry.tankpvpSoldierKills = 0;
+                entry.tankpvpDamageDealt = 0;
+                entry.tankpvpDamageTaken = 0;
+                entry.tankpvpStars = 0;
+                entry.tankpvpCoinsEarned = 0;
+                entry.tankpvpStarsEarned = 0;
+                entry.tankpvpWinner = false;
+                entry.progressDetail = `Đội ${pp.team === 'red' ? 'Đỏ' : 'Xanh'}`;
+              }
+            }
+          } else if (room.round.gameType === 'gunbound') {
+            const participants = Array.from(room.round.results.values())
+              .filter((e) => e.status === 'playing')
+              .map((e) => ({ id: e.playerId, name: e.name, avatar: e.avatarId }));
+            const gbMatch = createGunboundMatch(
+              room.round.seed,
+              participants,
+              room.config.gunboundConfig,
+            );
+            room.round.gunbound = gbMatch;
+            for (const entry of room.round.results.values()) {
+              const pp = gbMatch.players.get(entry.playerId);
+              if (pp) {
+                entry.gunboundTeam = pp.team;
+                entry.gunboundMobile = pp.mobile;
+                entry.gunboundKills = 0;
+                entry.gunboundBunges = 0;
+                entry.gunboundDamageDealt = 0;
+                entry.gunboundWinner = false;
+                entry.progressDetail = `Đội ${pp.team === 'red' ? 'Đỏ' : 'Xanh'} · ${GB_MOBILES[pp.mobile]?.name ?? pp.mobile}`;
+              }
             }
           }
-          room.round.millionaire = {
-            deckId: deck.id,
-            deckName: deck.ten,
-            questions: deck.cau_hoi,
-            questionIndex: 0,
-            phase: 'question',
-            phaseStartedAt: now,
-            phaseEndsAt: now + MILLIONAIRE_QUESTION_MS,
-            phaseDurationMs: MILLIONAIRE_QUESTION_MS,
-            questionDurationMs: MILLIONAIRE_QUESTION_MS,
-            isMilestoneBreak: false,
-            players: mPlayers,
-          };
-          for (const pState of mPlayers.values()) {
-            syncMillionaireEntry(room.round, pState);
-          }
-        } else if (room.round.gameType === 'bomber') {
-          const participants = Array.from(room.round.results.values())
-            .filter((e) => e.status === 'playing')
-            .map((e) => ({ playerId: e.playerId, name: e.name, avatarId: e.avatarId }));
-          const bomberMatch = createBomberMatch(
-            room.round.seed,
-            participants,
-            room.config.bomberConfig,
+
+          // If nobody is playing (e.g., last active player dropped during countdown)
+          const hasActive = Array.from(room.round.results.values()).some((e) => e.status === 'playing');
+          const payload = serializeRoom(room);
+          io.to(room.id).emit('round:start', {
+            room: payload,
+            seed: room.round.seed,
+            gameType: room.round.gameType,
+            roundIndex: room.round.index,
+            totalRounds: room.round.totalRounds,
+            startedAt: now,
+            endsAt: room.round.endsAt,
+            durationMs: roundDurationMs,
+            serverNow: now,
+          });
+          broadcastRoom(
+            room,
+            fallbackToMix
+              ? {
+                  message: 'Tạm thời chưa tải được câu hỏi từ kho đề, tự động chuyển sang bộ dự phòng.',
+                  tone: 'warning',
+                }
+              : undefined,
           );
-          room.round.bomber = bomberMatch;
-          for (const entry of room.round.results.values()) {
-            const bp = bomberMatch.players.get(entry.playerId);
-            if (bp) {
-              entry.bomberTeam = bp.team;
-              entry.bomberWins = bp.roundWins;
-              entry.bomberKills = bp.kills;
-              entry.progressDetail = `${bp.roundWins}/${bomberMatch.bo3TargetWins} ván`;
-            }
+          schedulePersistRooms();
+
+          if (!hasActive) {
+            finishRound(room, 'all_done');
+            return;
           }
-        }
 
-        // If nobody is playing (e.g., last active player dropped during countdown)
-        const hasActive = Array.from(room.round.results.values()).some((e) => e.status === 'playing');
-        const payload = serializeRoom(room);
-        io.to(room.id).emit('round:start', {
-          room: payload,
-          seed: room.round.seed,
-          gameType: room.round.gameType,
-          roundIndex: room.round.index,
-          totalRounds: room.round.totalRounds,
-          startedAt: now,
-          endsAt: room.round.endsAt,
-          durationMs: roundDurationMs,
-          serverNow: now,
-        });
-        broadcastRoom(room);
-        schedulePersistRooms();
+          if (room.round.gameType === 'millionaire') {
+            room.millionairePhaseTimer = setTimeout(() => {
+              room.millionairePhaseTimer = null;
+              if (rooms.has(room.id) && room.status === 'playing') {
+                enterMillionaireReveal(room);
+              }
+            }, MILLIONAIRE_QUESTION_MS);
+          } else if (room.round.gameType === 'bomber' && room.round.bomber) {
+            startBomberTickLoop(room);
+          } else if (room.round.gameType === 'supermind' && room.round.supermind) {
+            scheduleSupermindQuestionTimeout(room);
+          } else if (room.round.gameType === 'tankpvp' && room.round.tankpvp) {
+            startTankPvpTickLoop(room);
+          } else if (room.round.gameType === 'gunbound' && room.round.gunbound) {
+            startGunboundTickLoop(room);
+          }
 
-        if (!hasActive) {
-          finishRound(room, 'all_done');
-          return;
-        }
-
-        if (room.round.gameType === 'millionaire') {
-          room.millionairePhaseTimer = setTimeout(() => {
-            room.millionairePhaseTimer = null;
+          room.roundTimer = setTimeout(() => {
+            room.roundTimer = null;
             if (rooms.has(room.id) && room.status === 'playing') {
-              enterMillionaireReveal(room);
+              finishRound(room, 'timeout');
             }
-          }, MILLIONAIRE_QUESTION_MS);
-        } else if (room.round.gameType === 'bomber' && room.round.bomber) {
-          startBomberTickLoop(room);
-        }
+          }, roundDurationMs);
+        };
 
-        room.roundTimer = setTimeout(() => {
-          room.roundTimer = null;
-          if (rooms.has(room.id) && room.status === 'playing') {
-            finishRound(room, 'timeout');
+        const selectedTopic =
+          room.round.gameType === 'supermind'
+            ? sanitizeSupermindTopic(room.config.supermindConfig?.topic)
+            : null;
+        const selectedMode =
+          room.round.gameType === 'supermind'
+            ? sanitizeSupermindMode(room.config.supermindConfig?.mode)
+            : 'olympic';
+        if (selectedTopic) {
+          const participantCount = Array.from(room.round.results.values()).filter(
+            (e) => e.status === 'playing',
+          ).length;
+          const neededCount = computeMaxSupermindQuestions(participantCount, selectedMode);
+          const pre = room.preloadedSupermind;
+          if (
+            pre &&
+            pre.topic === selectedTopic &&
+            pre.mode === selectedMode &&
+            pre.questions.length >= neededCount
+          ) {
+            const prefetched = pre.questions.slice(0, neededCount);
+            room.preloadedSupermind = null;
+            room.supermindPrepStatus = null;
+            beginPlaying(prefetched, false);
+          } else if (
+            selectedTopic === 'science' ||
+            selectedTopic === 'flags' ||
+            selectedTopic === 'capitals'
+          ) {
+            room.preloadedSupermind = null;
+            room.supermindPrepStatus = null;
+            const dbCategories =
+              selectedTopic === 'flags'
+                ? ['flags']
+                : selectedTopic === 'capitals'
+                  ? ['capitals']
+                  : undefined;
+            const noConsecutive = selectedTopic === 'science';
+            void (async () => {
+              const prefetched =
+                selectedMode === 'deathmatch'
+                  ? await loadDeathmatchQuestionsForSupermind(
+                      participantCount >= 2,
+                      dbCategories,
+                      noConsecutive,
+                    )
+                  : await loadOlympicQuestionsForSupermind(
+                      participantCount,
+                      dbCategories,
+                      noConsecutive,
+                    );
+              beginPlaying(prefetched, prefetched.length === 0);
+            })();
+          } else {
+            room.preloadedSupermind = null;
+            room.supermindPrepStatus = null;
+            beginPlaying();
           }
-        }, roundDurationMs);
+        } else {
+          beginPlaying();
+        }
       }
     }, 1000);
   }
@@ -1881,6 +2889,10 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         return;
       }
 
+      if (!hasConnectedSocket(room)) {
+        return;
+      }
+
       const bm = room.round.bomber;
       const outcome = stepBomberMatch(bm, TICK_MS);
 
@@ -1901,6 +2913,127 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
       });
 
       if (outcome.matchEnded) {
+        finishRound(room, 'all_done');
+      }
+    }, TICK_MS);
+  }
+
+  function startTankPvpTickLoop(room: RoomInternal) {
+    if (room.tankpvpTickTimer) {
+      clearInterval(room.tankpvpTickTimer);
+      room.tankpvpTickTimer = null;
+    }
+    const TICK_MS = 25; // 40Hz crisp authoritative tank simulation
+    let lastTickAt = Date.now();
+    let lastSentTilesVersion = -1;
+    room.tankpvpTickTimer = setInterval(() => {
+      if (
+        !rooms.has(room.id) ||
+        room.status !== 'playing' ||
+        !room.round ||
+        room.round.gameType !== 'tankpvp' ||
+        !room.round.tankpvp
+      ) {
+        if (room.tankpvpTickTimer) {
+          clearInterval(room.tankpvpTickTimer);
+          room.tankpvpTickTimer = null;
+        }
+        return;
+      }
+
+      const now = Date.now();
+      const dtMs = Math.max(10, Math.min(60, now - lastTickAt));
+      lastTickAt = now;
+
+      if (!hasConnectedSocket(room)) {
+        return;
+      }
+
+      const tp = room.round.tankpvp;
+      const outcome = stepTankPvpMatch(tp, dtMs);
+
+      for (const entry of room.round.results.values()) {
+        const pp = tp.players.get(entry.playerId);
+        if (pp) {
+          entry.tankpvpTeam = pp.team;
+          entry.tankpvpKills = pp.kills;
+          entry.tankpvpDeaths = pp.deaths;
+          entry.tankpvpSoldierKills = pp.soldierKills;
+          entry.tankpvpDamageDealt = pp.damageDealt;
+          entry.tankpvpDamageTaken = pp.damageTaken;
+          entry.tankpvpStars = pp.starsEarned;
+          entry.tankpvpCoinsEarned = pp.coinsEarned;
+          entry.tankpvpStarsEarned = pp.starsEarned;
+          entry.moves = pp.kills;
+          entry.progressDetail = `${pp.kills}/${pp.deaths} · ${pp.soldierKills} lính · ${pp.damageDealt} DMG`;
+        }
+      }
+
+      const includeTiles = tp.tilesVersion !== lastSentTilesVersion;
+      if (includeTiles) {
+        lastSentTilesVersion = tp.tilesVersion;
+      }
+      io.to(room.id).emit('tankpvp:state', {
+        tankpvp: serializeTankPvpState(tp, includeTiles),
+      });
+
+      if (outcome.matchEnded) {
+        finishRound(room, 'all_done');
+      }
+    }, TICK_MS);
+  }
+
+  function startGunboundTickLoop(room: RoomInternal) {
+    if (room.gunboundTickTimer) {
+      clearInterval(room.gunboundTickTimer);
+      room.gunboundTickTimer = null;
+    }
+    const TICK_MS = 40; // 25Hz authoritative artillery & physics loop
+    let lastTickAt = Date.now();
+    room.gunboundTickTimer = setInterval(() => {
+      if (
+        !rooms.has(room.id) ||
+        room.status !== 'playing' ||
+        !room.round ||
+        room.round.gameType !== 'gunbound' ||
+        !room.round.gunbound
+      ) {
+        if (room.gunboundTickTimer) {
+          clearInterval(room.gunboundTickTimer);
+          room.gunboundTickTimer = null;
+        }
+        return;
+      }
+
+      const now = Date.now();
+      const dtMs = Math.max(10, Math.min(80, now - lastTickAt));
+      lastTickAt = now;
+
+      if (!hasConnectedSocket(room)) {
+        return;
+      }
+
+      const gb = room.round.gunbound;
+      const outcome = stepGunboundMatch(gb, dtMs);
+
+      for (const entry of room.round.results.values()) {
+        const pp = gb.players.get(entry.playerId);
+        if (pp) {
+          entry.gunboundTeam = pp.team;
+          entry.gunboundMobile = pp.mobile;
+          entry.gunboundKills = pp.kills;
+          entry.gunboundBunges = pp.bunges;
+          entry.gunboundDamageDealt = Math.round(pp.damageDealt);
+          entry.moves = pp.kills;
+          entry.progressDetail = `${pp.kills} hạ · ${pp.bunges} Bunge · ${Math.round(pp.damageDealt)} DMG`;
+        }
+      }
+
+      io.to(room.id).emit('gunbound:state', {
+        gunbound: serializeGunboundState(gb, false),
+      });
+
+      if (outcome.ended) {
         finishRound(room, 'all_done');
       }
     }, TICK_MS);
@@ -1935,6 +3068,18 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         }
       } else if (room.round?.gameType === 'bomber' && room.round.bomber) {
         handleBomberPlayerDisconnectOrQuit(room.round.bomber, playerId);
+      } else if (room.round?.gameType === 'supermind' && room.round.supermind) {
+        const smPlayer = room.round.supermind.players.get(playerId);
+        if (smPlayer && smPlayer.alive) {
+          smPlayer.alive = false;
+          smPlayer.eliminatedAtRound = room.round.supermind.roundNumber;
+          smPlayer.lastOutcome = 'wrong';
+          syncSupermindEntry(room.round, smPlayer);
+        }
+      } else if (room.round?.gameType === 'tankpvp' && room.round.tankpvp) {
+        handleTankPvpDisconnect(room.round.tankpvp, playerId);
+      } else if (room.round?.gameType === 'gunbound' && room.round.gunbound) {
+        handleGunboundDisconnect(room.round.gunbound, playerId);
       }
       markPlayerFailedInRound(room, playerId, failText);
     }
@@ -1990,6 +3135,8 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         if (remainingHumans.length === 0) {
           finishRound(room, 'all_done');
         }
+      } else if (room.round?.gameType === 'supermind') {
+        checkSupermindAllAnswered(room);
       } else {
         checkRoundCompletion(room);
       }
@@ -2001,6 +3148,8 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
     playerId: string,
     name?: string,
     avatarId?: number,
+    avatarUrl?: string | null,
+    tagName?: string,
   ): { room: RoomInternal; player: PlayerInternal; shouldNotifyReconnect: boolean } | null {
     const existingRoomId = playerToRoom.get(playerId);
     const room = existingRoomId ? rooms.get(existingRoomId) : undefined;
@@ -2020,18 +3169,27 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
     player.connected = true;
     player.disconnectDeadline = null;
     player.disconnectNotified = false;
+    room.allDisconnectedAt = null;
 
     if (room.status === 'waiting' && name && name.length >= 2) {
       player.name = name;
+      if (tagName !== undefined) {
+        player.tagName = normalizeTagName(tagName) || undefined;
+      }
       if (typeof avatarId === 'number') {
         player.avatarId = avatarId;
+      }
+      if (avatarUrl !== undefined) {
+        player.avatarUrl = avatarUrl;
       }
     }
 
     socketSessions.set(socket.id, {
       playerId,
       name: player.name,
+      tagName: player.tagName || undefined,
       avatarId: player.avatarId,
+      avatarUrl: player.avatarUrl ?? null,
     });
 
     socket.join(room.id);
@@ -2069,6 +3227,9 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
           tone: 'success',
         });
       }
+    }
+    if (room) {
+      touchRoomActivity(room);
     }
     return { session, room, player };
   }
@@ -2113,15 +3274,19 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         sanitizePlayerId(socket.handshake.auth?.playerId) ||
         `p_${crypto.randomBytes(6).toString('hex')}`;
       const name = sanitizeName(payload?.name);
+      const tagName = payload?.tagName !== undefined ? normalizeTagName(payload.tagName) : undefined;
       const avatarId = sanitizeAvatar(payload?.avatarId);
+      const avatarUrl = payload?.avatarUrl !== undefined ? sanitizeAvatarUrl(payload.avatarUrl) : undefined;
 
       socketSessions.set(socket.id, {
         playerId,
         name: name.length >= 2 ? name : 'Người chơi',
+        tagName: tagName || undefined,
         avatarId,
+        avatarUrl: avatarUrl ?? null,
       });
 
-      const attached = attachSocketToExistingPlayer(socket, playerId, name, avatarId);
+      const attached = attachSocketToExistingPlayer(socket, playerId, name, avatarId, avatarUrl, tagName);
       if (attached) {
         const serialized = serializeRoom(attached.room);
         safeAck(ack, { ok: true, room: serialized, serverNow: Date.now() });
@@ -2154,13 +3319,20 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
       }
 
       const name = sanitizeName(payload?.playerName) || ctx.session.name;
+      const tagName =
+        payload?.tagName !== undefined
+          ? normalizeTagName(payload.tagName)
+          : (ctx.session.tagName ?? '');
       const avatarId = payload?.avatarId !== undefined ? sanitizeAvatar(payload.avatarId) : ctx.session.avatarId;
-      if (name.length < 2 || name.length > 16) {
-        safeAck(ack, { ok: false, error: 'Tên người chơi phải từ 2 đến 16 ký tự.' });
+      const avatarUrl = payload?.avatarUrl !== undefined ? sanitizeAvatarUrl(payload.avatarUrl) : (ctx.session.avatarUrl ?? null);
+      if (name.length < 2 || name.length > 50) {
+        safeAck(ack, { ok: false, error: 'Tên người chơi phải từ 2 đến 50 ký tự.' });
         return;
       }
       ctx.session.name = name;
+      ctx.session.tagName = tagName || undefined;
       ctx.session.avatarId = avatarId;
+      ctx.session.avatarUrl = avatarUrl;
 
       const roomName = sanitizeRoomName(payload?.roomName);
       if (roomName.length < 2) {
@@ -2177,7 +3349,9 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         id: ctx.session.playerId,
         socketId: socket.id,
         name,
+        tagName: tagName || undefined,
         avatarId,
+        avatarUrl,
         joinedAt: now,
         ready: true,
         connected: true,
@@ -2196,6 +3370,8 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         hostId: host.id,
         status: 'waiting',
         createdAt: now,
+        lastActivityAt: now,
+        allDisconnectedAt: null,
         config: {
           mode: 'single',
           games: ['sliding'],
@@ -2211,9 +3387,29 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
             matchMode: 'ffa',
             teams: { [host.id]: 'red' },
           },
+          supermindConfig: {
+            topic: 'science',
+            mode: 'olympic',
+          },
+          tankpvpConfig: {
+            teams: { [host.id]: 'red' },
+            mapId: 'random',
+          },
+          gunboundConfig: {
+            teams: { [host.id]: 'red' },
+            mobiles: { [host.id]: 'armor' },
+            mapId: 'random',
+            botRedCount: 0,
+            botBlueCount: 1,
+            botDifficulty: 'medium',
+            turnOrderMode: 'team_alternate',
+          },
         },
         customMillionaireDeck: null,
         customMillionaireDeckList: [],
+        preloadedSupermind: null,
+        supermindPrepStatus: null,
+        supermindPrepSeq: 0,
         players: new Map([[host.id, host]]),
         round: null,
         series: null,
@@ -2223,7 +3419,10 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         progressFlushTimer: null,
         maze3dFlushTimer: null,
         millionairePhaseTimer: null,
+        supermindPhaseTimer: null,
         bomberTickTimer: null,
+        tankpvpTickTimer: null,
+        gunboundTickTimer: null,
       };
 
       rooms.set(roomId, room);
@@ -2282,13 +3481,20 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
       }
 
       const name = sanitizeName(payload?.playerName) || ctx.session.name;
+      const tagName =
+        payload?.tagName !== undefined
+          ? normalizeTagName(payload.tagName)
+          : (ctx.session.tagName ?? '');
       const avatarId = payload?.avatarId !== undefined ? sanitizeAvatar(payload.avatarId) : ctx.session.avatarId;
-      if (name.length < 2 || name.length > 16) {
-        safeAck(ack, { ok: false, error: 'Tên người chơi phải từ 2 đến 16 ký tự.' });
+      const avatarUrl = payload?.avatarUrl !== undefined ? sanitizeAvatarUrl(payload.avatarUrl) : (ctx.session.avatarUrl ?? null);
+      if (name.length < 2 || name.length > 50) {
+        safeAck(ack, { ok: false, error: 'Tên người chơi phải từ 2 đến 50 ký tự.' });
         return;
       }
       ctx.session.name = name;
+      ctx.session.tagName = tagName || undefined;
       ctx.session.avatarId = avatarId;
+      ctx.session.avatarUrl = avatarUrl;
 
       if (ctx.room && ctx.room.id !== room.id) {
         removePlayerFromRoom(ctx.room, ctx.session.playerId, 'left');
@@ -2298,7 +3504,9 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         id: ctx.session.playerId,
         socketId: socket.id,
         name,
+        tagName: tagName || undefined,
         avatarId,
+        avatarUrl,
         joinedAt: Date.now(),
         ready: false,
         connected: true,
@@ -2311,6 +3519,8 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
 
       room.players.set(player.id, player);
       playerToRoom.set(player.id, room.id);
+      room.allDisconnectedAt = null;
+      touchRoomActivity(room);
       socket.join(room.id);
 
       const serialized = serializeRoom(room);
@@ -2608,18 +3818,226 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         };
       }
 
+      let nextSupermindConfig = ctx.room.config.supermindConfig ?? {
+        topic: 'science' as SupermindTopic,
+        mode: 'olympic' as SupermindMode,
+      };
+      if (payload?.supermindConfig && typeof payload.supermindConfig === 'object') {
+        const sc = payload.supermindConfig as Record<string, unknown>;
+        nextSupermindConfig = {
+          topic: sanitizeSupermindTopic(sc.topic),
+          mode: sanitizeSupermindMode(sc.mode),
+        };
+      }
+
+      const prevSupermindTopic = ctx.room.config.supermindConfig?.topic ?? 'science';
+      const prevSupermindMode = ctx.room.config.supermindConfig?.mode ?? 'olympic';
+      const finalGames = deduped.slice(0, maxGames);
+
+      let nextTankPvpConfig: TankPvpConfig = ctx.room.config.tankpvpConfig ?? {
+        teams: {},
+        mapId: 'random',
+      };
+      if (payload?.tankpvpConfig && typeof payload.tankpvpConfig === 'object') {
+        const tc = payload.tankpvpConfig as Record<string, unknown>;
+        const rawTeams =
+          tc.teams && typeof tc.teams === 'object'
+            ? (tc.teams as Record<string, TankPvpTeam>)
+            : nextTankPvpConfig.teams;
+        const candidateMap = String(tc.mapId ?? nextTankPvpConfig.mapId ?? 'random');
+        const mapId: TankPvpMapChoice =
+          candidateMap === 'random' || candidateMap in TANKPVP_MAPS
+            ? (candidateMap as TankPvpMapChoice)
+            : 'random';
+        nextTankPvpConfig = {
+          teams: normalizeTankPvpTeams(Array.from(ctx.room.players.keys()), rawTeams),
+          mapId,
+        };
+      }
+
+      let nextGunboundConfig: GunboundConfig = ctx.room.config.gunboundConfig ?? {
+        teams: {},
+        mobiles: {},
+        mapId: 'random',
+        botRedCount: 0,
+        botBlueCount: 1,
+        botDifficulty: 'medium',
+        turnOrderMode: 'team_alternate',
+      };
+      if (payload?.gunboundConfig && typeof payload.gunboundConfig === 'object') {
+        const gc = payload.gunboundConfig as Record<string, unknown>;
+        const playerIds = Array.from(ctx.room.players.keys());
+        const rawTeams =
+          gc.teams && typeof gc.teams === 'object'
+            ? (gc.teams as Record<string, GunboundTeam>)
+            : nextGunboundConfig.teams;
+        const rawMobiles =
+          gc.mobiles && typeof gc.mobiles === 'object'
+            ? (gc.mobiles as Record<string, GunboundMobileId>)
+            : nextGunboundConfig.mobiles;
+        const candidateMap = String(gc.mapId ?? nextGunboundConfig.mapId ?? 'random');
+        const mapId: GunboundMapChoice =
+          candidateMap === 'random' || candidateMap in GB_MAPS
+            ? (candidateMap as GunboundMapChoice)
+            : 'random';
+        const teams = normalizeGunboundTeams(playerIds, rawTeams);
+        const humanRed = playerIds.filter((id) => teams[id] === 'red').length;
+        const humanBlue = playerIds.filter((id) => teams[id] === 'blue').length;
+        const rawBotRed =
+          typeof gc.botRedCount === 'number'
+            ? gc.botRedCount
+            : nextGunboundConfig.botRedCount;
+        const rawBotBlue =
+          typeof gc.botBlueCount === 'number'
+            ? gc.botBlueCount
+            : nextGunboundConfig.botBlueCount;
+        const { botRedCount, botBlueCount } = normalizeGunboundBotCounts(
+          humanRed,
+          humanBlue,
+          rawBotRed,
+          rawBotBlue,
+        );
+        const candidateDiff = String(gc.botDifficulty ?? nextGunboundConfig.botDifficulty ?? 'medium');
+        const botDifficulty: GunboundBotDifficulty =
+          candidateDiff === 'easy' || candidateDiff === 'hard' || candidateDiff === 'medium'
+            ? candidateDiff
+            : 'medium';
+        const candidateTurnMode = String(
+          gc.turnOrderMode ?? nextGunboundConfig.turnOrderMode ?? 'team_alternate',
+        );
+        const turnOrderMode: GunboundTurnOrderMode =
+          candidateTurnMode === 'classic_delay' ? 'classic_delay' : 'team_alternate';
+        nextGunboundConfig = {
+          teams,
+          mobiles: normalizeGunboundMobiles(playerIds, rawMobiles),
+          mapId,
+          botRedCount,
+          botBlueCount,
+          botDifficulty,
+          turnOrderMode,
+        };
+      }
+
       ctx.room.config = {
         mode,
-        games: deduped.slice(0, maxGames),
+        games: finalGames,
         jigsawImageId,
         millionaireConfig: nextMillionaireConfig,
         bomberConfig: nextBomberConfig,
+        supermindConfig: nextSupermindConfig,
+        tankpvpConfig: nextTankPvpConfig,
+        gunboundConfig: nextGunboundConfig,
       };
+
+      if (
+        !finalGames.includes('supermind') ||
+        nextSupermindConfig.topic !== prevSupermindTopic ||
+        nextSupermindConfig.mode !== prevSupermindMode
+      ) {
+        invalidateSupermindPreload(ctx.room);
+      }
 
       safeAck(ack, { ok: true, room: serializeRoom(ctx.room), serverNow: Date.now() });
       broadcastRoom(ctx.room);
       broadcastLobby();
       schedulePersistRooms();
+    });
+
+    socket.on('supermind:prepareDeck', async (payload, ack) => {
+      if (!checkRateLimit(socket.id, 15, 5000)) {
+        safeAck(ack, { ok: false, error: 'Thao tác quá nhanh, vui lòng chờ giây lát.' });
+        return;
+      }
+      const ctx = getPlayerContext(socket);
+      if (!ctx?.room || !ctx.player) {
+        safeAck(ack, { ok: false, error: 'Bạn không ở trong phòng.' });
+        return;
+      }
+      const room = ctx.room;
+      if (room.hostId !== ctx.player.id) {
+        safeAck(ack, { ok: false, error: 'Chỉ chủ phòng mới có thể nạp bộ câu hỏi.' });
+        return;
+      }
+      if (room.status !== 'waiting') {
+        safeAck(ack, { ok: false, error: 'Trận đấu đã bắt đầu.' });
+        return;
+      }
+
+      const topic = sanitizeSupermindTopic(payload?.topic ?? room.config.supermindConfig?.topic);
+      const smMode = sanitizeSupermindMode(payload?.mode ?? room.config.supermindConfig?.mode);
+      room.config.supermindConfig = { topic, mode: smMode };
+
+      const seq = ++room.supermindPrepSeq;
+      room.preloadedSupermind = null;
+      room.supermindPrepStatus = {
+        status: 'loading',
+        topic,
+        mode: smMode,
+        questionCount: 0,
+      };
+      broadcastRoom(room);
+
+      try {
+        const capacity = Math.max(room.maxPlayers, room.players.size, 4);
+        let loaded: SupermindGeneratedQuestion[] = [];
+        if (topic === 'science' || topic === 'flags' || topic === 'capitals') {
+          const dbCategories =
+            topic === 'flags' ? ['flags'] : topic === 'capitals' ? ['capitals'] : undefined;
+          const noConsecutive = topic === 'science';
+          loaded =
+            smMode === 'deathmatch'
+              ? await loadDeathmatchQuestionsForSupermind(true, dbCategories, noConsecutive)
+              : await loadOlympicQuestionsForSupermind(capacity, dbCategories, noConsecutive);
+        }
+
+        if (loaded.length === 0) {
+          const gs = createSupermindGeneratorState();
+          loaded =
+            smMode === 'deathmatch'
+              ? generateDeathmatchQuestionBatch(topic, gs, true)
+              : generateSupermindQuestionBatch(
+                  topic,
+                  computeMaxSupermindQuestions(capacity, 'olympic'),
+                  gs,
+                  1,
+                );
+        }
+
+        if (!rooms.has(room.id) || room.supermindPrepSeq !== seq || room.status !== 'waiting') {
+          safeAck(ack, { ok: false, error: 'Cấu hình phòng đã thay đổi.' });
+          return;
+        }
+
+        room.preloadedSupermind = {
+          topic,
+          mode: smMode,
+          participantCapacity: capacity,
+          questions: loaded,
+        };
+        room.supermindPrepStatus = {
+          status: 'ready',
+          topic,
+          mode: smMode,
+          questionCount: loaded.length,
+        };
+        const serialized = serializeRoom(room);
+        safeAck(ack, { ok: true, room: serialized, serverNow: Date.now() });
+        broadcastRoom(room);
+        schedulePersistRooms();
+      } catch (err) {
+        console.error('[Supermind] Prepare deck failed:', err);
+        if (rooms.has(room.id) && room.supermindPrepSeq === seq && room.status === 'waiting') {
+          room.preloadedSupermind = null;
+          room.supermindPrepStatus = {
+            status: 'error',
+            topic,
+            mode: smMode,
+            questionCount: 0,
+          };
+          broadcastRoom(room);
+        }
+        safeAck(ack, { ok: false, error: 'Không thể nạp bộ câu hỏi. Vui lòng thử lại.' });
+      }
     });
 
     socket.on('game:start', (ack) => {
@@ -2635,6 +4053,13 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
       }
       if (room.status !== 'waiting') {
         safeAck(ack, { ok: false, error: 'Trận đấu đã bắt đầu rồi.' });
+        return;
+      }
+      if (
+        room.config.games.includes('supermind') &&
+        room.supermindPrepStatus?.status === 'loading'
+      ) {
+        safeAck(ack, { ok: false, error: 'Đang nạp bộ câu hỏi, vui lòng đợi xong rồi bắt đầu.' });
         return;
       }
 
@@ -2659,6 +4084,27 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         return;
       }
 
+      if (room.config.games[0] === 'gunbound') {
+        const pIds = Array.from(room.players.keys());
+        const gbCfg = room.config.gunboundConfig;
+        const teams = normalizeGunboundTeams(pIds, gbCfg?.teams);
+        const humanRed = pIds.filter((id) => teams[id] === 'red').length;
+        const humanBlue = pIds.filter((id) => teams[id] === 'blue').length;
+        const { botRedCount, botBlueCount } = normalizeGunboundBotCounts(
+          humanRed,
+          humanBlue,
+          gbCfg?.botRedCount,
+          gbCfg?.botBlueCount,
+        );
+        if (humanRed + botRedCount <= 0 || humanBlue + botBlueCount <= 0) {
+          safeAck(ack, {
+            ok: false,
+            error: 'Cần ít nhất 1 đối thủ (người hoặc Bot) ở phe đối diện để bắt đầu Gunbound.',
+          });
+          return;
+        }
+      }
+
       // Reset eliminations for new match
       for (const p of room.players.values()) {
         p.eliminatedAtRound = null;
@@ -2671,6 +4117,7 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
             playerId: p.id,
             name: p.name,
             avatarId: p.avatarId,
+            avatarUrl: p.avatarUrl ?? null,
             roundTimes: [null, null, null],
             roundMoves: [null, null, null],
             roundStatuses: ['pending', 'pending', 'pending'],
@@ -2984,6 +4431,420 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
       const dy = Number(payload?.dy) || 0;
       const placeBomb = Boolean(payload?.placeBomb);
       setBomberPlayerInput(ctx.room.round.bomber, ctx.player.id, dx, dy, placeBomb);
+    });
+
+    socket.on('tankpvp:setTeam', (payload, ack) => {
+      if (!checkRateLimit(socket.id, 30, 5000)) {
+        safeAck(ack, { ok: false, error: 'Thao tác quá nhanh.' });
+        return;
+      }
+      const ctx = getPlayerContext(socket);
+      if (!ctx?.room || !ctx.player) {
+        safeAck(ack, { ok: false, error: 'Bạn không ở trong phòng.' });
+        return;
+      }
+      if (ctx.room.status !== 'waiting') {
+        safeAck(ack, { ok: false, error: 'Chỉ chọn đội khi đang ở phòng chờ.' });
+        return;
+      }
+      const targetId =
+        typeof payload?.targetPlayerId === 'string' && ctx.room.hostId === ctx.player.id
+          ? sanitizePlayerId(payload.targetPlayerId)
+          : ctx.player.id;
+      if (!targetId || !ctx.room.players.has(targetId)) {
+        safeAck(ack, { ok: false, error: 'Không tìm thấy người chơi.' });
+        return;
+      }
+      const team: TankPvpTeam = payload?.team === 'blue' ? 'blue' : 'red';
+      const curCfg = ctx.room.config.tankpvpConfig ?? { teams: {}, mapId: 'random' as TankPvpMapChoice };
+      const playerIds = Array.from(ctx.room.players.keys());
+      const teamCount = playerIds.filter((id) => id !== targetId && curCfg.teams[id] === team).length;
+      if (teamCount >= 4) {
+        safeAck(ack, { ok: false, error: `Đội ${team === 'red' ? 'Đỏ' : 'Xanh'} đã đủ 4 người!` });
+        return;
+      }
+      ctx.room.config.tankpvpConfig = {
+        teams: normalizeTankPvpTeams(playerIds, {
+          ...curCfg.teams,
+          [targetId]: team,
+        }),
+        mapId: curCfg.mapId ?? 'random',
+      };
+      safeAck(ack, { ok: true, room: serializeRoom(ctx.room), serverNow: Date.now() });
+      broadcastRoom(ctx.room);
+      schedulePersistRooms();
+    });
+
+    socket.on('tankpvp:input', (payload) => {
+      const ctx = getPlayerContext(socket);
+      if (
+        !ctx?.room ||
+        !ctx.player ||
+        !ctx.room.round ||
+        ctx.room.status !== 'playing' ||
+        ctx.room.round.gameType !== 'tankpvp' ||
+        !ctx.room.round.tankpvp
+      ) {
+        return;
+      }
+      const rawDir = payload?.dir;
+      const dir: Direction | null =
+        rawDir === 'up' || rawDir === 'down' || rawDir === 'left' || rawDir === 'right'
+          ? rawDir
+          : null;
+      setTankPvpInput(
+        ctx.room.round.tankpvp,
+        ctx.player.id,
+        dir,
+        Boolean(payload?.fire),
+        Boolean(payload?.turnOnly),
+      );
+    });
+
+    socket.on('tankpvp:action', (payload, ack) => {
+      const ctx = getPlayerContext(socket);
+      if (
+        !ctx?.room ||
+        !ctx.player ||
+        !ctx.room.round ||
+        ctx.room.status !== 'playing' ||
+        ctx.room.round.gameType !== 'tankpvp' ||
+        !ctx.room.round.tankpvp
+      ) {
+        safeAck(ack, { ok: false, error: 'Trận đấu chưa bắt đầu.' });
+        return;
+      }
+      const type = payload?.type;
+      let res: { ok: boolean; error?: string } = { ok: false, error: 'Thao tác không hợp lệ.' };
+      if (type === 'weapon') {
+        res = handleTankPvpAction(ctx.room.round.tankpvp, ctx.player.id, {
+          type: 'weapon',
+          weapon: String(payload?.weapon ?? 'light') as TankPvpWeaponId,
+        });
+      } else if (type === 'mine' || type === 'tnt' || type === 'artillery') {
+        res = handleTankPvpAction(ctx.room.round.tankpvp, ctx.player.id, { type });
+      } else if (type === 'consumable') {
+        res = handleTankPvpAction(ctx.room.round.tankpvp, ctx.player.id, {
+          type: 'consumable',
+          id: String(payload?.id ?? '') as TankPvpConsumableId,
+        });
+      }
+      safeAck(ack, res);
+    });
+
+    socket.on('tankpvp:buy', (payload, ack) => {
+      if (!checkRateLimit(socket.id, 30, 5000)) {
+        safeAck(ack, { ok: false, error: 'Thao tác quá nhanh.' });
+        return;
+      }
+      const ctx = getPlayerContext(socket);
+      if (
+        !ctx?.room ||
+        !ctx.player ||
+        !ctx.room.round ||
+        ctx.room.status !== 'playing' ||
+        ctx.room.round.gameType !== 'tankpvp' ||
+        !ctx.room.round.tankpvp
+      ) {
+        safeAck(ack, { ok: false, error: 'Trận đấu chưa bắt đầu.' });
+        return;
+      }
+      const category = payload?.category;
+      const res = handleTankPvpBuy(ctx.room.round.tankpvp, ctx.player.id, {
+        category,
+        id: typeof payload?.id === 'string' ? payload.id : undefined,
+      });
+      safeAck(ack, res);
+    });
+
+    socket.on('gunbound:setTeam', (payload, ack) => {
+      if (!checkRateLimit(socket.id, 15, 5000)) {
+        safeAck(ack, { ok: false, error: 'Thao tác quá nhanh.' });
+        return;
+      }
+      const ctx = getPlayerContext(socket);
+      if (!ctx?.room || !ctx.player) {
+        safeAck(ack, { ok: false, error: 'Bạn chưa ở trong phòng.' });
+        return;
+      }
+      if (ctx.room.status !== 'waiting') {
+        safeAck(ack, { ok: false, error: 'Chỉ đổi đội khi đang ở phòng chờ.' });
+        return;
+      }
+      const targetId =
+        ctx.room.hostId === ctx.player.id && typeof payload?.targetPlayerId === 'string'
+          ? payload.targetPlayerId
+          : ctx.player.id;
+      if (!ctx.room.players.has(targetId)) {
+        safeAck(ack, { ok: false, error: 'Không tìm thấy người chơi.' });
+        return;
+      }
+      const team: GunboundTeam = payload?.team === 'blue' ? 'blue' : 'red';
+      const curCfg = ctx.room.config.gunboundConfig ?? {
+        teams: {},
+        mobiles: {},
+        mapId: 'random' as GunboundMapChoice,
+        botRedCount: 0,
+        botBlueCount: 1,
+        botDifficulty: 'medium' as GunboundBotDifficulty,
+        turnOrderMode: 'team_alternate' as GunboundTurnOrderMode,
+      };
+      const playerIds = Array.from(ctx.room.players.keys());
+      const otherCount = playerIds.filter(
+        (id) => id !== targetId && (curCfg.teams?.[id] ?? 'red') === team,
+      ).length;
+      if (otherCount >= 4) {
+        safeAck(ack, { ok: false, error: `Đội ${team === 'red' ? 'Đỏ' : 'Xanh'} đã đủ 4 người.` });
+        return;
+      }
+      const nextTeams = normalizeGunboundTeams(playerIds, {
+        ...curCfg.teams,
+        [targetId]: team,
+      });
+      const humanRed = playerIds.filter((id) => nextTeams[id] === 'red').length;
+      const humanBlue = playerIds.filter((id) => nextTeams[id] === 'blue').length;
+      const { botRedCount, botBlueCount } = normalizeGunboundBotCounts(
+        humanRed,
+        humanBlue,
+        curCfg.botRedCount,
+        curCfg.botBlueCount,
+      );
+      ctx.room.config.gunboundConfig = {
+        ...curCfg,
+        teams: nextTeams,
+        mobiles: normalizeGunboundMobiles(playerIds, curCfg.mobiles),
+        botRedCount,
+        botBlueCount,
+        botDifficulty: curCfg.botDifficulty ?? 'medium',
+        turnOrderMode: curCfg.turnOrderMode ?? 'team_alternate',
+      };
+      ctx.room.lastActivityAt = Date.now();
+      broadcastRoom(ctx.room);
+      schedulePersistRooms();
+      safeAck(ack, { ok: true, room: serializeRoom(ctx.room), serverNow: Date.now() });
+    });
+
+    socket.on('gunbound:setMobile', (payload, ack) => {
+      if (!checkRateLimit(socket.id, 15, 5000)) {
+        safeAck(ack, { ok: false, error: 'Thao tác quá nhanh.' });
+        return;
+      }
+      const ctx = getPlayerContext(socket);
+      if (!ctx?.room || !ctx.player) {
+        safeAck(ack, { ok: false, error: 'Bạn chưa ở trong phòng.' });
+        return;
+      }
+      if (ctx.room.status !== 'waiting') {
+        safeAck(ack, { ok: false, error: 'Chỉ đổi xe khi đang ở phòng chờ.' });
+        return;
+      }
+      const targetId =
+        ctx.room.hostId === ctx.player.id && typeof payload?.targetPlayerId === 'string'
+          ? payload.targetPlayerId
+          : ctx.player.id;
+      if (!ctx.room.players.has(targetId)) {
+        safeAck(ack, { ok: false, error: 'Không tìm thấy người chơi.' });
+        return;
+      }
+      const rawMobile = String(payload?.mobile ?? 'armor');
+      if (!(rawMobile in GB_MOBILES)) {
+        safeAck(ack, { ok: false, error: 'Loại xe không hợp lệ.' });
+        return;
+      }
+      const mobile = rawMobile as GunboundMobileId;
+      const curCfg = ctx.room.config.gunboundConfig ?? {
+        teams: {},
+        mobiles: {},
+        mapId: 'random' as GunboundMapChoice,
+      };
+      const playerIds = Array.from(ctx.room.players.keys());
+      ctx.room.config.gunboundConfig = {
+        ...curCfg,
+        teams: normalizeGunboundTeams(playerIds, curCfg.teams),
+        mobiles: normalizeGunboundMobiles(playerIds, {
+          ...curCfg.mobiles,
+          [targetId]: mobile,
+        }),
+      };
+      ctx.room.lastActivityAt = Date.now();
+      broadcastRoom(ctx.room);
+      schedulePersistRooms();
+      safeAck(ack, { ok: true, room: serializeRoom(ctx.room), serverNow: Date.now() });
+    });
+
+    socket.on('gunbound:setMap', (payload, ack) => {
+      if (!checkRateLimit(socket.id, 15, 5000)) {
+        safeAck(ack, { ok: false, error: 'Thao tác quá nhanh.' });
+        return;
+      }
+      const ctx = getPlayerContext(socket);
+      if (!ctx?.room || !ctx.player) {
+        safeAck(ack, { ok: false, error: 'Bạn chưa ở trong phòng.' });
+        return;
+      }
+      if (ctx.room.hostId !== ctx.player.id) {
+        safeAck(ack, { ok: false, error: 'Chỉ chủ phòng được đổi bản đồ.' });
+        return;
+      }
+      if (ctx.room.status !== 'waiting') {
+        safeAck(ack, { ok: false, error: 'Chỉ đổi bản đồ khi đang ở phòng chờ.' });
+        return;
+      }
+      const rawMap = String(payload?.mapId ?? 'random');
+      const mapId: GunboundMapChoice =
+        rawMap === 'random' || rawMap in GB_MAPS ? (rawMap as GunboundMapId | 'random') : 'random';
+      const curCfg = ctx.room.config.gunboundConfig ?? {
+        teams: {},
+        mobiles: {},
+        mapId: 'random' as GunboundMapChoice,
+        botRedCount: 0,
+        botBlueCount: 1,
+        botDifficulty: 'medium' as GunboundBotDifficulty,
+        turnOrderMode: 'team_alternate' as GunboundTurnOrderMode,
+      };
+      const playerIds = Array.from(ctx.room.players.keys());
+      ctx.room.config.gunboundConfig = {
+        ...curCfg,
+        teams: normalizeGunboundTeams(playerIds, curCfg.teams),
+        mobiles: normalizeGunboundMobiles(playerIds, curCfg.mobiles),
+        mapId,
+      };
+      ctx.room.lastActivityAt = Date.now();
+      broadcastRoom(ctx.room);
+      schedulePersistRooms();
+      safeAck(ack, { ok: true, room: serializeRoom(ctx.room), serverNow: Date.now() });
+    });
+
+    socket.on('gunbound:input', (payload) => {
+      const ctx = getPlayerContext(socket);
+      if (
+        !ctx?.room ||
+        !ctx.player ||
+        !ctx.room.round ||
+        ctx.room.status !== 'playing' ||
+        ctx.room.round.gameType !== 'gunbound' ||
+        !ctx.room.round.gunbound
+      ) {
+        return;
+      }
+      const rawMove = Number(payload?.moveDir ?? 0);
+      const moveDir: -1 | 0 | 1 = rawMove < 0 ? -1 : rawMove > 0 ? 1 : 0;
+      const rawAim = Number(payload?.aimDir ?? 0);
+      const aimDir: -1 | 0 | 1 = rawAim < 0 ? -1 : rawAim > 0 ? 1 : 0;
+      const angle =
+        typeof payload?.angle === 'number' && Number.isFinite(payload.angle)
+          ? payload.angle
+          : undefined;
+      if (payload?.facing === 1 || payload?.facing === -1) {
+        setGunboundFacingAndAngle(
+          ctx.room.round.gunbound,
+          ctx.player.id,
+          payload.facing,
+          angle ?? 45,
+        );
+      }
+      setGunboundInput(ctx.room.round.gunbound, ctx.player.id, moveDir, aimDir, angle);
+    });
+
+    socket.on('gunbound:fire', (payload, ack) => {
+      if (!checkRateLimit(socket.id, 10, 5000)) {
+        safeAck(ack, { ok: false, error: 'Thao tác quá nhanh.' });
+        return;
+      }
+      const ctx = getPlayerContext(socket);
+      if (
+        !ctx?.room ||
+        !ctx.player ||
+        !ctx.room.round ||
+        ctx.room.status !== 'playing' ||
+        ctx.room.round.gameType !== 'gunbound' ||
+        !ctx.room.round.gunbound
+      ) {
+        safeAck(ack, { ok: false, error: 'Trận đấu chưa bắt đầu.' });
+        return;
+      }
+      const power = Number(payload?.power ?? 50);
+      const angle =
+        typeof payload?.angle === 'number' && Number.isFinite(payload.angle)
+          ? payload.angle
+          : undefined;
+      const facing =
+        payload?.facing === 1 || payload?.facing === -1 ? (payload.facing as 1 | -1) : undefined;
+      const res = fireGunboundShot(ctx.room.round.gunbound, ctx.player.id, power, angle, facing);
+      safeAck(ack, res);
+    });
+
+    socket.on('gunbound:selectShot', (payload, ack) => {
+      if (!checkRateLimit(socket.id, 20, 5000)) {
+        safeAck(ack, { ok: false, error: 'Thao tác quá nhanh.' });
+        return;
+      }
+      const ctx = getPlayerContext(socket);
+      if (
+        !ctx?.room ||
+        !ctx.player ||
+        !ctx.room.round ||
+        ctx.room.status !== 'playing' ||
+        ctx.room.round.gameType !== 'gunbound' ||
+        !ctx.room.round.gunbound
+      ) {
+        safeAck(ack, { ok: false, error: 'Trận đấu chưa bắt đầu.' });
+        return;
+      }
+      const shot = String(payload?.shot ?? 's1') as GunboundShotType;
+      const res = selectGunboundShot(ctx.room.round.gunbound, ctx.player.id, shot);
+      safeAck(ack, res);
+    });
+
+    socket.on('gunbound:useItem', (payload, ack) => {
+      if (!checkRateLimit(socket.id, 15, 5000)) {
+        safeAck(ack, { ok: false, error: 'Thao tác quá nhanh.' });
+        return;
+      }
+      const ctx = getPlayerContext(socket);
+      if (
+        !ctx?.room ||
+        !ctx.player ||
+        !ctx.room.round ||
+        ctx.room.status !== 'playing' ||
+        ctx.room.round.gameType !== 'gunbound' ||
+        !ctx.room.round.gunbound
+      ) {
+        safeAck(ack, { ok: false, error: 'Trận đấu chưa bắt đầu.' });
+        return;
+      }
+      const rawItem = String(payload?.itemId ?? '');
+      if (!(rawItem in GB_ITEMS)) {
+        safeAck(ack, { ok: false, error: 'Vật phẩm không hợp lệ.' });
+        return;
+      }
+      const res = useGunboundItem(
+        ctx.room.round.gunbound,
+        ctx.player.id,
+        rawItem as GunboundItemId,
+      );
+      safeAck(ack, res);
+    });
+
+    socket.on('gunbound:pass', (_payload, ack) => {
+      if (!checkRateLimit(socket.id, 10, 5000)) {
+        safeAck(ack, { ok: false, error: 'Thao tác quá nhanh.' });
+        return;
+      }
+      const ctx = getPlayerContext(socket);
+      if (
+        !ctx?.room ||
+        !ctx.player ||
+        !ctx.room.round ||
+        ctx.room.status !== 'playing' ||
+        ctx.room.round.gameType !== 'gunbound' ||
+        !ctx.room.round.gunbound
+      ) {
+        safeAck(ack, { ok: false, error: 'Trận đấu chưa bắt đầu.' });
+        return;
+      }
+      const res = passGunboundTurn(ctx.room.round.gunbound, ctx.player.id);
+      safeAck(ack, res);
     });
 
     socket.on('round:finish', (payload, ack) => {
@@ -3460,6 +5321,135 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
       }
     });
 
+    socket.on('supermind:answer', (payload, ack) => {
+      if (!checkRateLimit(socket.id, 15, 3000)) {
+        safeAck(ack, { ok: false, error: 'Thao tác quá nhanh.' });
+        return;
+      }
+      const ctx = getPlayerContext(socket);
+      if (
+        !ctx?.room ||
+        !ctx.player ||
+        ctx.room.status !== 'playing' ||
+        !ctx.room.round ||
+        ctx.room.round.gameType !== 'supermind' ||
+        !ctx.room.round.supermind
+      ) {
+        safeAck(ack, { ok: false, error: 'Không có câu hỏi Siêu Trí Tuệ đang diễn ra.' });
+        return;
+      }
+      const room = ctx.room;
+      const round = room.round;
+      const sm = round?.supermind;
+      if (!round || !sm || sm.phase !== 'question') {
+        safeAck(ack, { ok: false, error: 'Đã hết thời gian trả lời câu hỏi này.' });
+        return;
+      }
+      const pState = sm.players.get(ctx.player.id);
+      if (!pState || !pState.alive) {
+        safeAck(ack, { ok: false, error: 'Bạn đã dừng bước trong trận đấu này.' });
+        return;
+      }
+      if (pState.answeredCurrent) {
+        safeAck(ack, { ok: false, error: 'Bạn đã chốt đáp án cho câu này rồi.' });
+        return;
+      }
+      const qIdx = Number(payload?.questionIndex);
+      if (!Number.isInteger(qIdx) || qIdx !== sm.questionIndex) {
+        safeAck(ack, { ok: false, error: 'Câu hỏi đã chuyển sang lượt mới.' });
+        return;
+      }
+      const opt = payload?.option;
+      if (!SUPERMIND_OPTION_KEYS.includes(opt as SupermindOptionKey)) {
+        safeAck(ack, { ok: false, error: 'Đáp án không hợp lệ.' });
+        return;
+      }
+      const now = Date.now();
+      const answerMs = Math.max(0, Math.min(sm.questionDurationMs, now - sm.phaseStartedAt));
+      pState.answeredCurrent = true;
+      pState.selectedOption = opt as SupermindOptionKey;
+      pState.lastAnswerTimeMs = answerMs;
+      syncSupermindEntry(round, pState);
+
+      const alive = Array.from(sm.players.values()).filter((p) => p.alive);
+      if (alive.every((p) => p.answeredCurrent)) {
+        enterSupermindReveal(room);
+        safeAck(ack, { ok: true, room: serializeRoom(room), serverNow: now });
+        return;
+      }
+
+      const serialized = serializeRoom(room);
+      safeAck(ack, { ok: true, room: serialized, serverNow: now });
+      broadcastRoom(room);
+      schedulePersistRooms();
+    });
+
+    socket.on('supermind:quit', (ack) => {
+      const ctx = getPlayerContext(socket);
+      const room = ctx?.room;
+      const player = ctx?.player;
+      const round = room?.round;
+      const sm = round?.supermind;
+      if (
+        !room ||
+        !player ||
+        !round ||
+        room.status !== 'playing' ||
+        round.gameType !== 'supermind' ||
+        !sm
+      ) {
+        safeAck(ack, { ok: false, error: 'Trận đấu Siêu Trí Tuệ không hoạt động.' });
+        return;
+      }
+
+      const pState = sm.players.get(player.id);
+      if (!pState) {
+        safeAck(ack, { ok: false, error: 'Bạn không tham gia trận đấu này.' });
+        return;
+      }
+      if (!pState.alive) {
+        safeAck(ack, { ok: true, room: serializeRoom(room), serverNow: Date.now() });
+        return;
+      }
+
+      pState.alive = false;
+      pState.eliminatedAtRound = sm.roundNumber;
+      pState.answeredCurrent = true;
+      pState.lastOutcome = 'wrong';
+      pState.lastPointsEarned = 0;
+      syncSupermindEntry(round, pState);
+
+      const alive = Array.from(sm.players.values()).filter((p) => p.alive);
+      if (alive.length === 1 && sm.players.size > 1) {
+        sm.winnerPlayerId = alive[0].playerId;
+        sm.winReason = 'last_standing';
+        sm.lastEliminatedPlayerId = pState.playerId;
+        sm.lastEliminatedPlayerName = pState.name;
+        sm.roundEndBanner = `${pState.name} đã thoát game · ${alive[0].name} giành chiến thắng!`;
+        syncSupermindEntry(round, alive[0]);
+        safeAck(ack, { ok: true, room: serializeRoom(room), serverNow: Date.now() });
+        finishRound(room, 'all_done');
+        return;
+      }
+
+      if (alive.length === 0) {
+        safeAck(ack, { ok: true, room: serializeRoom(room), serverNow: Date.now() });
+        finishRound(room, 'all_done');
+        return;
+      }
+
+      broadcastRoom(room, {
+        message: `${player.name} đã thoát game (bị loại ở Vòng ${sm.roundNumber}).`,
+        tone: 'warning',
+      });
+      safeAck(ack, { ok: true, room: serializeRoom(room), serverNow: Date.now() });
+      schedulePersistRooms();
+
+      if (sm.phase === 'question') {
+        checkSupermindAllAnswered(room);
+      }
+    });
+
     socket.on('series:next', (ack) => {
       const ctx = getPlayerContext(socket);
       if (!ctx?.room || !ctx.player) {
@@ -3505,6 +5495,7 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
       }
 
       clearRoomTimers(room);
+      invalidateSupermindPreload(room);
       room.status = 'waiting';
       room.round = null;
       room.series = null;
@@ -3538,6 +5529,9 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
       clearPlayerDisconnectTimers(player);
       player.socketId = null;
       player.disconnectDeadline = Date.now() + graceMs;
+      if (!hasConnectedSocket(room) && room.allDisconnectedAt === null) {
+        room.allDisconnectedAt = Date.now();
+      }
 
       // Keep player silently online for brief transport/session handoffs
       player.disconnectNoticeTimer = setTimeout(() => {
@@ -3586,7 +5580,10 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         const name = typeof item.name === 'string' ? item.name : '';
         const status = typeof item.status === 'string' ? (item.status as RoomStatus) : 'waiting';
         const rawPlayers = Array.isArray(item.players) ? item.players : [];
+        const createdAt = typeof item.createdAt === 'number' ? item.createdAt : now;
+        const lastActivityAt = typeof item.lastActivityAt === 'number' ? item.lastActivityAt : createdAt;
         if (!id || !name || rawPlayers.length === 0) continue;
+        if (now - lastActivityAt > IDLE_LOBBY_ROOM_TTL_MS) continue;
 
         const players = new Map<string, PlayerInternal>();
         for (const rp of rawPlayers) {
@@ -3599,7 +5596,9 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
             id: pId,
             socketId: null,
             name: pName,
+            tagName: normalizeTagName(typeof pObj.tagName === 'string' ? pObj.tagName : '') || undefined,
             avatarId: typeof pObj.avatarId === 'number' ? pObj.avatarId : 0,
+            avatarUrl: sanitizeAvatarUrl(pObj.avatarUrl),
             joinedAt: typeof pObj.joinedAt === 'number' ? pObj.joinedAt : now,
             ready: Boolean(pObj.ready),
             connected: true,
@@ -3676,6 +5675,12 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
             results,
             millionaire,
             bomber: null,
+            supermind:
+              rawRound.supermind && typeof rawRound.supermind === 'object'
+                ? restoreSupermindFromPersist(rawRound.supermind as Record<string, unknown>)
+                : null,
+            tankpvp: null,
+            gunbound: null,
           };
         }
 
@@ -3715,6 +5720,27 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
             matchMode: 'ffa',
             teams: {},
           },
+          supermindConfig: {
+            topic: sanitizeSupermindTopic(
+              (rawConfig.supermindConfig as { topic?: unknown } | undefined)?.topic,
+            ),
+            mode: sanitizeSupermindMode(
+              (rawConfig.supermindConfig as { mode?: unknown } | undefined)?.mode,
+            ),
+          },
+          tankpvpConfig: {
+            teams: (rawConfig.tankpvpConfig as TankPvpConfig | undefined)?.teams ?? {},
+            mapId: (rawConfig.tankpvpConfig as TankPvpConfig | undefined)?.mapId ?? 'random',
+          },
+          gunboundConfig: (rawConfig.gunboundConfig as GunboundConfig) ?? {
+            teams: {},
+            mobiles: {},
+            mapId: 'random',
+            botRedCount: 0,
+            botBlueCount: 1,
+            botDifficulty: 'medium',
+            turnOrderMode: 'team_alternate',
+          },
         };
 
         const room: RoomInternal = {
@@ -3724,12 +5750,17 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
           maxPlayers: typeof item.maxPlayers === 'number' ? item.maxPlayers : 4,
           hostId,
           status,
-          createdAt: typeof item.createdAt === 'number' ? item.createdAt : now,
+          createdAt,
+          lastActivityAt,
+          allDisconnectedAt: now,
           config: restoredConfig,
           customMillionaireDeck: (item.customMillionaireDeck as MillionaireDeckInternal | null) ?? null,
           customMillionaireDeckList: Array.isArray(item.customMillionaireDeckList)
             ? (item.customMillionaireDeckList as MillionaireDeckInternal[])
             : [],
+          preloadedSupermind: null,
+          supermindPrepStatus: null,
+          supermindPrepSeq: 0,
           players,
           round,
           series,
@@ -3739,7 +5770,10 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
           progressFlushTimer: null,
           maze3dFlushTimer: null,
           millionairePhaseTimer: null,
+          supermindPhaseTimer: null,
           bomberTickTimer: null,
+          tankpvpTickTimer: null,
+          gunboundTickTimer: null,
         };
 
         rooms.set(room.id, room);
@@ -3774,6 +5808,21 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
         if (room.status === 'countdown' && room.round) {
           startCountdownInterval(room);
         } else if (room.status === 'playing' && room.round) {
+          const missingServerMatchState =
+            (room.round.gameType === 'gunbound' && !room.round.gunbound) ||
+            (room.round.gameType === 'tankpvp' && !room.round.tankpvp) ||
+            (room.round.gameType === 'bomber' && !room.round.bomber) ||
+            (room.round.gameType === 'millionaire' && !room.round.millionaire) ||
+            (room.round.gameType === 'supermind' && !room.round.supermind);
+          if (missingServerMatchState) {
+            room.status = 'waiting';
+            room.round = null;
+            room.series = null;
+            for (const p of room.players.values()) {
+              p.ready = p.id === room.hostId;
+              p.eliminatedAtRound = null;
+            }
+          } else {
           const remainingRoundMs = Math.max(500, (room.round.endsAt ?? now + room.round.durationMs) - now);
           room.roundTimer = setTimeout(() => {
             room.roundTimer = null;
@@ -3805,6 +5854,41 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
                 }
               }, remainingPhaseMs);
             }
+          } else if (room.round.gameType === 'supermind' && room.round.supermind) {
+            const sm = room.round.supermind;
+            const remainingPhaseMs = Math.max(500, sm.phaseEndsAt - now);
+            if (sm.phase === 'question') {
+              scheduleSupermindQuestionTimeout(room, remainingPhaseMs);
+            } else if (sm.finished) {
+              room.supermindPhaseTimer = setTimeout(() => {
+                room.supermindPhaseTimer = null;
+                if (rooms.has(room.id) && room.status === 'playing') {
+                  finishRound(room, 'all_done');
+                }
+              }, remainingPhaseMs);
+            } else {
+              room.supermindPhaseTimer = setTimeout(() => {
+                room.supermindPhaseTimer = null;
+                if (!rooms.has(room.id) || room.status !== 'playing' || !room.round?.supermind) return;
+                const cur = room.round.supermind;
+                if (cur.nextIsOvertime) {
+                  startSupermindOtQuestion(cur, 1, Date.now());
+                } else if (cur.isOvertime) {
+                  startSupermindOtQuestion(cur, cur.otQuestionNumber + 1, Date.now());
+                } else if (cur.questionIndex < cur.questionsPerRound - 1) {
+                  advanceSupermindQuestion(cur, cur.questionIndex + 1, Date.now());
+                } else {
+                  startNextSupermindRound(cur, Date.now());
+                }
+                for (const pState of cur.players.values()) {
+                  syncSupermindEntry(room.round, pState);
+                }
+                broadcastRoom(room);
+                schedulePersistRooms();
+                scheduleSupermindQuestionTimeout(room);
+              }, remainingPhaseMs);
+            }
+          }
           }
         } else if (room.status === 'round_end' && room.config.mode === 'series' && room.series?.nextRoundStartsAt) {
           const remainingBreakMs = Math.max(500, room.series.nextRoundStartsAt - now);
@@ -3828,10 +5912,79 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
 
   restoreRoomsFromSnapshot();
 
+  function cleanupIdleAndStaleRooms() {
+    const now = Date.now();
+    let cleanedCount = 0;
+
+    for (const room of Array.from(rooms.values())) {
+      if (room.players.size === 0) {
+        deleteRoomIfEmpty(room);
+        cleanedCount += 1;
+        continue;
+      }
+
+      const anyConnected = hasConnectedSocket(room);
+      if (!anyConnected) {
+        if (room.allDisconnectedAt === null) {
+          room.allDisconnectedAt = now;
+        }
+        if (now - room.allDisconnectedAt >= ABANDONED_ALL_DISCONNECTED_MS) {
+          destroyRoom(room);
+          cleanedCount += 1;
+          continue;
+        }
+      } else {
+        room.allDisconnectedAt = null;
+      }
+
+      if (room.status === 'waiting' || room.status === 'round_end' || room.status === 'series_end') {
+        if (now - room.lastActivityAt >= IDLE_LOBBY_ROOM_TTL_MS) {
+          destroyRoom(room, 'Phòng đã tự động đóng do không có hoạt động quá 20 phút.');
+          cleanedCount += 1;
+          continue;
+        }
+      } else if (room.status === 'playing' || room.status === 'countdown') {
+        const roundElapsedMs = room.round?.startedAt ? now - room.round.startedAt : now - room.lastActivityAt;
+        const maxRoundMs = (room.round?.durationMs ?? ROUND_DURATION_MS) + 2 * 60_000;
+        if (room.status === 'playing' && room.round?.startedAt && roundElapsedMs >= maxRoundMs) {
+          finishRound(room, 'timeout');
+        } else if (
+          now - room.lastActivityAt >= IDLE_PLAYING_ROOM_TTL_MS ||
+          roundElapsedMs >= HARD_MAX_MATCH_TTL_MS
+        ) {
+          destroyRoom(room, 'Trận đấu đã tự động đóng do chạy quá lâu không có hoạt động.');
+          cleanedCount += 1;
+          continue;
+        }
+      }
+    }
+
+    for (const [pId, rId] of playerToRoom.entries()) {
+      const r = rooms.get(rId);
+      if (!r || !r.players.has(pId)) {
+        playerToRoom.delete(pId);
+      }
+    }
+
+    for (const [sockId, bucket] of socketRates.entries()) {
+      if (!io.sockets.sockets.has(sockId) && now > bucket.resetAt + 60_000) {
+        socketRates.delete(sockId);
+      }
+    }
+
+    if (cleanedCount > 0) {
+      console.log(`[Tốc Đố] Đã dọn dẹp ${cleanedCount} phòng nhàn rỗi/treo ngầm.`);
+    }
+  }
+
+  const roomCleanupTimer = setInterval(cleanupIdleAndStaleRooms, ROOM_CLEANUP_INTERVAL_MS);
+  roomCleanupTimer.unref();
+
   let shuttingDown = false;
   const handleShutdownSignal = () => {
     if (shuttingDown) return;
     shuttingDown = true;
+    clearInterval(roomCleanupTimer);
     persistRoomsNow();
     httpServer.close(() => {
       process.exit(0);
@@ -3847,9 +6000,64 @@ Soạn 1 bộ đề gồm ĐÚNG 15 câu hỏi trắc nghiệm (4 đáp án A, B
       process.env.NODE_ENV === 'production' ||
       process.env.npm_lifecycle_event === 'start';
 
-    if (isProd && fs.existsSync(distDir)) {
-      app.use(express.static(distDir));
-      app.get('*', (_req, res) => {
+    const getLatestMtimeMs = (targetPath: string): number => {
+      try {
+        const st = fs.statSync(targetPath);
+        if (!st.isDirectory()) return st.mtimeMs;
+        let maxMtime = st.mtimeMs;
+        for (const entry of fs.readdirSync(targetPath, { withFileTypes: true })) {
+          if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === 'dist') continue;
+          const childMtime = getLatestMtimeMs(path.join(targetPath, entry.name));
+          if (childMtime > maxMtime) maxMtime = childMtime;
+        }
+        return maxMtime;
+      } catch {
+        return 0;
+      }
+    };
+
+    const isDistFresh = (): boolean => {
+      const distIndex = path.join(distDir, 'index.html');
+      if (!fs.existsSync(distIndex)) return false;
+      try {
+        const distMtime = fs.statSync(distIndex).mtimeMs;
+        const clientRoots = ['src', 'public', 'index.html', 'vite.config.ts', 'package.json'];
+        for (const rel of clientRoots) {
+          const full = path.resolve(__dirname, rel);
+          if (fs.existsSync(full) && getLatestMtimeMs(full) > distMtime + 500) {
+            return false;
+          }
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    if ((isProd || isDistFresh()) && fs.existsSync(distDir)) {
+      app.use(
+        express.static(distDir, {
+          index: false,
+          setHeaders: (res, filePath) => {
+            if (filePath.endsWith(`${path.sep}index.html`)) {
+              res.setHeader('Cache-Control', 'no-cache');
+            } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+              res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+            } else {
+              res.setHeader('Cache-Control', 'public, max-age=3600');
+            }
+          },
+        }),
+      );
+      app.get('*', (req, res, next) => {
+        if (req.path.startsWith('/api/') || req.path.startsWith('/socket.io')) {
+          return next();
+        }
+        if (req.path.startsWith('/assets/')) {
+          res.setHeader('Cache-Control', 'no-store');
+          return res.status(404).type('text/plain').send('Asset not found');
+        }
+        res.setHeader('Cache-Control', 'no-cache');
         res.sendFile(path.join(distDir, 'index.html'));
       });
     } else {

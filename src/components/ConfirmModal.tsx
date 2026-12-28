@@ -44,7 +44,7 @@ export function ConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05100B]/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05100B]/60 backdrop-blur-sm m3-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"

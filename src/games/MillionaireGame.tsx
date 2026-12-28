@@ -505,6 +505,7 @@ export function MillionaireGame({
 
                   <AvatarBadge
                     avatarId={p.avatarId}
+                    avatarUrl={p.avatarUrl}
                     size="xs"
                     dimmed={!p.alive && !p.stopped}
                   />

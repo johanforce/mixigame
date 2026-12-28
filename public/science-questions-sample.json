@@ -1,0 +1,112 @@
+{
+  "questions": [
+    {
+      "category": "chemistry",
+      "subtopic": "nguyen_to",
+      "difficulty": "easy",
+      "question": "Nguyên tố nào nhẹ nhất trong bảng tuần hoàn hóa học?",
+      "optionA": "Heli (He)",
+      "optionB": "Hiđrô (H)",
+      "optionC": "Oxi (O)",
+      "optionD": "Nitơ (N)",
+      "correctOption": "B",
+      "explanation": "Hiđrô (H) có số hiệu nguyên tử bằng 1 và nguyên tử khối khoảng 1,008 u."
+    },
+    {
+      "category": "physics",
+      "subtopic": "co_hoc",
+      "difficulty": "easy",
+      "question": "Đơn vị đo lực trong hệ đo lường quốc tế SI là gì?",
+      "optionA": "Joule (J)",
+      "optionB": "Watt (W)",
+      "optionC": "Newton (N)",
+      "optionD": "Pascal (Pa)",
+      "correctOption": "C",
+      "explanation": "Lực được đo bằng đơn vị Newton (N), đặt theo tên nhà vật lý Isaac Newton."
+    },
+    {
+      "category": "biology",
+      "subtopic": "te_bao",
+      "difficulty": "medium",
+      "question": "Bào quan nào được ví như 'nhà máy năng lượng' của tế bào nhân thực?",
+      "optionA": "Ti thể",
+      "optionB": "Không bào",
+      "optionC": "Lưới nội chất",
+      "optionD": "Bộ máy Golgi",
+      "correctOption": "A",
+      "explanation": "Ti thể thực hiện hô hấp tế bào để tổng hợp ATP cung cấp năng lượng cho tế bào."
+    },
+    {
+      "category": "sports",
+      "subtopic": "olympic",
+      "difficulty": "easy",
+      "question": "Thế vận hội Olympic hiện đại được tổ chức định kỳ bao nhiêu năm một lần?",
+      "optionA": "2 năm",
+      "optionB": "3 năm",
+      "optionC": "4 năm",
+      "optionD": "5 năm",
+      "correctOption": "C",
+      "explanation": "Olympic mùa hè và mùa đông đều diễn ra theo chu kỳ 4 năm một lần."
+    },
+    {
+      "category": "football",
+      "subtopic": "world_cup",
+      "difficulty": "easy",
+      "question": "Quốc gia nào đang giữ kỷ lục vô địch World Cup bóng đá nam nhiều lần nhất (5 lần)?",
+      "optionA": "Đức",
+      "optionB": "Ý",
+      "optionC": "Argentina",
+      "optionD": "Brazil",
+      "correctOption": "D",
+      "explanation": "Brazil đã vô địch World Cup 5 lần vào các năm 1958, 1962, 1970, 1994 và 2002."
+    },
+    {
+      "category": "literature",
+      "subtopic": "van_hoc_vn",
+      "difficulty": "easy",
+      "question": "Ai là tác giả của kiệt tác Truyện Kiều?",
+      "optionA": "Nguyễn Du",
+      "optionB": "Nguyễn Trãi",
+      "optionC": "Hồ Xuân Hương",
+      "optionD": "Nguyễn Đình Chiểu",
+      "correctOption": "A",
+      "explanation": "Đại thi hào Nguyễn Du sáng tác Truyện Kiều (Đoạn trường tân thanh) bằng chữ Nôm."
+    },
+    {
+      "category": "history",
+      "subtopic": "lich_su_vn",
+      "difficulty": "easy",
+      "question": "Chiến thắng Điện Biên Phủ lịch sử diễn ra vào năm nào?",
+      "optionA": "1945",
+      "optionB": "1954",
+      "optionC": "1968",
+      "optionD": "1975",
+      "correctOption": "B",
+      "explanation": "Chiến thắng Điện Biên Phủ kết thúc thắng lợi vào ngày 7/5/1954."
+    },
+    {
+      "category": "famous_people",
+      "subtopic": "khoa_hoc",
+      "difficulty": "easy",
+      "question": "Nhà bác học nào nổi tiếng với thuyết tương đối và công thức E = mc²?",
+      "optionA": "Isaac Newton",
+      "optionB": "Nikola Tesla",
+      "optionC": "Albert Einstein",
+      "optionD": "Galileo Galilei",
+      "correctOption": "C",
+      "explanation": "Albert Einstein công bố thuyết tương đối hẹp năm 1905 kèm hệ thức E = mc²."
+    },
+    {
+      "category": "develop",
+      "subtopic": "git",
+      "difficulty": "easy",
+      "question": "Lệnh Git nào dùng để tải các thay đổi mới nhất từ kho lưu trữ từ xa và gộp vào nhánh hiện tại?",
+      "optionA": "git push",
+      "optionB": "git pull",
+      "optionC": "git commit",
+      "optionD": "git init",
+      "correctOption": "B",
+      "explanation": "git pull tương đương với việc chạy git fetch rồi git merge vào nhánh đang đứng."
+    }
+  ]
+}

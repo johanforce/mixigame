@@ -25,8 +25,8 @@ import { formatClock, formatElapsed } from '../utils/format';
 import { formatVnd } from '../utils/millionaireDeck';
 import { sound } from '../utils/sound';
 
-const TROPHY_CREST_URL = '/src/assets/images/noel_trophy_crest_1797577766499.jpg';
-const REINDEER_EMBLEM_URL = '/src/assets/images/noel_reindeer_emblem_1797578371846.jpg';
+const TROPHY_CREST_URL = '/src/assets/images/tet_mai_emblem_1798277002938.jpg';
+const TET_LANTERN_EMBLEM_URL = '/src/assets/images/tet_lantern_hearth_1798277002139.jpg';
 
 interface ResultsScreenProps {
   room: RoomPublicState;
@@ -102,6 +102,9 @@ export function ResultsScreen({
 
   const isMillionaireRound = round?.gameType === 'millionaire';
   const isBomberRound = round?.gameType === 'bomber';
+  const isTankPvpRound = round?.gameType === 'tankpvp';
+  const isGunboundRound = round?.gameType === 'gunbound';
+  const isSupermindRound = round?.gameType === 'supermind';
 
   const podiumTop3 = isFinalSeries
     ? seriesWinners.slice(0, 3).map((s, idx) => ({
@@ -109,6 +112,7 @@ export function ResultsScreen({
         id: s.playerId,
         name: s.name,
         avatarId: s.avatarId,
+        avatarUrl: s.avatarUrl,
         time: formatElapsed(s.totalTimeMs),
         sub: `${s.totalMoves} điểm/bước tổng`,
       }))
@@ -118,20 +122,39 @@ export function ResultsScreen({
           id: e.playerId,
           name: e.name,
           avatarId: e.avatarId,
+          avatarUrl: e.avatarUrl,
           time: isMillionaireRound
             ? `${e.correctCount ?? 0}/15 câu`
-            : isBomberRound
-              ? `${e.bomberWins ?? 0}/2 ván`
-              : formatElapsed(e.finishTimeMs),
+            : isSupermindRound
+              ? `${e.supermindScore ?? e.score ?? 0} điểm`
+              : isTankPvpRound
+                ? `${e.tankpvpKills ?? 0}/${e.tankpvpDeaths ?? 0} K/D`
+                : isGunboundRound
+                  ? `${e.gunboundKills ?? 0} hạ · ${e.gunboundBunges ?? 0} Bunge`
+                : isBomberRound
+                  ? `${e.bomberWins ?? 0}/2 ván`
+                  : formatElapsed(e.finishTimeMs),
           sub: isMillionaireRound
             ? `${formatElapsed(e.finishTimeMs)} · ${formatVnd(e.prizeWon)}`
-            : isBomberRound
-              ? `${e.bomberKills ?? 0} hạ gục${
-                  round?.bomber?.matchMode === 'team' && e.bomberTeam
-                    ? ` · ${e.bomberTeam === 'red' ? 'Đội Đỏ' : 'Đội Xanh'}`
-                    : ''
+            : isSupermindRound
+              ? `${e.supermindCorrect ?? e.correctCount ?? 0} đúng${
+                  e.supermindWonByOT
+                    ? ' · Thắng OT'
+                    : e.supermindEliminatedRound
+                      ? ` · Loại V${e.supermindEliminatedRound}`
+                      : ' · Quán quân'
                 }`
-              : `${e.moves} bước`,
+              : isTankPvpRound
+                ? `${e.tankpvpDamageDealt ?? 0} DMG · ${e.tankpvpCoinsEarned ?? 0} xu · ${e.tankpvpStarsEarned ?? e.tankpvpStars ?? 0}★${
+                    e.tankpvpTeam ? ` · ${e.tankpvpTeam === 'red' ? 'Đội Đỏ' : 'Đội Xanh'}` : ''
+                  }`
+                : isBomberRound
+                  ? `${e.bomberKills ?? 0} hạ gục${
+                      round?.bomber?.matchMode === 'team' && e.bomberTeam
+                        ? ` · ${e.bomberTeam === 'red' ? 'Đội Đỏ' : 'Đội Xanh'}`
+                        : ''
+                    }`
+                  : `${e.moves} bước`,
         }))
       : [];
 
@@ -173,10 +196,10 @@ export function ResultsScreen({
             <button
               type="button"
               onClick={onToggleSound}
-              className="w-11 h-11 rounded-xl hover:bg-white/10 text-amber-100/80 hover:text-white inline-flex items-center justify-center transition-colors"
+              className="m3-icon-btn"
               aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             >
-              {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5 text-slate-500" />}
+              {soundEnabled ? <Volume2 className="w-[18px] h-[18px]" /> : <VolumeX className="w-[18px] h-[18px]" />}
             </button>
           </div>
         </div>
@@ -188,26 +211,26 @@ export function ResultsScreen({
         {showConfetti && (
           <div className="flex items-center justify-center gap-4">
             <ChristmasTreeSvg className="w-12 h-12 sm:w-14 sm:h-14 hidden sm:block drop-shadow-md" />
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden border-2 border-[#F5C451]/70 bg-[#132E21] shadow-xl shadow-[#D92B3A]/20">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#E5B44B] bg-[#5C1216] shadow-xl">
               {!trophyImgError ? (
                 <img
                   src={TROPHY_CREST_URL}
-                  alt="Cúp Vô Địch Giáng Sinh"
+                  alt="Ấn triện hoa mai vàng chúc mừng vô địch"
                   referrerPolicy="no-referrer"
                   onError={() => setTrophyImgError(true)}
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#F5C451]/30 to-[#D92B3A]/35">
-                  <Trophy className="w-10 h-10 text-[#F5C451]" />
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#E5B44B]/30 to-[#A61C24]/35">
+                  <Trophy className="w-10 h-10 text-[#E5B44B]" />
                 </div>
               )}
             </div>
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border-2 border-[#D92B3A]/70 bg-[#132E21] shadow-lg hidden sm:block">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border-2 border-[#A61C24]/70 bg-[#FAF5EB] shadow-lg hidden sm:block">
               {!reindeerImgError ? (
                 <img
-                  src={REINDEER_EMBLEM_URL}
-                  alt="Huy hiệu Tuần Lộc Chúc Mừng"
+                  src={TET_LANTERN_EMBLEM_URL}
+                  alt="Đèn lồng đỏ chúc mừng xuân mới"
                   referrerPolicy="no-referrer"
                   onError={() => setReindeerImgError(true)}
                   className="w-full h-full object-cover"
@@ -301,16 +324,25 @@ export function ResultsScreen({
                 {round?.endedReason === 'timeout' ? ' · Hết giờ' : ''}
               </p>
               <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-white">
-                {isBomberRound && round?.bomber?.matchMode === 'team'
-                  ? round.bomber.teamScores.red > round.bomber.teamScores.blue
-                    ? `Đội Đỏ thắng (${round.bomber.teamScores.red}–${round.bomber.teamScores.blue})`
-                    : round.bomber.teamScores.blue > round.bomber.teamScores.red
-                      ? `Đội Xanh thắng (${round.bomber.teamScores.blue}–${round.bomber.teamScores.red})`
-                      : `Hòa (${round.bomber.teamScores.red}–${round.bomber.teamScores.blue})`
-                  : singleWinners.length > 0
-                    ? 'Bảng xếp hạng cuối'
-                    : 'Chưa ai hoàn thành'}
+                {isTankPvpRound && round?.tankpvp?.winnerTeam
+                  ? round.tankpvp.winnerTeam === 'red'
+                    ? 'Đội Đỏ thắng!'
+                    : round.tankpvp.winnerTeam === 'blue'
+                      ? 'Đội Xanh thắng!'
+                      : 'Hòa!'
+                  : isBomberRound && round?.bomber?.matchMode === 'team'
+                    ? round.bomber.teamScores.red > round.bomber.teamScores.blue
+                      ? `Đội Đỏ thắng (${round.bomber.teamScores.red}–${round.bomber.teamScores.blue})`
+                      : round.bomber.teamScores.blue > round.bomber.teamScores.red
+                        ? `Đội Xanh thắng (${round.bomber.teamScores.blue}–${round.bomber.teamScores.red})`
+                        : `Hòa (${round.bomber.teamScores.red}–${round.bomber.teamScores.blue})`
+                    : singleWinners.length > 0
+                      ? 'Bảng xếp hạng cuối'
+                      : 'Chưa ai hoàn thành'}
               </h1>
+              {isTankPvpRound && round?.tankpvp?.winReason && (
+                <p className="text-sm text-amber-200/85">{round.tankpvp.winReason}</p>
+              )}
             </>
           )}
 
@@ -368,7 +400,7 @@ export function ResultsScreen({
                     <span className="text-2xl leading-none" aria-hidden="true">
                       {isFirst ? <Crown className="w-7 h-7 text-[#F5C451]" /> : medal}
                     </span>
-                    <AvatarBadge avatarId={item.avatarId} size={isFirst ? 'lg' : 'md'} />
+                    <AvatarBadge avatarId={item.avatarId} avatarUrl={item.avatarUrl} size={isFirst ? 'lg' : 'md'} />
                     <div className="font-display text-sm sm:text-base font-bold text-white truncate max-w-full">
                       {item.name}
                     </div>
@@ -472,7 +504,7 @@ export function ResultsScreen({
                         </td>
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-3 min-w-0">
-                            <AvatarBadge avatarId={s.avatarId} size="sm" dimmed={elim} />
+                            <AvatarBadge avatarId={s.avatarId} avatarUrl={s.avatarUrl} size="sm" dimmed={elim} />
                             <div className="min-w-0">
                               <div className="font-bold text-white truncate">
                                 {s.name}
@@ -502,6 +534,20 @@ export function ResultsScreen({
                                     <span className="text-slate-100 font-semibold">{formatElapsed(t)}</span>
                                     <span className="text-[10px] font-sans text-[#FBBF24]">
                                       {s.roundMoves[i] ?? 0}/15 câu
+                                    </span>
+                                  </span>
+                                ) : gId === 'tankpvp' ? (
+                                  <span className="inline-flex flex-col items-end leading-tight">
+                                    <span className="text-slate-100 font-semibold">{formatElapsed(t)}</span>
+                                    <span className="text-[10px] font-sans text-[#FBBF24]">
+                                      {s.roundMoves[i] ?? 0} hạ
+                                    </span>
+                                  </span>
+                                ) : gId === 'gunbound' ? (
+                                  <span className="inline-flex flex-col items-end leading-tight">
+                                    <span className="text-slate-100 font-semibold">{formatElapsed(t)}</span>
+                                    <span className="text-[10px] font-sans text-[#38BDF8]">
+                                      {s.roundMoves[i] ?? 0} hạ
                                     </span>
                                   </span>
                                 ) : gId === 'bomber' ? (
@@ -547,8 +593,304 @@ export function ResultsScreen({
           </section>
         )}
 
+        {/* Dedicated Tankzors PvP Post-Match KDA & Damage Table */}
+        {isFinalSingle && isTankPvpRound && round && (
+          <section className="rounded-3xl bg-[#132E21] border border-[#F5C451]/30 overflow-hidden shadow-xl">
+            <div className="santa-ribbon-strip h-1.5 w-full" aria-hidden="true" />
+            <div className="px-5 py-4 border-b border-[#F5C451]/15 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-base sm:text-lg font-bold text-white inline-flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-[#F5C451]" />
+                <span>Bảng KDA & Tổng Sát Thương Trận Đấu</span>
+              </h2>
+              <span className="text-xs text-amber-100/70 font-mono">
+                Xu & Sao: tổng kiếm được trong trận
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[760px] text-xs sm:text-sm">
+                <thead>
+                  <tr className="text-[11px] uppercase tracking-wide text-amber-100/65 border-b border-[#F5C451]/15 bg-[#0A1C13]/50">
+                    <th className="py-3 px-4 font-semibold">Người chơi</th>
+                    <th className="py-3 px-2 font-semibold text-center">Phe</th>
+                    <th className="py-3 px-2 font-semibold text-right text-emerald-300">K</th>
+                    <th className="py-3 px-2 font-semibold text-right text-red-300">D</th>
+                    <th className="py-3 px-2 font-semibold text-right text-sky-300">K/D</th>
+                    <th className="py-3 px-2 font-semibold text-right text-slate-300">Lính</th>
+                    <th className="py-3 px-2.5 font-semibold text-right text-orange-300">Gây DMG</th>
+                    <th className="py-3 px-2.5 font-semibold text-right text-rose-300">Nhận DMG</th>
+                    <th className="py-3 px-2.5 font-semibold text-right text-amber-300">Xu kiếm</th>
+                    <th className="py-3 px-2 font-semibold text-right text-yellow-300">Sao kiếm</th>
+                    <th className="py-3 px-4 font-semibold text-right">Kết quả</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F5C451]/10 font-mono tabular-nums">
+                  {round.entries
+                    .filter((e) => e.status !== 'spectating')
+                    .map((entry) => {
+                      const isMe = entry.playerId === myPlayerId;
+                      const k = entry.tankpvpKills ?? 0;
+                      const d = entry.tankpvpDeaths ?? 0;
+                      const sk = entry.tankpvpSoldierKills ?? 0;
+                      const dmg = entry.tankpvpDamageDealt ?? 0;
+                      const taken = entry.tankpvpDamageTaken ?? 0;
+                      const coinsEarned = entry.tankpvpCoinsEarned ?? 0;
+                      const starsEarned = entry.tankpvpStarsEarned ?? entry.tankpvpStars ?? 0;
+                      const ratio = d === 0 ? k.toFixed(1) : (k / d).toFixed(2);
+                      const isRed = entry.tankpvpTeam === 'red';
+                      return (
+                        <tr
+                          key={entry.playerId}
+                          className={`${isMe ? 'bg-[#D92B3A]/14' : ''}`}
+                        >
+                          <td className="py-3 px-4 font-sans">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <AvatarBadge avatarId={entry.avatarId} avatarUrl={entry.avatarUrl} size="sm" />
+                              <span className="font-bold text-white truncate">
+                                {entry.name}
+                                {isMe && (
+                                  <span className="text-xs font-normal text-[#F5C451] ml-1.5">(Bạn)</span>
+                                )}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-2 text-center font-sans">
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded-md text-[11px] font-bold border ${
+                                isRed
+                                  ? 'bg-red-950/70 border-red-400/40 text-red-300'
+                                  : 'bg-blue-950/70 border-blue-400/40 text-blue-300'
+                              }`}
+                            >
+                              {isRed ? 'Đội Đỏ' : entry.tankpvpTeam === 'blue' ? 'Đội Xanh' : '—'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-2 text-right font-extrabold text-emerald-300">{k}</td>
+                          <td className="py-3 px-2 text-right font-bold text-red-300">{d}</td>
+                          <td className="py-3 px-2 text-right text-sky-200">{ratio}</td>
+                          <td className="py-3 px-2 text-right text-slate-200">{sk}</td>
+                          <td className="py-3 px-2.5 text-right font-extrabold text-orange-300">
+                            {dmg.toLocaleString('vi-VN')}
+                          </td>
+                          <td className="py-3 px-2.5 text-right font-bold text-rose-300">
+                            {taken.toLocaleString('vi-VN')}
+                          </td>
+                          <td className="py-3 px-2.5 text-right font-extrabold text-amber-300">
+                            {coinsEarned.toLocaleString('vi-VN')}
+                          </td>
+                          <td className="py-3 px-2 text-right font-extrabold text-yellow-300">{starsEarned}★</td>
+                          <td className="py-3 px-4 text-right font-sans">
+                            {entry.tankpvpWinner ? (
+                              <span className="text-xs font-extrabold text-[#22C55E]">Thắng</span>
+                            ) : round.tankpvp?.winnerTeam === 'draw' ? (
+                              <span className="text-xs font-bold text-amber-200">Hòa</span>
+                            ) : (
+                              <span className="text-xs font-semibold text-slate-400">Thua</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+                <tfoot className="bg-[#0A1C13]/70 border-t border-[#F5C451]/25 font-mono tabular-nums text-xs">
+                  {(['red', 'blue'] as const).map((team) => {
+                    const tp = round.entries.filter(
+                      (e) => e.status !== 'spectating' && e.tankpvpTeam === team,
+                    );
+                    if (tp.length === 0) return null;
+                    const tk = tp.reduce((s, e) => s + (e.tankpvpKills ?? 0), 0);
+                    const td = tp.reduce((s, e) => s + (e.tankpvpDeaths ?? 0), 0);
+                    const tsk = tp.reduce((s, e) => s + (e.tankpvpSoldierKills ?? 0), 0);
+                    const tdmg = tp.reduce((s, e) => s + (e.tankpvpDamageDealt ?? 0), 0);
+                    const ttaken = tp.reduce((s, e) => s + (e.tankpvpDamageTaken ?? 0), 0);
+                    const tcoins = tp.reduce((s, e) => s + (e.tankpvpCoinsEarned ?? 0), 0);
+                    const tstars = tp.reduce((s, e) => s + (e.tankpvpStarsEarned ?? e.tankpvpStars ?? 0), 0);
+                    const tRatio = td === 0 ? tk.toFixed(1) : (tk / td).toFixed(2);
+                    const won = round.tankpvp?.winnerTeam === team;
+                    return (
+                      <tr key={team}>
+                        <td
+                          colSpan={2}
+                          className={`py-2.5 px-4 font-sans font-extrabold ${
+                            team === 'red' ? 'text-red-300' : 'text-blue-300'
+                          }`}
+                        >
+                          Tổng {team === 'red' ? 'Đội Đỏ' : 'Đội Xanh'}
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-extrabold text-emerald-300">{tk}</td>
+                        <td className="py-2.5 px-2 text-right font-bold text-red-300">{td}</td>
+                        <td className="py-2.5 px-2 text-right text-sky-200">{tRatio}</td>
+                        <td className="py-2.5 px-2 text-right text-slate-200">{tsk}</td>
+                        <td className="py-2.5 px-2.5 text-right font-extrabold text-orange-300">
+                          {tdmg.toLocaleString('vi-VN')}
+                        </td>
+                        <td className="py-2.5 px-2.5 text-right font-bold text-rose-300">
+                          {ttaken.toLocaleString('vi-VN')}
+                        </td>
+                        <td className="py-2.5 px-2.5 text-right font-extrabold text-amber-300">
+                          {tcoins.toLocaleString('vi-VN')}
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-extrabold text-yellow-300">{tstars}★</td>
+                        <td className="py-2.5 px-4 text-right font-sans font-bold">
+                          {won ? (
+                            <span className="text-[#22C55E]">Chiến thắng</span>
+                          ) : round.tankpvp?.winnerTeam === 'draw' ? (
+                            <span className="text-amber-200">Hòa</span>
+                          ) : (
+                            <span className="text-slate-400">Thất bại</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tfoot>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {/* Dedicated Gunbound Post-Match Table (Humans + Bots) */}
+        {isFinalSingle && isGunboundRound && round && (
+          <section className="rounded-3xl bg-gradient-to-b from-[#233354] to-[#141F36] border border-[#93A7C4]/45 overflow-hidden shadow-xl">
+            <div
+              className="h-2 w-full bg-repeat-x"
+              style={{ backgroundImage: 'url(/assets/gunbound-ui/progress.png)', backgroundSize: 'auto 100%' }}
+              aria-hidden="true"
+            />
+            <div className="px-5 py-3.5 border-b border-[#93A7C4]/25 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-base sm:text-lg font-bold text-white inline-flex items-center gap-2.5">
+                <img
+                  src="/assets/gunbound-ui/vc_anim_0.png"
+                  alt=""
+                  className="w-6 h-8 object-contain shrink-0"
+                  aria-hidden="true"
+                />
+                <span>Bảng Kết Quả Gunbound Thor’s Hammer</span>
+              </h2>
+              <span className="text-xs text-[#DCE6F5] font-mono font-bold">
+                {round.gunbound?.winnerTeam === 'red'
+                  ? 'Đội Đỏ Chiến Thắng'
+                  : round.gunbound?.winnerTeam === 'blue'
+                    ? 'Đội Xanh Chiến Thắng'
+                    : 'Hòa'}
+              </span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[600px] text-xs sm:text-sm">
+                <thead>
+                  <tr className="text-[11px] uppercase tracking-wide text-[#B8C5D8] border-b border-[#93A7C4]/20 bg-[#121C32]/70">
+                    <th className="py-3 px-4 font-semibold">Chiến binh</th>
+                    <th className="py-3 px-2 font-semibold text-center">Phe</th>
+                    <th className="py-3 px-2 font-semibold text-center">Xe</th>
+                    <th className="py-3 px-2 font-semibold text-right text-emerald-300">Hạ gục</th>
+                    <th className="py-3 px-2 font-semibold text-right text-amber-300">Bunge</th>
+                    <th className="py-3 px-2.5 font-semibold text-right text-orange-300">Sát thương</th>
+                    <th className="py-3 px-4 font-semibold text-right">Kết quả</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#93A7C4]/15 font-mono tabular-nums">
+                  {(() => {
+                    const entryById = new Map(round.entries.map((e) => [e.playerId, e]));
+                    const rows =
+                      round.gunbound?.players && round.gunbound.players.length > 0
+                        ? [...round.gunbound.players].sort((a, b) => {
+                            const aWin = a.team === round.gunbound?.winnerTeam ? 1 : 0;
+                            const bWin = b.team === round.gunbound?.winnerTeam ? 1 : 0;
+                            if (bWin !== aWin) return bWin - aWin;
+                            if (b.kills !== a.kills) return b.kills - a.kills;
+                            if (b.bunges !== a.bunges) return b.bunges - a.bunges;
+                            return b.damageDealt - a.damageDealt;
+                          })
+                        : round.entries
+                            .filter((e) => e.status !== 'spectating')
+                            .map((e) => ({
+                              playerId: e.playerId,
+                              name: e.name,
+                              avatar: e.avatarId,
+                              team: e.gunboundTeam ?? 'red',
+                              mobile: e.gunboundMobile ?? 'armor',
+                              kills: e.gunboundKills ?? 0,
+                              bunges: e.gunboundBunges ?? 0,
+                              damageDealt: e.gunboundDamageDealt ?? 0,
+                              isBot: false,
+                            }));
+
+                    return rows.map((p) => {
+                      const entry = entryById.get(p.playerId);
+                      const isMe = p.playerId === myPlayerId;
+                      const isRed = p.team === 'red';
+                      const won =
+                        round.gunbound?.winnerTeam === 'red' || round.gunbound?.winnerTeam === 'blue'
+                          ? p.team === round.gunbound.winnerTeam
+                          : Boolean(entry?.gunboundWinner);
+                      return (
+                        <tr key={p.playerId} className={isMe ? 'bg-[#38BDF8]/12' : ''}>
+                          <td className="py-3 px-4 font-sans">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <AvatarBadge
+                                avatarId={entry?.avatarId ?? p.avatar ?? 'bear'}
+                                avatarUrl={entry?.avatarUrl}
+                                size="sm"
+                              />
+                              <span className="font-bold text-white truncate">
+                                {p.name}
+                                {p.isBot && (
+                                  <span className="text-[11px] font-mono text-amber-300 ml-1.5">
+                                    [BOT]
+                                  </span>
+                                )}
+                                {isMe && (
+                                  <span className="text-xs font-normal text-[#38BDF8] ml-1.5">
+                                    (Bạn)
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-2 text-center font-sans">
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded-md text-[11px] font-bold border ${
+                                isRed
+                                  ? 'bg-red-950/70 border-red-400/40 text-red-300'
+                                  : 'bg-blue-950/70 border-blue-400/40 text-blue-300'
+                              }`}
+                            >
+                              {isRed ? 'Đội Đỏ' : 'Đội Xanh'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-2 text-center font-sans uppercase text-xs text-slate-200 font-bold">
+                            {p.mobile}
+                          </td>
+                          <td className="py-3 px-2 text-right font-extrabold text-emerald-300">
+                            {p.kills}
+                          </td>
+                          <td className="py-3 px-2 text-right font-bold text-amber-300">
+                            {p.bunges}
+                          </td>
+                          <td className="py-3 px-2.5 text-right font-extrabold text-orange-300">
+                            {Math.round(p.damageDealt).toLocaleString('vi-VN')}
+                          </td>
+                          <td className="py-3 px-4 text-right font-sans">
+                            {won ? (
+                              <span className="text-xs font-extrabold text-[#22C55E]">Thắng</span>
+                            ) : round.gunbound?.winnerTeam === 'draw' ? (
+                              <span className="text-xs font-bold text-amber-200">Hòa</span>
+                            ) : (
+                              <span className="text-xs font-semibold text-slate-400">Thua</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    });
+                  })()}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
         {/* Current / Single Round Leaderboard */}
-        {(isWaitingForOthers || isFinalSingle) && round && (
+        {(isWaitingForOthers || (isFinalSingle && !isTankPvpRound && !isGunboundRound)) && round && (
           <section className="rounded-3xl bg-[#132E21] border border-[#F5C451]/20 overflow-hidden shadow-xl">
             <div className="santa-ribbon-strip h-1.5 w-full" aria-hidden="true" />
             <div className="px-5 py-4 border-b border-[#F5C451]/15 flex items-center justify-between gap-2">
@@ -599,7 +941,7 @@ export function ResultsScreen({
                         {showProgressRank ? `#${idx + 1}` : '—'}
                       </span>
 
-                      <AvatarBadge avatarId={entry.avatarId} size="sm" dimmed={failed || spectating || !entry.connected} />
+                      <AvatarBadge avatarId={entry.avatarId} avatarUrl={entry.avatarUrl} size="sm" dimmed={failed || spectating || !entry.connected} />
 
                       <div className="min-w-0 flex-1">
                         <div className="text-sm font-bold text-white truncate">
@@ -641,6 +983,82 @@ export function ResultsScreen({
                                     ? 'Về đích 15/15'
                                     : 'Dừng bước'}
                               </span>
+                            </div>
+                          ) : isSupermindRound ? (
+                            <div className="text-xs text-slate-300 font-mono tabular-nums">
+                              <span className="text-[#FBBF24] font-bold">
+                                {entry.supermindScore ?? entry.score ?? 0} điểm
+                              </span>
+                              {' · '}
+                              <span>{entry.supermindCorrect ?? entry.correctCount ?? 0} câu đúng</span>
+                              {' · '}
+                              <span className="font-sans text-slate-400">
+                                {entry.supermindIsWinner
+                                  ? entry.supermindWonByOT
+                                    ? 'Quán quân (Thắng OT)'
+                                    : 'Quán quân Siêu Trí Tuệ'
+                                  : entry.supermindEliminatedRound
+                                    ? `Loại ở Vòng ${entry.supermindEliminatedRound}`
+                                    : 'Hoàn thành'}
+                              </span>
+                            </div>
+                          ) : isGunboundRound ? (
+                            <div className="text-xs text-slate-300 font-mono tabular-nums">
+                              <span className="text-emerald-300 font-bold">
+                                {entry.gunboundKills ?? 0} hạ
+                              </span>
+                              {' · '}
+                              <span className="text-amber-300 font-bold">
+                                {entry.gunboundBunges ?? 0} Bunge
+                              </span>
+                              {' · '}
+                              <span className="text-orange-300 font-bold">
+                                {entry.gunboundDamageDealt ?? 0} DMG
+                              </span>
+                              {entry.gunboundTeam && (
+                                <>
+                                  {' · '}
+                                  <span
+                                    className={
+                                      entry.gunboundTeam === 'red' ? 'text-[#F87171]' : 'text-[#38BDF8]'
+                                    }
+                                  >
+                                    {entry.gunboundTeam === 'red' ? 'Đội Đỏ' : 'Đội Xanh'}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                          ) : isTankPvpRound ? (
+                            <div className="text-xs text-slate-300 font-mono tabular-nums">
+                              <span className="text-emerald-300 font-bold">
+                                {entry.tankpvpKills ?? 0}K
+                              </span>
+                              {' / '}
+                              <span className="text-red-300 font-bold">
+                                {entry.tankpvpDeaths ?? 0}D
+                              </span>
+                              {' · '}
+                              <span className="text-orange-300 font-bold">
+                                {entry.tankpvpDamageDealt ?? 0} DMG
+                              </span>
+                              {' · '}
+                              <span>{entry.tankpvpSoldierKills ?? 0} lính</span>
+                              {' · '}
+                              <span className="text-amber-300">{entry.tankpvpCoinsEarned ?? 0} xu</span>
+                              {' · '}
+                              <span className="text-yellow-300">{entry.tankpvpStarsEarned ?? entry.tankpvpStars ?? 0}★</span>
+                              {entry.tankpvpTeam && (
+                                <>
+                                  {' · '}
+                                  <span
+                                    className={
+                                      entry.tankpvpTeam === 'red' ? 'text-[#F87171]' : 'text-[#38BDF8]'
+                                    }
+                                  >
+                                    {entry.tankpvpTeam === 'red' ? 'Đội Đỏ' : 'Đội Xanh'}
+                                  </span>
+                                </>
+                              )}
                             </div>
                           ) : isBomberRound ? (
                             <div className="text-xs text-slate-300 font-mono tabular-nums">
@@ -711,6 +1129,41 @@ export function ResultsScreen({
                             </span>
                             <span className="font-mono tabular-nums text-xs font-semibold text-[#22C55E]">
                               {formatElapsed(entry.finishTimeMs)}
+                            </span>
+                          </div>
+                        ) : isSupermindRound ? (
+                          <div className="inline-flex flex-col items-end leading-tight">
+                            <span className="font-mono tabular-nums text-base font-extrabold text-[#FBBF24]">
+                              {entry.supermindScore ?? entry.score ?? 0} điểm
+                            </span>
+                            <span className="font-mono tabular-nums text-xs font-semibold text-[#22C55E]">
+                              {entry.supermindCorrect ?? entry.correctCount ?? 0} đúng
+                            </span>
+                          </div>
+                        ) : isGunboundRound ? (
+                          <div className="inline-flex flex-col items-end leading-tight">
+                            <span
+                              className={`font-mono tabular-nums text-base font-extrabold ${
+                                entry.gunboundWinner ? 'text-[#22C55E]' : 'text-slate-300'
+                              }`}
+                            >
+                              {entry.gunboundWinner ? 'CHIẾN THẮNG' : `${entry.gunboundKills ?? 0} hạ`}
+                            </span>
+                            <span className="font-mono tabular-nums text-xs font-semibold text-sky-300">
+                              {entry.gunboundBunges ?? 0} Bunge · {entry.gunboundDamageDealt ?? 0} DMG
+                            </span>
+                          </div>
+                        ) : isTankPvpRound ? (
+                          <div className="inline-flex flex-col items-end leading-tight">
+                            <span
+                              className={`font-mono tabular-nums text-base font-extrabold ${
+                                entry.tankpvpWinner ? 'text-[#22C55E]' : 'text-slate-300'
+                              }`}
+                            >
+                              {entry.tankpvpWinner ? 'CHIẾN THẮNG' : `${entry.tankpvpKills ?? 0} hạ`}
+                            </span>
+                            <span className="font-mono tabular-nums text-xs font-semibold text-[#FBBF24]">
+                              {entry.tankpvpCoinsEarned ?? 0} xu · {entry.tankpvpStarsEarned ?? entry.tankpvpStars ?? 0}★
                             </span>
                           </div>
                         ) : isBomberRound ? (

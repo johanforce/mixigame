@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 import {
   Edit3,
+  FlaskConical,
+  Gamepad2,
   Lock,
   Play,
   Plus,
   RefreshCw,
   Search,
+  Trophy,
   Users,
   Volume2,
   VolumeX,
@@ -21,7 +24,9 @@ import { sound } from '../utils/sound';
 
 interface LobbyScreenProps {
   playerName: string;
+  tagName?: string;
   avatarId: number;
+  avatarUrl?: string | null;
   rooms: LobbyRoomSummary[];
   loading: boolean;
   connected: boolean;
@@ -32,6 +37,9 @@ interface LobbyScreenProps {
   onToggleSound: () => void;
   onToggleSnow: () => void;
   onEditProfile: () => void;
+  onOpenScienceImport?: () => void;
+  onOpenHallOfFame?: () => void;
+  onOpenTankzors?: () => void;
   onRefresh: () => void;
   onCreateRoom: (payload: {
     roomName: string;
@@ -41,15 +49,17 @@ interface LobbyScreenProps {
   onJoinRoom: (roomId: string, password?: string) => Promise<string | null>;
 }
 
-type LobbyFilterTab = 'all' | 'waiting' | 'bomber' | 'series';
+type LobbyFilterTab = 'all' | 'waiting' | 'gunbound' | 'tankpvp' | 'bomber' | 'series';
 
-const HERO_ART_URL = '/assets/christmas/holiday-village.svg';
-const REINDEER_EMBLEM_URL = '/src/assets/images/noel_reindeer_emblem_1797578371846.jpg';
-const HEARTH_TREE_URL = '/assets/christmas/holiday-tree-square.svg';
+const HERO_ART_URL = '/src/assets/images/tet_hero_courtyard_1798276999460.jpg';
+const TET_EMBLEM_URL = '/src/assets/images/tet_mai_emblem_1798277002938.jpg';
+const TET_LANTERN_EMPTY_URL = '/src/assets/images/tet_lantern_hearth_1798277002139.jpg';
 
 export function LobbyScreen({
   playerName,
+  tagName,
   avatarId,
+  avatarUrl,
   rooms,
   loading,
   connected,
@@ -60,6 +70,9 @@ export function LobbyScreen({
   onToggleSound,
   onToggleSnow,
   onEditProfile,
+  onOpenScienceImport,
+  onOpenHallOfFame,
+  onOpenTankzors,
   onRefresh,
   onCreateRoom,
   onJoinRoom,
@@ -88,6 +101,8 @@ export function LobbyScreen({
     const q = search.trim().replace(/^#/, '').toLowerCase();
     return rooms.filter((r) => {
       if (filterTab === 'waiting' && r.status !== 'waiting') return false;
+      if (filterTab === 'gunbound' && !r.games.includes('gunbound')) return false;
+      if (filterTab === 'tankpvp' && !r.games.includes('tankpvp')) return false;
       if (filterTab === 'bomber' && !r.games.includes('bomber')) return false;
       if (filterTab === 'series' && r.mode !== 'series') return false;
       if (!q) return true;
@@ -124,7 +139,7 @@ export function LobbyScreen({
 
   const openCreateModal = () => {
     sound.playClick();
-    setRoomName(`Phòng Noel · ${playerName}`.slice(0, 32));
+    setRoomName(`Phòng Xuân · ${playerName}`.slice(0, 32));
     setMaxPlayers(4);
     setRoomPassword('');
     setCreateError('');
@@ -205,11 +220,8 @@ export function LobbyScreen({
       <header className="ed-header">
         <div className="ed-header-inner">
           <div className="ed-brand">
-            <span className="ed-brand-mark"><SantaHatSvg className="w-7 h-7" /></span>
-            <span className="ed-brand-copy">
-              <span className="ed-brand-name">Tốc Đố</span>
-              <span className="ed-brand-sub">SẢNH TRÒ CHƠI</span>
-            </span>
+            <span className="ed-brand-mark"><SantaHatSvg className="w-6 h-6" /></span>
+            <span className="ed-brand-name">Tốc Đố Xuân</span>
           </div>
 
           <div className="ed-header-actions">
@@ -217,13 +229,44 @@ export function LobbyScreen({
               <span className="ed-status-dot" />
               <span>{connected ? "Đang kết nối" : "Mất kết nối"}</span>
             </div>
-            <button type="button" onClick={onEditProfile} className="ed-user-chip" title="Đổi tên hoặc nhân vật">
-              <AvatarBadge avatarId={avatarId} size="xs" />
-              <span>{playerName}</span>
-              <Edit3 className="w-3.5 h-3.5" />
+            <button type="button" onClick={onEditProfile} className="ed-user-chip" title="Đổi tên, tagname hoặc nhân vật">
+              <AvatarBadge avatarId={avatarId} avatarUrl={avatarUrl} size="xs" />
+              <span className="truncate max-w-[140px]">{playerName}</span>
+              {tagName && (
+                <span className="hidden sm:inline text-[11px] font-mono opacity-75">@{tagName}</span>
+              )}
+              <Edit3 className="w-3.5 h-3.5 shrink-0" />
             </button>
             <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
             <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
+            {onOpenHallOfFame && (
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onOpenHallOfFame();
+                }}
+                className="ed-icon-button"
+                aria-label="Mở Hall of Fame Siêu Trí Tuệ"
+                title="Hall of Fame"
+              >
+                <Trophy className="w-4 h-4" />
+              </button>
+            )}
+            {onOpenScienceImport && (
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onOpenScienceImport();
+                }}
+                className="ed-icon-button"
+                aria-label="Nạp câu hỏi Khoa học JSON"
+                title="Nạp câu hỏi Khoa học (JSON)"
+              >
+                <FlaskConical className="w-4 h-4" />
+              </button>
+            )}
             <button type="button" onClick={onToggleSound} className="ed-icon-button" aria-label={soundEnabled ? "Tắt âm thanh" : "Bật âm thanh"} title={soundEnabled ? "Tắt âm thanh" : "Bật âm thanh"}>
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
@@ -233,29 +276,30 @@ export function LobbyScreen({
             </button>
           </div>
         </div>
+        <div className="santa-ribbon-strip h-[3px] w-full" aria-hidden="true" />
       </header>
 
       <main className="ed-main">
         <section className="ed-hero">
           <div className="ed-hero-copy">
-            <div className="ed-eyebrow"><span className="ed-eyebrow-rule" /> SẢNH TRÒ CHƠI · MÙA LỄ HỘI</div>
-            <h1 className="ed-hero-title">Gọi hội bạn,<br /><em>mở cuộc vui.</em></h1>
+            <div className="ed-eyebrow"><span className="ed-eyebrow-rule" /> Tết Nguyên Đán · Hội Xuân Cổ Truyền</div>
+            <h1 className="ed-hero-title">Khai xuân sum vầy,<br /><em>mở hội đua tài.</em></h1>
             <p className="ed-hero-description">
-              Rủ hội bạn bước vào đấu trường giải đố. Cùng một đề bài, cùng một vạch xuất phát — ai nhanh trí hơn sẽ về đích trước.
+              Rủ bạn bè bước vào hội xuân giải đố. Cùng một đề bài, cùng một vạch xuất phát — ai nhanh trí hơn sẽ khai lộc đầu năm trước.
             </p>
 
             <div className="ed-stats">
               <div className="ed-stat">
                 <strong>{rooms.length.toString().padStart(2, "0")}</strong>
-                <span>PHÒNG ĐANG MỞ</span>
+                <span>Phòng đang mở</span>
               </div>
               <div className="ed-stat">
                 <strong>{waitingCount.toString().padStart(2, "0")}</strong>
-                <span>ĐANG CHỜ</span>
+                <span>Đang chờ</span>
               </div>
               <div className="ed-stat">
-                <strong>18</strong>
-                <span>TRÒ CHƠI</span>
+                <strong>20</strong>
+                <span>Trò chơi</span>
               </div>
             </div>
 
@@ -276,44 +320,48 @@ export function LobbyScreen({
                   <span>Tạo phòng đầu tiên</span>
                 </button>
               )}
-              <span className="ed-hero-note">GAME LẺ · SERIES 3 MÀN · THI ĐẤU REALTIME</span>
+              {onOpenTankzors && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    onOpenTankzors();
+                  }}
+                  className="ed-outline-button ed-hero-cta"
+                >
+                  <Gamepad2 className="w-4 h-4" />
+                  <span>Chơi Tankzors Pro</span>
+                </button>
+              )}
+              <span className="ed-hero-note">Game lẻ · Series 3 màn · Đua thời gian thực</span>
             </div>
           </div>
 
           <div className="ed-hero-art">
             {!bannerImgFailed ? (
-              <img src={HERO_ART_URL} alt="Ông già Noel và tuần lộc trong khung cảnh mùa đông" referrerPolicy="no-referrer" onError={() => setBannerImgFailed(true)} />
+              <img src={HERO_ART_URL} alt="Khung cảnh sân nhà cổ truyền ngày Tết Nguyên Đán với hoa mai, hoa đào, đèn lồng đỏ và bánh chưng" referrerPolicy="no-referrer" onError={() => setBannerImgFailed(true)} />
             ) : (
               <div className="ed-art-fallback"><ChristmasTreeSvg className="w-24 h-24" /></div>
             )}
             <div className="ed-art-shade" />
             <div className="ed-art-caption">
-              <span>MÙA LỄ HỘI · TỐC ĐỐ</span>
-              <strong>Play together.<br />Think faster.</strong>
+              <span>Tết cổ truyền · Tốc Đố Xuân</span>
+              <strong>Đón xuân an khang.<br />Trí tuệ tỏa sáng.</strong>
             </div>
             <div className="ed-art-seal">
               {!emblemImgFailed ? (
-                <img src={REINDEER_EMBLEM_URL} alt="Huy hiệu tuần lộc Noel" referrerPolicy="no-referrer" onError={() => setEmblemImgFailed(true)} />
+                <img src={TET_EMBLEM_URL} alt="Ấn triện hoa mai vàng sơn son thếp vàng" referrerPolicy="no-referrer" onError={() => setEmblemImgFailed(true)} />
               ) : (
                 <ChristmasTreeSvg className="w-9 h-9" />
               )}
             </div>
-          </div>
-          <div className="ed-hero-foot">
-            <span>01 / THE LOBBY</span>
-            <span>GIÁNG SINH LÀ ĐỂ CHƠI CÙNG NHAU</span>
-          </div>
-          <div className="ed-wordart-row" aria-label="Lời chúc Giáng Sinh">
-            <span className="ed-wordart ed-wordart-red">Noel an lành</span>
-            <span className="ed-wordart ed-wordart-green">Chơi hết mình</span>
-            <span className="ed-wordart ed-wordart-gold">Cùng bạn bè thêm vui</span>
           </div>
         </section>
 
         <section className="ed-lobby-section">
           <div className="ed-section-heading">
             <div>
-              <div className="ed-section-kicker">CÁC PHÒNG ĐANG MỞ</div>
+              <div className="ed-section-kicker">Phòng đang mở</div>
               <h2>Chọn một cuộc vui</h2>
               <p>Tham gia phòng đang mở hoặc tìm bạn bè qua mã phòng.</p>
             </div>
@@ -363,6 +411,8 @@ export function LobbyScreen({
               {[
                 { id: "all", label: "Tất cả" },
                 { id: "waiting", label: "Đang chờ" },
+                { id: "gunbound", label: "Gunbound" },
+                { id: "tankpvp", label: "Tank PvP" },
                 { id: "bomber", label: "Đặt Bom 2D" },
                 { id: "series", label: "Series" },
               ].map((tab) => {
@@ -391,13 +441,13 @@ export function LobbyScreen({
             <div className="ed-empty-state">
               <div className="ed-empty-art">
                 {rooms.length === 0 && !hearthImgFailed ? (
-                  <img src={HEARTH_TREE_URL} alt="Cây thông Noel bên lò sưởi" referrerPolicy="no-referrer" onError={() => setHearthImgFailed(true)} />
+                  <img src={TET_LANTERN_EMPTY_URL} alt="Đèn lồng đỏ, cành hoa mai và ấm trà trên giấy dó" referrerPolicy="no-referrer" onError={() => setHearthImgFailed(true)} />
                 ) : (
                   <div className="ed-art-fallback"><ChristmasTreeSvg className="w-20 h-20" /></div>
                 )}
               </div>
               <div className="ed-empty-copy">
-                <div className="ed-section-kicker">{rooms.length === 0 ? "SẴN SÀNG ĐÓN BẠN" : "KHÔNG TÌM THẤY PHÒNG"}</div>
+                <div className="ed-section-kicker">{rooms.length === 0 ? "Sẵn sàng đón bạn" : "Không tìm thấy phòng"}</div>
                 <h3>{rooms.length === 0 ? "Chưa có phòng nào đang mở." : "Chưa tìm thấy phòng phù hợp."}</h3>
                 <p>
                   {rooms.length === 0
@@ -417,8 +467,8 @@ export function LobbyScreen({
               </div>
             </div>
           ) : (
-            <div className="ed-room-grid">
-              {filteredRooms.map((room) => {
+            <div key={filterTab} className="ed-room-grid">
+              {filteredRooms.map((room, idx) => {
                 const isWaiting = room.status === "waiting";
                 const isFull = room.playerCount >= room.maxPlayers;
                 const canJoin = isWaiting && !isFull && connected;
@@ -427,13 +477,17 @@ export function LobbyScreen({
                   ? "Chưa chọn trò"
                   : room.games.map((g) => GAME_BY_ID[g]?.shortName ?? g).join(" · ");
                 return (
-                  <article key={room.id} className={canJoin ? "ed-room-card is-joinable" : "ed-room-card is-unavailable"}>
+                  <article
+                    key={room.id}
+                    className={canJoin ? "ed-room-card is-joinable" : "ed-room-card is-unavailable"}
+                    style={{ '--m3-stagger': Math.min(idx, 10) } as CSSProperties}
+                  >
                     <div className="ed-room-card-top">
                       <span className={isWaiting ? "ed-room-status is-waiting" : "ed-room-status is-playing"}>
                         <span className="ed-status-dot" />
-                        {isWaiting ? "ĐANG CHỜ" : "ĐANG CHƠI"}
+                        {isWaiting ? "Đang chờ" : "Đang chơi"}
                       </span>
-                      <span className="ed-room-code">ROOM #{room.id}</span>
+                      <span className="ed-room-code">#{room.id}</span>
                     </div>
                     <div className="ed-room-title-row">
                       <div className="ed-room-title-wrap">
@@ -446,7 +500,7 @@ export function LobbyScreen({
                     <div className="ed-room-divider" />
                     <div className="ed-room-bottom">
                       <div className="ed-room-details">
-                        <span className={room.mode === "series" ? "ed-mode-tag is-series" : "ed-mode-tag"}>{room.mode === "series" ? "SERIES · 3 MÀN" : "GAME LẺ"}</span>
+                        <span className={room.mode === "series" ? "ed-mode-tag is-series" : "ed-mode-tag"}>{room.mode === "series" ? "Series · 3 màn" : "Game lẻ"}</span>
                         <span className="ed-game-list-text" title={gameText}>{gameText}</span>
                       </div>
                       <button
@@ -466,18 +520,17 @@ export function LobbyScreen({
         </section>
 
         <footer className="ed-footer">
-          <img className="ed-footer-wordmark" src="/assets/christmas/tocdo-wordmark.svg" alt="Tốc Đố — Chơi cùng bạn, đón Noel an lành" />
-          <span>THINK SHARP. PLAY TOGETHER.</span>
+          <span className="ed-footer-brand">Tốc Đố Xuân · Tết Nguyên Đán Cổ Truyền</span>
+          <span>Chơi cùng bạn bè · 20 trò chơi chung seed</span>
         </footer>
       </main>
 
       {createOpen && (
         <div className="ed-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="create-room-title" onClick={() => !creating && setCreateOpen(false)}>
           <form onSubmit={(e) => void handleCreateSubmit(e)} onClick={(e) => e.stopPropagation()} className="ed-dialog">
-            <div className="ed-dialog-kicker">THIẾT LẬP PHÒNG</div>
             <div className="ed-dialog-heading">
               <div>
-                <span className="ed-section-kicker">PHÒNG MỚI</span>
+                <span className="ed-section-kicker">Thiết lập phòng</span>
                 <h2 id="create-room-title">Tạo phòng mới</h2>
                 <p>Mời bạn bè cùng tham gia một ván đấu.</p>
               </div>
@@ -488,7 +541,7 @@ export function LobbyScreen({
 
             <div className="ed-field">
               <label htmlFor="create-room-name">Tên phòng</label>
-              <input id="create-room-name" type="text" maxLength={32} value={roomName} onChange={(e) => { setRoomName(e.target.value); setCreateError(""); }} placeholder="Ví dụ: Đêm Noel của hội mình" autoFocus />
+              <input id="create-room-name" type="text" maxLength={32} value={roomName} onChange={(e) => { setRoomName(e.target.value); setCreateError(""); }} placeholder="Ví dụ: Hội xuân của nhóm mình" autoFocus />
             </div>
 
             <div className="ed-field">
@@ -530,7 +583,7 @@ export function LobbyScreen({
           <form onSubmit={(e) => void handleJoinWithPassword(e)} onClick={(e) => e.stopPropagation()} className="ed-dialog ed-dialog-compact">
             <div className="ed-dialog-heading">
               <div>
-                <span className="ed-section-kicker">PRIVATE ROOM</span>
+                <span className="ed-section-kicker">Phòng có mật khẩu</span>
                 <h2 id="join-pass-title">{passwordTarget.name}</h2>
                 <p>Nhập mật khẩu để tham gia phòng này.</p>
               </div>

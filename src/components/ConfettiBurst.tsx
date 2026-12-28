@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { CSSProperties } from 'react';
 
-const COLORS = ['#F5C451', '#EF4444', '#22C55E', '#F8FAFC', '#7DD3FC', '#E11D48', '#FDE047'];
+const COLORS = ['#A61C24', '#E5B44B', '#E58A93', '#1F5E3F', '#FAF5EB', '#D43F49', '#F0C85A'];
 
 export function ConfettiBurst() {
   const pieces = useMemo(() => {

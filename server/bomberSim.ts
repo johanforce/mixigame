@@ -272,11 +272,20 @@ export function initBomberSubRound(match: BomberMatchInternal) {
   pushFeed(match, `💣 Ván ${match.bo3CurrentRound} bắt đầu! Trúng bom loại ngay!`);
 }
 
+const BOMBER_KILL_FEED_TTL_MS = 5000;
+
+function pruneExpiredFeed(match: BomberMatchInternal, now = Date.now()) {
+  if (match.killFeed.length === 0) return;
+  match.killFeed = match.killFeed.filter((kf) => now - kf.createdAt < BOMBER_KILL_FEED_TTL_MS);
+}
+
 function pushFeed(match: BomberMatchInternal, text: string) {
+  const now = Date.now();
+  pruneExpiredFeed(match, now);
   match.killFeed.unshift({
     id: `kf_${match.nextIdSeq++}`,
     text,
-    createdAt: Date.now(),
+    createdAt: now,
   });
   if (match.killFeed.length > 5) {
     match.killFeed.length = 5;
@@ -680,6 +689,7 @@ export interface BomberTickOutcome {
 
 export function stepBomberMatch(match: BomberMatchInternal, dtMs: number): BomberTickOutcome {
   const now = Date.now();
+  pruneExpiredFeed(match, now);
 
   if (match.phase === 'match_end') {
     return { matchEnded: true, roundJustEnded: false };

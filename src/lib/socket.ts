@@ -12,9 +12,9 @@ export function getSocket(): Socket {
       withCredentials: true,
       reconnection: true,
       reconnectionAttempts: Infinity,
-      reconnectionDelay: 600,
-      reconnectionDelayMax: 4000,
-      randomizationFactor: 0.4,
+      reconnectionDelay: 1500,
+      reconnectionDelayMax: 8000,
+      randomizationFactor: 0.5,
       timeout: 20000,
       // Prefer direct single-connection WebSocket (avoids proxy long-poll sid mismatches),
       // while automatically falling back to polling when WebSocket is blocked.

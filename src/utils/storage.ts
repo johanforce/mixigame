@@ -4,9 +4,14 @@ const KEY_SOUND = 'tocdo_sound_enabled_v1';
 const SNAPSHOT_PREFIX = 'tocdo_snap_v1_';
 const RESULT_PREFIX = 'tocdo_res_v1_';
 
+import { isValidAvatarDataUrl } from './avatarUpload';
+import { normalizeTagName } from '../shared/types';
+
 export interface StoredProfile {
   name: string;
+  tagName?: string;
   avatarId: number;
+  avatarUrl?: string | null;
 }
 
 let cachedPlayerId: string | null = null;
@@ -41,7 +46,9 @@ export function loadProfile(): StoredProfile | null {
     const parsed = JSON.parse(raw) as Partial<StoredProfile>;
     if (typeof parsed.name !== 'string') return null;
     const avatarId = Number.isInteger(parsed.avatarId) ? Math.max(0, Math.min(7, parsed.avatarId!)) : 0;
-    return { name: parsed.name.slice(0, 16), avatarId };
+    const avatarUrl = isValidAvatarDataUrl(parsed.avatarUrl) ? parsed.avatarUrl : null;
+    const tagName = normalizeTagName(parsed.tagName);
+    return { name: parsed.name.slice(0, 50), tagName, avatarId, avatarUrl };
   } catch {
     return null;
   }

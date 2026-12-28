@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, WifiOff } from 'lucide-react';
 import { getSocket } from './lib/socket';
 import type {
@@ -11,6 +11,16 @@ import type {
   LobbyRoomSummary,
   MillionaireConfig,
   MillionaireOptionKey,
+  SupermindConfig,
+  SupermindMode,
+  SupermindOptionKey,
+  SupermindTopic,
+  TankPvpConfig,
+  TankPvpTeam,
+  GunboundConfig,
+  GunboundMapChoice,
+  GunboundMobileId,
+  GunboundTeam,
   RoomPublicState,
   RoundPlayerEntry,
   ToastItem,
@@ -25,13 +35,29 @@ import {
 import { sound } from './utils/sound';
 import { ProfileScreen } from './components/ProfileScreen';
 import { LobbyScreen } from './components/LobbyScreen';
-import { WaitingRoomScreen } from './components/WaitingRoomScreen';
 import { CountdownOverlay } from './components/CountdownOverlay';
-import { PlayScreen } from './components/PlayScreen';
-import { ResultsScreen } from './components/ResultsScreen';
 import { ToastStack } from './components/ToastStack';
 import { SnowfallOverlay } from './components/FestiveDecor';
 import type { ColorMode } from './components/FestiveDecor';
+
+const WaitingRoomScreen = lazy(() =>
+  import('./components/WaitingRoomScreen').then((m) => ({ default: m.WaitingRoomScreen })),
+);
+const PlayScreen = lazy(() =>
+  import('./components/PlayScreen').then((m) => ({ default: m.PlayScreen })),
+);
+const ResultsScreen = lazy(() =>
+  import('./components/ResultsScreen').then((m) => ({ default: m.ResultsScreen })),
+);
+const ScienceImportModal = lazy(() =>
+  import('./components/ScienceImportModal').then((m) => ({ default: m.ScienceImportModal })),
+);
+const HallOfFameModal = lazy(() =>
+  import('./components/HallOfFameModal').then((m) => ({ default: m.HallOfFameModal })),
+);
+const TankzorsProModal = lazy(() =>
+  import('./components/TankzorsProModal').then((m) => ({ default: m.TankzorsProModal })),
+);
 
 interface AckResponse {
   ok: boolean;
@@ -44,14 +70,27 @@ export default function App() {
   const playerIdRef = useRef<string>(getOrCreatePlayerId());
   const savedProfile = useRef(loadProfile());
 
-  const [profile, setProfile] = useState<{ name: string; avatarId: number } | null>(() => {
+  const [profile, setProfile] = useState<{
+    name: string;
+    tagName?: string;
+    avatarId: number;
+    avatarUrl?: string | null;
+  } | null>(() => {
     const p = savedProfile.current;
     if (p && p.name.trim().length >= 2) {
-      return { name: p.name.trim(), avatarId: p.avatarId };
+      return {
+        name: p.name.trim(),
+        tagName: p.tagName ?? '',
+        avatarId: p.avatarId,
+        avatarUrl: p.avatarUrl ?? null,
+      };
     }
     return null;
   });
   const [editingProfile, setEditingProfile] = useState<boolean>(!savedProfile.current?.name);
+  const [scienceImportOpen, setScienceImportOpen] = useState(false);
+  const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
+  const [tankzorsOpen, setTankzorsOpen] = useState(false);
 
   const [showOfflineBanner, setShowOfflineBanner] = useState(false);
   const [lobbyRooms, setLobbyRooms] = useState<LobbyRoomSummary[]>([]);
@@ -222,7 +261,9 @@ export default function App() {
         {
           playerId: playerIdRef.current,
           name: p?.name ?? '',
+          tagName: p?.tagName ?? '',
           avatarId: p?.avatarId ?? 0,
+          avatarUrl: p?.avatarUrl ?? null,
         },
         (res?: AckResponse) => {
           if (seq !== identifySeqRef.current) return;
@@ -272,7 +313,11 @@ export default function App() {
     const onDisconnect = (reason: string) => {
       // Only show offline view if socket stays unable to connect past the silent retry window
       if (reason === 'io server disconnect') {
-        socket.connect();
+        setTimeout(() => {
+          if (!socket.connected) {
+            socket.connect();
+          }
+        }, 1500);
       }
       const delay = typeof navigator !== 'undefined' && navigator.onLine === false ? 4_000 : 12_000;
       scheduleOfflineBanner(delay);
@@ -484,8 +529,18 @@ export default function App() {
     };
   }, [pushToast, syncClock]);
 
-  const handleSaveProfile = (name: string, avatarId: number) => {
-    const next = { name, avatarId };
+  const handleSaveProfile = (
+    name: string,
+    avatarId: number,
+    avatarUrl?: string | null,
+    tagName?: string,
+  ) => {
+    const next = {
+      name,
+      tagName: tagName ?? profile?.tagName ?? '',
+      avatarId,
+      avatarUrl: avatarUrl ?? null,
+    };
     setProfile(next);
     saveProfile(next);
     setEditingProfile(false);
@@ -494,7 +549,9 @@ export default function App() {
       socket.emit('player:identify', {
         playerId: playerIdRef.current,
         name,
+        tagName: next.tagName,
         avatarId,
+        avatarUrl: next.avatarUrl,
       });
     }
   };
@@ -516,7 +573,9 @@ export default function App() {
         {
           ...payload,
           playerName: profile?.name,
+          tagName: profile?.tagName ?? '',
           avatarId: profile?.avatarId,
+          avatarUrl: profile?.avatarUrl ?? null,
         },
         (res?: AckResponse) => {
           if (res?.serverNow) syncClock(res.serverNow);
@@ -541,7 +600,9 @@ export default function App() {
           roomId,
           password,
           playerName: profile?.name,
+          tagName: profile?.tagName ?? '',
           avatarId: profile?.avatarId,
+          avatarUrl: profile?.avatarUrl ?? null,
         },
         (res?: AckResponse) => {
           if (res?.serverNow) syncClock(res.serverNow);
@@ -593,10 +654,22 @@ export default function App() {
     jigsawImageId?: JigsawImageId,
     millionaireConfig?: MillionaireConfig,
     bomberConfig?: BomberConfig,
+    supermindConfig?: SupermindConfig,
+    tankpvpConfig?: TankPvpConfig,
+    gunboundConfig?: GunboundConfig,
   ) => {
     getSocket().emit(
       'room:setConfig',
-      { mode, games, jigsawImageId, millionaireConfig, bomberConfig },
+      {
+        mode,
+        games,
+        jigsawImageId,
+        millionaireConfig,
+        bomberConfig,
+        supermindConfig,
+        tankpvpConfig,
+        gunboundConfig,
+      },
       (res?: AckResponse) => {
         if (res && !res.ok && res.error) pushToast(res.error, 'error');
       },
@@ -612,6 +685,68 @@ export default function App() {
       },
     );
   };
+
+  const handleSetTankPvpTeam = (team: TankPvpTeam, targetPlayerId?: string) => {
+    getSocket().emit(
+      'tankpvp:setTeam',
+      { team, targetPlayerId },
+      (res?: AckResponse) => {
+        if (res && !res.ok && res.error) pushToast(res.error, 'error');
+      },
+    );
+  };
+
+  const handleSetGunboundTeam = (team: GunboundTeam, targetPlayerId?: string) => {
+    getSocket().emit(
+      'gunbound:setTeam',
+      { team, targetPlayerId },
+      (res?: AckResponse) => {
+        if (res && !res.ok && res.error) pushToast(res.error, 'error');
+      },
+    );
+  };
+
+  const handleSetGunboundMobile = (mobile: GunboundMobileId, targetPlayerId?: string) => {
+    getSocket().emit(
+      'gunbound:setMobile',
+      { mobile, targetPlayerId },
+      (res?: AckResponse) => {
+        if (res && !res.ok && res.error) pushToast(res.error, 'error');
+      },
+    );
+  };
+
+  const handleSetGunboundMap = (mapId: GunboundMapChoice) => {
+    getSocket().emit(
+      'gunbound:setMap',
+      { mapId },
+      (res?: AckResponse) => {
+        if (res && !res.ok && res.error) pushToast(res.error, 'error');
+      },
+    );
+  };
+
+  const handlePrepareSupermind = useCallback(
+    (topic: SupermindTopic, mode: SupermindMode): Promise<string | null> => {
+      return new Promise((resolve) => {
+        const socket = getSocket();
+        if (!socket.connected) {
+          resolve('Mất kết nối máy chủ, không thể nạp bộ câu hỏi.');
+          return;
+        }
+        socket.emit('supermind:prepareDeck', { topic, mode }, (res?: AckResponse) => {
+          if (res?.serverNow) syncClock(res.serverNow);
+          if (res?.room) setRoom(res.room);
+          if (res?.ok) {
+            resolve(null);
+          } else {
+            resolve(res?.error || 'Không thể nạp bộ câu hỏi.');
+          }
+        });
+      });
+    },
+    [syncClock],
+  );
 
   const handleStartGame = () => {
     getSocket().emit('game:start', (res?: AckResponse) => {
@@ -771,6 +906,41 @@ export default function App() {
     });
   }, [syncClock]);
 
+  const handleSupermindAnswer = useCallback(
+    (questionIndex: number, option: SupermindOptionKey): Promise<string | null> => {
+      return new Promise((resolve) => {
+        const socket = getSocket();
+        socket.emit('supermind:answer', { questionIndex, option }, (res?: AckResponse) => {
+          if (res?.serverNow) syncClock(res.serverNow);
+          if (res?.ok) {
+            if (res.room) setRoom(res.room);
+            resolve(null);
+          } else {
+            resolve(res?.error || 'Không thể gửi đáp án.');
+          }
+        });
+      });
+    },
+    [syncClock],
+  );
+
+  const handleSupermindQuit = useCallback((): Promise<string | null> => {
+    return new Promise((resolve) => {
+      const socket = getSocket();
+      socket.emit('supermind:quit', (res?: AckResponse) => {
+        if (res?.serverNow) syncClock(res.serverNow);
+        if (res?.ok) {
+          if (res.room) setRoom(res.room);
+          resolve(null);
+        } else {
+          const msg = res?.error || 'Không thể thoát game.';
+          pushToast(msg, 'error');
+          resolve(msg);
+        }
+      });
+    });
+  }, [pushToast, syncClock]);
+
   const myPlayerId = playerIdRef.current;
 
   // Determine active screen cleanly from authoritative state machine
@@ -780,7 +950,9 @@ export default function App() {
     screenContent = (
       <ProfileScreen
         initialName={profile?.name ?? savedProfile.current?.name ?? ''}
+        initialTagName={profile?.tagName ?? savedProfile.current?.tagName ?? ''}
         initialAvatarId={profile?.avatarId ?? savedProfile.current?.avatarId ?? 0}
+        initialAvatarUrl={profile?.avatarUrl ?? savedProfile.current?.avatarUrl ?? null}
         isEditing={Boolean(profile && editingProfile)}
         snowEnabled={snowEnabled}
         colorMode={colorMode}
@@ -794,7 +966,9 @@ export default function App() {
     screenContent = (
       <LobbyScreen
         playerName={profile.name}
+        tagName={profile.tagName}
         avatarId={profile.avatarId}
+        avatarUrl={profile.avatarUrl}
         rooms={lobbyRooms}
         loading={lobbyLoading}
         connected={!showOfflineBanner}
@@ -805,6 +979,9 @@ export default function App() {
         onToggleSound={handleToggleSound}
         onToggleSnow={handleToggleSnow}
         onEditProfile={() => setEditingProfile(true)}
+        onOpenScienceImport={() => setScienceImportOpen(true)}
+        onOpenHallOfFame={() => setHallOfFameOpen(true)}
+        onOpenTankzors={() => setTankzorsOpen(true)}
         onRefresh={handleRefreshLobby}
         onCreateRoom={handleCreateRoom}
         onJoinRoom={handleJoinRoom}
@@ -827,8 +1004,15 @@ export default function App() {
           onTransferHost={handleTransferHost}
           onKick={handleKick}
           onSetConfig={handleSetConfig}
+          onPrepareSupermind={handlePrepareSupermind}
           onSetBomberTeam={handleSetBomberTeam}
+          onSetTankPvpTeam={handleSetTankPvpTeam}
+          onSetGunboundTeam={handleSetGunboundTeam}
+          onSetGunboundMobile={handleSetGunboundMobile}
+          onSetGunboundMap={handleSetGunboundMap}
           onStartGame={handleStartGame}
+          onOpenScienceImport={() => setScienceImportOpen(true)}
+          onOpenHallOfFame={() => setHallOfFameOpen(true)}
         />
       );
     } else if (room.status === 'countdown' && room.round) {
@@ -845,7 +1029,9 @@ export default function App() {
     } else if (room.status === 'playing' && room.round) {
       const myEntry = room.round.entries.find((e) => e.playerId === myPlayerId);
       const stayInPlayScreen =
-        myEntry?.status === 'playing' || room.round.gameType === 'millionaire';
+        myEntry?.status === 'playing' ||
+        room.round.gameType === 'millionaire' ||
+        room.round.gameType === 'supermind';
       if (stayInPlayScreen) {
         screenContent = (
           <PlayScreen
@@ -866,6 +1052,8 @@ export default function App() {
             onMillionaireUse5050={handleMillionaireUse5050}
             onMillionaireEliminateOne={handleMillionaireEliminateOne}
             onMillionaireStop={handleMillionaireStop}
+            onSupermindAnswer={handleSupermindAnswer}
+            onSupermindQuit={handleSupermindQuit}
             onToast={pushToast}
           />
         );
@@ -941,7 +1129,43 @@ export default function App() {
         </div>
       )}
 
-      {screenContent}
+      <Suspense
+        fallback={
+          <div className="min-h-[60vh] flex items-center justify-center text-sm font-semibold opacity-80">
+            Đang tải giao diện...
+          </div>
+        }
+      >
+        {screenContent}
+      </Suspense>
+
+      {scienceImportOpen && (
+        <Suspense fallback={null}>
+          <ScienceImportModal
+            open={scienceImportOpen}
+            onClose={() => setScienceImportOpen(false)}
+            onToast={pushToast}
+          />
+        </Suspense>
+      )}
+
+      {hallOfFameOpen && (
+        <Suspense fallback={null}>
+          <HallOfFameModal
+            open={hallOfFameOpen}
+            onClose={() => setHallOfFameOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {tankzorsOpen && (
+        <Suspense fallback={null}>
+          <TankzorsProModal
+            open={tankzorsOpen}
+            onClose={() => setTankzorsOpen(false)}
+          />
+        </Suspense>
+      )}
 
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
     </div>

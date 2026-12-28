@@ -1,7 +1,10 @@
+import { useEffect, useState } from 'react';
 import { AVATAR_OPTIONS } from '../shared/types';
+import { isValidAvatarDataUrl } from '../utils/avatarUpload';
 
 interface AvatarBadgeProps {
   avatarId: number;
+  avatarUrl?: string | null;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   dimmed?: boolean;
   className?: string;
@@ -15,18 +18,41 @@ const SIZE_CLASSES: Record<NonNullable<AvatarBadgeProps['size']>, string> = {
   xl: 'w-20 h-20 text-4xl rounded-3xl',
 };
 
-export function AvatarBadge({ avatarId, size = 'md', dimmed = false, className = '' }: AvatarBadgeProps) {
+export function AvatarBadge({
+  avatarId,
+  avatarUrl,
+  size = 'md',
+  dimmed = false,
+  className = '',
+}: AvatarBadgeProps) {
   const opt = AVATAR_OPTIONS[avatarId] ?? AVATAR_OPTIONS[0];
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [avatarUrl]);
+
+  const showImage = isValidAvatarDataUrl(avatarUrl) && !imgError;
+
   return (
     <span
-      className={`inline-flex items-center justify-center shrink-0 select-none shadow-sm border border-white/15 ${SIZE_CLASSES[size]} ${dimmed ? 'opacity-45 grayscale' : ''} ${className}`}
+      className={`inline-flex items-center justify-center shrink-0 select-none overflow-hidden shadow-sm border border-white/15 ${SIZE_CLASSES[size]} ${dimmed ? 'opacity-45 grayscale' : ''} ${className}`}
       style={{ backgroundColor: opt.bg }}
-      aria-label={opt.label}
-      title={opt.label}
+      aria-label={showImage ? 'Ảnh đại diện tùy chỉnh' : opt.label}
+      title={showImage ? 'Ảnh đại diện tùy chỉnh' : opt.label}
     >
-      <span role="img" aria-hidden="true" className="leading-none">
-        {opt.emoji}
-      </span>
+      {showImage ? (
+        <img
+          src={avatarUrl}
+          alt="Ảnh đại diện"
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <span role="img" aria-hidden="true" className="leading-none">
+          {opt.emoji}
+        </span>
+      )}
     </span>
   );
 }

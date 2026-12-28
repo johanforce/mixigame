@@ -38,7 +38,7 @@ export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
         return (
           <div
             key={t.id}
-            className={`pointer-events-auto animate-row-slide flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#132E21]/95 backdrop-blur-md border shadow-xl text-sm text-amber-50 ${borderClass}`}
+            className={`m3-toast pointer-events-auto animate-row-slide flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-xl text-sm ${borderClass}`}
           >
             {icon}
             <span className="flex-1 leading-snug">{t.message}</span>

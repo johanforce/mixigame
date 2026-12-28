@@ -1,26 +1,77 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { Flag, Volume2, VolumeX } from 'lucide-react';
+import { lazy, memo, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Flag, LogOut, Volume2, VolumeX } from 'lucide-react';
 import { GAME_BY_ID } from '../shared/types';
-import type { FinishProof, MillionaireOptionKey, RoomPublicState } from '../shared/types';
-import { SlidingPuzzleGame } from '../games/SlidingPuzzleGame';
-import { WaterSortGame } from '../games/WaterSortGame';
-import { PikachuGame } from '../games/PikachuGame';
-import { JigsawGame } from '../games/JigsawGame';
-import { MemoryGame } from '../games/MemoryGame';
-import { MinesweeperGame } from '../games/MinesweeperGame';
-import { SudokuGame } from '../games/SudokuGame';
-import { KlotskiGame } from '../games/KlotskiGame';
-import { WordSearchGame } from '../games/WordSearchGame';
-import { FogMazeGame } from '../games/FogMazeGame';
-import { FogMaze3DGame } from '../games/FogMaze3DGame';
-import { Sprint1024Game } from '../games/Sprint1024Game';
-import { MillionaireGame } from '../games/MillionaireGame';
-import { HanoiGame } from '../games/HanoiGame';
-import { YinYangGame } from '../games/YinYangGame';
-import { TentsGame } from '../games/TentsGame';
-import { ShingokiGame } from '../games/ShingokiGame';
-import { BomberGame } from '../games/BomberGame';
+import type {
+  FinishProof,
+  MillionaireOptionKey,
+  RoomPublicState,
+  SupermindOptionKey,
+} from '../shared/types';
 import type { GameMetrics, GameProgressExtra } from '../games/gameProps';
+
+const SlidingPuzzleGame = lazy(() =>
+  import('../games/SlidingPuzzleGame').then((m) => ({ default: m.SlidingPuzzleGame })),
+);
+const WaterSortGame = lazy(() =>
+  import('../games/WaterSortGame').then((m) => ({ default: m.WaterSortGame })),
+);
+const PikachuGame = lazy(() =>
+  import('../games/PikachuGame').then((m) => ({ default: m.PikachuGame })),
+);
+const JigsawGame = lazy(() =>
+  import('../games/JigsawGame').then((m) => ({ default: m.JigsawGame })),
+);
+const MemoryGame = lazy(() =>
+  import('../games/MemoryGame').then((m) => ({ default: m.MemoryGame })),
+);
+const MinesweeperGame = lazy(() =>
+  import('../games/MinesweeperGame').then((m) => ({ default: m.MinesweeperGame })),
+);
+const SudokuGame = lazy(() =>
+  import('../games/SudokuGame').then((m) => ({ default: m.SudokuGame })),
+);
+const KlotskiGame = lazy(() =>
+  import('../games/KlotskiGame').then((m) => ({ default: m.KlotskiGame })),
+);
+const WordSearchGame = lazy(() =>
+  import('../games/WordSearchGame').then((m) => ({ default: m.WordSearchGame })),
+);
+const FogMazeGame = lazy(() =>
+  import('../games/FogMazeGame').then((m) => ({ default: m.FogMazeGame })),
+);
+const FogMaze3DGame = lazy(() =>
+  import('../games/FogMaze3DGame').then((m) => ({ default: m.FogMaze3DGame })),
+);
+const Sprint1024Game = lazy(() =>
+  import('../games/Sprint1024Game').then((m) => ({ default: m.Sprint1024Game })),
+);
+const MillionaireGame = lazy(() =>
+  import('../games/MillionaireGame').then((m) => ({ default: m.MillionaireGame })),
+);
+const SupermindGame = lazy(() =>
+  import('../games/SupermindGame').then((m) => ({ default: m.SupermindGame })),
+);
+const HanoiGame = lazy(() =>
+  import('../games/HanoiGame').then((m) => ({ default: m.HanoiGame })),
+);
+const YinYangGame = lazy(() =>
+  import('../games/YinYangGame').then((m) => ({ default: m.YinYangGame })),
+);
+const TentsGame = lazy(() =>
+  import('../games/TentsGame').then((m) => ({ default: m.TentsGame })),
+);
+const ShingokiGame = lazy(() =>
+  import('../games/ShingokiGame').then((m) => ({ default: m.ShingokiGame })),
+);
+const BomberGame = lazy(() =>
+  import('../games/BomberGame').then((m) => ({ default: m.BomberGame })),
+);
+const TankPvpGame = lazy(() =>
+  import('../games/TankPvpGame').then((m) => ({ default: m.TankPvpGame })),
+);
+const GunboundGame = lazy(() =>
+  import('../games/GunboundGame').then((m) => ({ default: m.GunboundGame })),
+);
 import { ConfirmModal } from './ConfirmModal';
 import { ChristmasTreeSvg, ColorModeToggleButton, HolidayGarland, SnowToggleButton } from './FestiveDecor';
 import type { ColorMode } from './FestiveDecor';
@@ -50,6 +101,10 @@ interface PlayHudHeaderProps {
   onToggleColorMode: () => void;
   isMillionaire?: boolean;
   millionaireSummary?: string;
+  serverQuizTitle?: string;
+  showQuitButton?: boolean;
+  quitLabel?: string;
+  useLogoutIcon?: boolean;
   onToggleSound: () => void;
   onToggleSnow: () => void;
   onRequestGiveUp: () => void;
@@ -75,6 +130,10 @@ const PlayHudHeader = memo(function PlayHudHeader({
   onToggleColorMode,
   isMillionaire = false,
   millionaireSummary = '',
+  serverQuizTitle = 'AI LÀ TRIỆU PHÚ',
+  showQuitButton = false,
+  quitLabel = 'Bỏ cuộc',
+  useLogoutIcon = false,
   onToggleSound,
   onToggleSnow,
   onRequestGiveUp,
@@ -128,10 +187,10 @@ const PlayHudHeader = memo(function PlayHudHeader({
           </div>
         </div>
 
-        {/* Center: Clock (or Millionaire question summary) */}
+        {/* Center: Clock (or server-quiz question summary) */}
         {isMillionaire ? (
           <div className="font-display text-sm sm:text-lg font-extrabold text-[#F5C451] tracking-wide truncate">
-            AI LÀ TRIỆU PHÚ
+            {serverQuizTitle}
           </div>
         ) : (
           <div
@@ -148,28 +207,34 @@ const PlayHudHeader = memo(function PlayHudHeader({
           </div>
         )}
 
-        {/* Right: Snow + Sound toggle + Give up */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Right: Snow + Theme + Sound toggle + Give up */}
+        <div className="flex items-center gap-2 shrink-0">
           <SnowToggleButton enabled={snowEnabled} onToggle={onToggleSnow} />
           <ColorModeToggleButton mode={colorMode} onToggle={onToggleColorMode} />
           <button
             type="button"
             onClick={onToggleSound}
-            className="w-11 h-11 rounded-xl hover:bg-white/10 text-amber-100/80 hover:text-white inline-flex items-center justify-center transition-colors"
+            className="m3-icon-btn"
             aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
           >
-            {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5 text-slate-500" />}
+            {soundEnabled ? <Volume2 className="w-[18px] h-[18px]" /> : <VolumeX className="w-[18px] h-[18px]" />}
           </button>
 
-          {!isMillionaire && (
+          {showQuitButton && (
             <button
               type="button"
               onClick={onRequestGiveUp}
-              className="min-h-[44px] px-3 sm:px-4 rounded-xl bg-[#D92B3A]/20 hover:bg-[#D92B3A]/35 border border-[#D92B3A]/50 text-[#FDA4AF] hover:text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              className="h-10 px-3.5 rounded-full bg-[#D92B3A]/20 hover:bg-[#D92B3A]/35 border border-[#D92B3A]/50 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Flag className="w-4 h-4 shrink-0" />
-              <span className="hidden min-[400px]:inline">Bỏ cuộc</span>
+              {useLogoutIcon ? (
+                <LogOut className="w-4 h-4 shrink-0" />
+              ) : (
+                <Flag className="w-4 h-4 shrink-0" />
+              )}
+              <span className={useLogoutIcon ? 'inline' : 'hidden min-[420px]:inline'}>
+                {quitLabel}
+              </span>
             </button>
           )}
         </div>
@@ -213,6 +278,8 @@ interface PlayScreenProps {
   onMillionaireUse5050: (questionIndex: number) => Promise<string | null>;
   onMillionaireEliminateOne: (questionIndex: number) => Promise<string | null>;
   onMillionaireStop: () => Promise<string | null>;
+  onSupermindAnswer: (questionIndex: number, option: SupermindOptionKey) => Promise<string | null>;
+  onSupermindQuit?: () => Promise<string | null>;
   onToast: (message: string, tone?: 'info' | 'success' | 'warning' | 'error') => void;
 }
 
@@ -234,19 +301,31 @@ export function PlayScreen({
   onMillionaireUse5050,
   onMillionaireEliminateOne,
   onMillionaireStop,
+  onSupermindAnswer,
+  onSupermindQuit,
   onToast,
 }: PlayScreenProps) {
   const round = room.round!;
   const game = GAME_BY_ID[round.gameType];
   const isMillionaire = round.gameType === 'millionaire';
+  const isSupermind = round.gameType === 'supermind';
+  const isServerQuiz = isMillionaire || isSupermind;
   const isBomber = round.gameType === 'bomber';
+  const isTankPvp = round.gameType === 'tankpvp';
+  const isGunbound = round.gameType === 'gunbound';
   const jigsawImageId = round.jigsawImageId ?? room.config.jigsawImageId ?? 'meme_1';
   const baseSnapshotKey = buildSnapshotKey(room.id, round.index, round.gameType, round.seed);
   const snapshotKey =
     round.gameType === 'jigsaw' ? `${baseSnapshotKey}:${jigsawImageId}` : baseSnapshotKey;
 
   const [hudLabel, setHudLabel] = useState(() =>
-    isBomber ? 'BO3 · Trúng bom loại ngay' : `${game.metricLabel}: 0`,
+    isGunbound
+      ? 'PvP · Bắn phá địa hình & Thor'
+      : isTankPvp
+        ? '4v4 · Phá 2 Lò HN + 1 Radar'
+        : isBomber
+          ? 'BO3 · Trúng bom loại ngay'
+          : `${game.metricLabel}: 0`,
   );
   const [submittingMode, setSubmittingMode] = useState<'finish' | 'fail' | null>(null);
   const submitting = submittingMode !== null;
@@ -264,9 +343,9 @@ export function PlayScreen({
   });
   const lastUrgentSentAtRef = useRef<number>(0);
 
-  // Report progress (~1.5s interval, only when changed; skipped for server-authoritative millionaire & bomber)
+  // Report progress (~1.5s interval, only when changed; skipped for server-authoritative games)
   useEffect(() => {
-    if (isMillionaire || isBomber) return;
+    if (isServerQuiz || isBomber || isTankPvp || isGunbound) return;
     const id = setInterval(() => {
       const cur = latestMetricsRef.current;
       const detail = cur.extra?.progressDetail ?? '';
@@ -280,7 +359,7 @@ export function PlayScreen({
       }
     }, 1500);
     return () => clearInterval(id);
-  }, [isMillionaire, isBomber, onProgress]);
+  }, [isServerQuiz, isBomber, isTankPvp, isGunbound, onProgress]);
 
   const handleMetrics = useCallback(
     (m: GameMetrics) => {
@@ -329,12 +408,20 @@ export function PlayScreen({
   );
 
   const myMillionaire = round.millionaire?.players.find((p) => p.playerId === myPlayerId);
-  const millionaireSummary = round.millionaire
-    ? `Câu ${round.millionaire.question.so_cau}/15 · Đúng ${myMillionaire?.correctCount ?? 0} · ${formatElapsed(myMillionaire?.totalTimeMs)}`
-    : '';
+  const mySupermind = round.supermind?.players.find((p) => p.playerId === myPlayerId);
+  const millionaireSummary = isSupermind && round.supermind
+    ? `${round.supermind.isOvertime ? `OT ${round.supermind.otQuestionNumber}/${round.supermind.otMaxQuestions}` : round.supermind.isFinal ? 'Chung kết' : `Vòng ${round.supermind.roundNumber}`} · Điểm ${mySupermind?.totalScore ?? 0} · Đúng ${mySupermind?.totalCorrectCount ?? 0}`
+    : round.millionaire
+      ? `Câu ${round.millionaire.question.so_cau}/15 · Đúng ${myMillionaire?.correctCount ?? 0} · ${formatElapsed(myMillionaire?.totalTimeMs)}`
+      : '';
+  const serverQuizTitle = isSupermind ? 'SIÊU TRÍ TUỆ' : 'AI LÀ TRIỆU PHÚ';
 
   return (
-    <div className="min-h-screen arena-backdrop m3-play-screen flex flex-col pb-14 lg:pb-6">
+    <div
+      className={`min-h-screen arena-backdrop m3-play-screen flex flex-col ${
+        isTankPvp || isGunbound ? 'pb-3' : 'pb-14 lg:pb-6'
+      }`}
+    >
       <PlayHudHeader
         emoji={game.emoji}
         shortName={game.shortName}
@@ -348,8 +435,12 @@ export function PlayScreen({
         snowEnabled={snowEnabled}
         colorMode={colorMode}
         onToggleColorMode={onToggleColorMode}
-        isMillionaire={isMillionaire}
+        isMillionaire={isServerQuiz}
         millionaireSummary={millionaireSummary}
+        serverQuizTitle={serverQuizTitle}
+        showQuitButton={isSupermind ? Boolean(mySupermind?.alive) : !isMillionaire}
+        quitLabel={isSupermind ? 'Thoát game' : 'Bỏ cuộc'}
+        useLogoutIcon={isSupermind}
         onToggleSound={onToggleSound}
         onToggleSnow={onToggleSnow}
         onRequestGiveUp={handleRequestGiveUp}
@@ -358,8 +449,8 @@ export function PlayScreen({
       {/* Main Arena + Collapsible Mini Leaderboard */}
       <main
         className={`flex-1 w-full mx-auto flex items-start ${
-          round.gameType === 'fogmaze3d'
-            ? 'max-w-[1560px] px-2 sm:px-4 pt-2 sm:pt-3 gap-3 sm:gap-4'
+          round.gameType === 'fogmaze3d' || isTankPvp || isGunbound
+            ? 'max-w-[1560px] px-2 sm:px-4 pt-2 gap-3 sm:gap-4'
             : 'max-w-7xl px-3 sm:px-6 pt-3 sm:pt-6 gap-6'
         }`}
       >
@@ -374,6 +465,14 @@ export function PlayScreen({
               Đã sai 3 lần — đang ghi nhận kết quả vòng chơi...
             </div>
           )}
+
+          <Suspense
+            fallback={
+              <div className="w-full max-w-md my-12 rounded-2xl bg-[#132E21] border border-[#F5C451]/30 p-6 text-center text-sm font-semibold text-amber-100">
+                Đang tải trò chơi...
+              </div>
+            }
+          >
 
           {round.gameType === 'sliding' && (
             <SlidingPuzzleGame
@@ -585,6 +684,16 @@ export function PlayScreen({
             />
           )}
 
+          {round.gameType === 'supermind' && round.supermind && (
+            <SupermindGame
+              supermind={round.supermind}
+              myPlayerId={myPlayerId}
+              clockOffsetMs={clockOffsetMs}
+              onAnswer={onSupermindAnswer}
+              onToast={onToast}
+            />
+          )}
+
           {round.gameType === 'bomber' && round.bomber && (
             <BomberGame
               key={snapshotKey}
@@ -592,9 +701,63 @@ export function PlayScreen({
               myPlayerId={myPlayerId}
             />
           )}
+
+          {round.gameType === 'tankpvp' && round.tankpvp && (
+            <TankPvpGame
+              key={snapshotKey}
+              initialState={round.tankpvp}
+              myPlayerId={myPlayerId}
+              onToast={onToast}
+              onRequestQuit={handleRequestGiveUp}
+            />
+          )}
+
+          {round.gameType === 'gunbound' && round.gunbound && (
+            <GunboundGame
+              key={snapshotKey}
+              initialState={round.gunbound}
+              myPlayerId={myPlayerId}
+              onToast={onToast}
+              onRequestQuit={handleRequestGiveUp}
+            />
+          )}
+
+          {((round.gameType === 'gunbound' && !round.gunbound) ||
+            (round.gameType === 'tankpvp' && !round.tankpvp) ||
+            (round.gameType === 'bomber' && !round.bomber) ||
+            (round.gameType === 'millionaire' && !round.millionaire) ||
+            (round.gameType === 'supermind' && !round.supermind)) && (
+            <div className="w-full max-w-md my-12 rounded-2xl bg-[#132E21] border border-[#F5C451]/35 p-6 text-center space-y-3 shadow-xl">
+              <h2 className="font-display text-lg font-bold text-white">
+                Đang đồng bộ dữ liệu trận đấu...
+              </h2>
+              <p className="text-xs sm:text-sm text-amber-100/75">
+                Trận đấu chưa có trạng thái từ máy chủ (có thể máy chủ vừa khởi động lại). Bạn có thể tải lại trang hoặc bấm bỏ cuộc để quay về phòng chờ.
+              </p>
+              <div className="flex items-center justify-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="min-h-[40px] px-4 rounded-xl bg-[#F5C451] hover:bg-[#fbbf24] text-[#2a1804] text-xs sm:text-sm font-bold"
+                >
+                  Tải lại trang
+                </button>
+                {!isMillionaire && (
+                  <button
+                    type="button"
+                    onClick={handleRequestGiveUp}
+                    className="min-h-[40px] px-4 rounded-xl bg-[#D92B3A]/20 hover:bg-[#D92B3A]/35 border border-[#D92B3A]/50 text-white text-xs sm:text-sm font-bold"
+                  >
+                    Thoát ván
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+          </Suspense>
         </section>
 
-        {!isMillionaire && !isBomber && (
+        {!isServerQuiz && !isBomber && !isTankPvp && !isGunbound && (
           <MiniLeaderboard
             entries={round.entries}
             myPlayerId={myPlayerId}
@@ -606,18 +769,24 @@ export function PlayScreen({
 
       <ConfirmModal
         open={giveUpOpen}
-        title="Bỏ cuộc vòng này?"
+        title={isSupermind ? 'Thoát game?' : 'Bỏ cuộc vòng này?'}
         description={
-          room.config.mode === 'series'
-            ? `Trong chế độ Series, bỏ cuộc sẽ mặc định tính thời gian hoàn thành màn ${round.index + 1} là 10:00 và bạn vẫn tiếp tục chơi các màn tiếp theo.`
-            : 'Bạn sẽ bị tính là "Không hoàn thành" trong vòng này và chuyển sang màn hình chờ kết quả.'
+          isSupermind
+            ? 'Nếu thoát giữa trận, bạn sẽ bị tính là bị loại ngay lập tức ở vòng hiện tại.'
+            : room.config.mode === 'series'
+              ? `Trong chế độ Series, bỏ cuộc sẽ mặc định tính thời gian hoàn thành màn ${round.index + 1} là 10:00 và bạn vẫn tiếp tục chơi các màn tiếp theo.`
+              : 'Bạn sẽ bị tính là "Không hoàn thành" trong vòng này và chuyển sang màn hình chờ kết quả.'
         }
-        confirmLabel="Xác nhận bỏ cuộc"
-        tone={room.config.mode === 'series' ? 'warning' : 'danger'}
+        confirmLabel={isSupermind ? 'Xác nhận thoát' : 'Xác nhận bỏ cuộc'}
+        tone={!isSupermind && room.config.mode === 'series' ? 'warning' : 'danger'}
         onCancel={() => setGiveUpOpen(false)}
         onConfirm={() => {
           setGiveUpOpen(false);
           sound.playEliminated();
+          if (isSupermind) {
+            void onSupermindQuit?.();
+            return;
+          }
           flushRoundSnapshots();
           const latestSnap = loadRoundSnapshot(snapshotKey);
           if (latestSnap) {
